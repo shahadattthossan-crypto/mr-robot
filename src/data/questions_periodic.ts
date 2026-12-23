@@ -73,7 +73,7 @@ export const VARSITY_PERIODIC_QUESTIONS: QuizQuestion[] = [
     options: ['sp', 'sp²', 'sp³', 'sp³d'],
     correctIndex: 2,
     explanation: 'P-এর V = 5; O দ্বিযোজী বলে গণনায় আসবে না, Cl একযোজী ৩টি ⇒ X = ½(5 + 3) = 4 ⇒ sp³।',
-    shortcutTrick: 'O বাদ দাও: X = ½(5 + 3) = 4 ⇒ sp³।',
+    shortcutTrick: 'X = ½(V+M−C+A): দ্বিযোজী O বাদ দিয়ে X = ½(5 + 3) = 4 ⇒ sp³।',
     sourceTag: 'JnU 17-18',
   },
   {
@@ -149,7 +149,7 @@ export const VARSITY_PERIODIC_QUESTIONS: QuizQuestion[] = [
     options: ['F > Cl > Br > I', 'Cl > F > Br > I', 'I > Br > Cl > F', 'F > Br > Cl > I'],
     correctIndex: 1,
     explanation: 'F-এর আকার অতি ক্ষুদ্র হওয়ায় 2p ইলেকট্রন মেঘে বিকর্ষণ বেশি, ফলে Cl-এর ইলেকট্রন আসক্তি F-এর চেয়ে বেশি।',
-    shortcutTrick: 'সবচেয়ে কমন ব্যতিক্রম: Cl > F > Br > I।',
+    shortcutTrick: 'ক্ষুদ্র 2p বিকর্ষণ ব্যতিক্রম: Cl > F > Br > I (এবং চ্যালকোজেনে S > O)।',
     sourceTag: 'RU-C 23-24; CU 21-22',
   },
   {
@@ -433,7 +433,7 @@ export const VARSITY_PERIODIC_QUESTIONS: QuizQuestion[] = [
     options: ['1σ ও 2π', '3σ ও 2π', '2σ ও 2π', '3σ ও 1π'],
     correctIndex: 1,
     explanation: 'H–C≡C–H গঠনে ২টি C–H (2σ) এবং ১টি C≡C (1σ + 2π) ⇒ মোট ৩টি σ ও ২টি π বন্ধন।',
-    shortcutTrick: 'ইথাইন = 3σ + 2π।',
+    shortcutTrick: 'মোট পরমাণু N = 4 ⇒ σ = N − 1 = 3টি এবং ত্রিবন্ধনে 2টি π (3σ + 2π)।',
     sourceTag: 'RU 18-19; CU 10-11',
   },
   {
@@ -723,7 +723,7 @@ export const VARSITY_PERIODIC_QUESTIONS: QuizQuestion[] = [
     options: ['H₂', 'He₂', 'O₂', 'N₂'],
     correctIndex: 1,
     explanation: 'He₂-এ বন্ধন ইলেকট্রন ২টি এবং প্রতিবন্ধন ইলেকট্রন ২টি ⇒ BO = ½(2−2) = 0। তাই He₂ গঠিত হয় না।',
-    shortcutTrick: 'He₂, Be₂, Ne₂-এর বন্ধনক্রম 0।',
+    shortcutTrick: 'He₂, Be₂, Ne₂-এর বন্ধনক্রম 0; আর 14e⁻ (N₂, CO, CN⁻)-এ বন্ধনক্রম 3.0।',
     sourceTag: 'JnU-A 24-25',
   },
   {

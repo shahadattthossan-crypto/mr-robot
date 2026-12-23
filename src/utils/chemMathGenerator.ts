@@ -1851,7 +1851,7 @@ const PER_TRENDS_PATTERNS: SubPatternSpec[] = [
           options,
           correctIndex,
           'F-এর ক্ষুদ্র 2p অরবিটালে ইলেকট্রন-ইলেকট্রন বিকর্ষণ বেশি হওয়ায় Cl-এর ইলেকট্রন আসক্তি সর্বোচ্চ।',
-          'সর্বোচ্চ তড়িৎ ঋণাত্মকতা = F, কিন্তু সর্বোচ্চ ইলেকট্রন আসক্তি = Cl!'
+          'সর্বোচ্চ তড়িৎ ঋণাত্মকতা = F, কিন্তু সর্বোচ্চ ইলেকট্রন আসক্তি = Cl (Cl > F > Br > I এবং S > O)!'
         );
       }
       const { options, correctIndex } = buildUniqueOptions(
@@ -1937,7 +1937,7 @@ const PER_FAJAN_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         c.exp,
-        'বেশি চার্জ + ছোট ক্যাটায়ন + বড় অ্যানায়ন = সর্বাধিক সমযোজী।'
+        'বেশি চার্জ (FeCl₃ > FeCl₂) + ছোট বা d¹⁰ ক্যাটায়ন (Cu⁺, Ag⁺) + বড় অ্যানায়ন = সর্বাধিক সমযোজী।'
       );
     },
   },
