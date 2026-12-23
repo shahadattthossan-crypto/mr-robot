@@ -172,14 +172,14 @@ function makeFixtureQuestion(sig: string, typeId: number, idx: number): Generate
 }
 
 test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, Differentiation, Integration, Conics, Inverse Trig & Complex Numbers (9 chapters, 68 types, 1113 verified Varsity Qs, 408 Smart patterns) adhering strictly to MATH_INSTRUCTION.md, Subject Directory reflects Physics (11) + Chemistry (2) + Math (9), and empty-state zero-NaN crash guards hold', () => {
-  assert.equal(MATH_CHAPTERS.length, 10);
+  assert.equal(MATH_CHAPTERS.length, 12);
   assert.deepEqual(
     MATH_CHAPTERS.map((c) => c.id),
-    ['ch01-matrix', 'ch03-straight-line', 'ch04-circle', 'ch07-trigonometry', 'ch09-differentiation', 'ch10-integration', 'ch03-complex', 'p2-ch04-polynomial', 'ch06-conics', 'ch07-inverse-trig']
+    ['ch01-matrix', 'ch02-vector', 'ch03-straight-line', 'ch04-circle', 'ch07-trigonometry', 'ch09-differentiation', 'ch10-integration', 'ch03-complex', 'p2-ch04-polynomial', 'p2-ch05-binomial', 'ch06-conics', 'ch07-inverse-trig']
   );
-  assert.equal(MATH_TYPES.length, 75);
-  assert.equal(Object.keys(MATH_GENERATORS).length, 75);
-  assert.equal(Object.keys(MATH_SMART_GENERATORS).length, 75);
+  assert.equal(MATH_TYPES.length, 86);
+  assert.equal(Object.keys(MATH_GENERATORS).length, 86);
+  assert.equal(Object.keys(MATH_SMART_GENERATORS).length, 86);
 
   // Strictly Varsity 'A' Unit tags — ZERO Agri GST
   assert.deepEqual([...VARSITY_TAGS], ['JnU', 'JU', 'RU', 'GST', 'SUST', 'CU']);
@@ -206,6 +206,7 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
   assert.equal(PHYSICS_SYLLABUS.filter((c) => c.status === 'ready').length, 15);
   assert.equal(CHEMISTRY_SYLLABUS.filter((c) => c.status === 'ready').length, 2);
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-1')?.status, 'ready');
+  assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-2')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-3')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-4')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-7')?.status, 'ready');
@@ -213,14 +214,19 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-10')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-3')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-4')?.status, 'ready');
+  assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-5')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-6')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-7')?.status, 'ready');
-  assert.equal(MATH_SYLLABUS.filter((c) => c.status === 'ready').length, 10);
+  assert.equal(MATH_SYLLABUS.filter((c) => c.status === 'ready').length, 12);
 
   const mathCh01Counts = computePriorityTierCounts(
     MATH_TYPES.filter((t) => t.chapterId === 'ch01-matrix')
   );
   assert.deepEqual(mathCh01Counts, { all: 7, high: 5, medium: 2, low: 0 });
+  const mathCh02VectorCounts = computePriorityTierCounts(
+    MATH_TYPES.filter((t) => t.chapterId === 'ch02-vector')
+  );
+  assert.deepEqual(mathCh02VectorCounts, { all: 5, high: 4, medium: 1, low: 0 });
   const mathCh03Counts = computePriorityTierCounts(
     MATH_TYPES.filter((t) => t.chapterId === 'ch03-straight-line')
   );
@@ -257,6 +263,10 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
     MATH_TYPES.filter((t) => t.chapterId === 'p2-ch04-polynomial')
   );
   assert.deepEqual(mathP2Ch04PolyCounts, { all: 7, high: 5, medium: 2, low: 0 });
+  const mathP2Ch05BinomialCounts = computePriorityTierCounts(
+    MATH_TYPES.filter((t) => t.chapterId === 'p2-ch05-binomial')
+  );
+  assert.deepEqual(mathP2Ch05BinomialCounts, { all: 6, high: 5, medium: 1, low: 0 });
 
   const allowedTags = new Set<string>(VARSITY_TAGS);
   let totalMathUnique = 0;
@@ -354,8 +364,8 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
     }
   }
 
-  assert.equal(totalMathUnique, 1251, 'Higher Math module should have 1251 verified Varsity MCQs (127 Matrix + 95 Straight Line + 106 Circle + 108 Trigonometry + 162 Differentiation + 142 Integration + 108 Complex Numbers + 138 Polynomials + 164 Conics + 101 Inverse Trig)');
-  assert.equal(totalMathSmart, 450, 'Higher Math module should have 450 Smart Practice patterns (75 types × 6)');
+  assert.equal(totalMathUnique, 1358, 'Higher Math module should have 1358 verified Varsity MCQs (127 Matrix + 24 Vector + 95 Straight Line + 106 Circle + 108 Trigonometry + 162 Differentiation + 142 Integration + 108 Complex Numbers + 138 Polynomials + 83 Binomial Expansion + 164 Conics + 101 Inverse Trig)');
+  assert.equal(totalMathSmart, 516, 'Higher Math module should have 516 Smart Practice patterns (86 types × 6)');
 
   const mathMock = buildMockTestQuestions({
     scope: 'all',

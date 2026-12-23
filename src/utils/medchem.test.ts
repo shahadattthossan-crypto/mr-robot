@@ -77,7 +77,7 @@ test('Subject Hub directory has Physics (21 chapters), Chemistry (10 chapters), 
   );
   assert.equal(
     MATH_SYLLABUS.filter((c) => c.status === 'ready').length,
-    10
+    11
   );
 });
 

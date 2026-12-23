@@ -4,6 +4,10 @@ import {
   CH01_MATRIX_TYPES,
 } from './ch01_matrix';
 import {
+  CH02_VECTOR_META,
+  CH02_VECTOR_TYPES,
+} from './ch02_vector';
+import {
   CH03_STRAIGHT_LINE_META,
   CH03_STRAIGHT_LINE_TYPES,
 } from './ch03_straight_line';
@@ -39,6 +43,10 @@ import {
   P2_CH04_POLYNOMIAL_META,
   P2_CH04_POLYNOMIAL_TYPES,
 } from './p2_ch04_polynomial';
+import {
+  P2_CH05_BINOMIAL_META,
+  P2_CH05_BINOMIAL_TYPES,
+} from './p2_ch05_binomial';
 import { MATH_DRAWER_ENRICHMENTS_A } from './drawer_summaries_a';
 import { MATH_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
 
@@ -50,6 +58,7 @@ import { MATH_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
  */
 export const MATH_CHAPTERS: readonly MathChapterMeta[] = [
   CH01_MATRIX_META,
+  CH02_VECTOR_META,
   CH03_STRAIGHT_LINE_META,
   CH04_CIRCLE_META,
   CH07_TRIGONOMETRY_META,
@@ -57,12 +66,14 @@ export const MATH_CHAPTERS: readonly MathChapterMeta[] = [
   CH10_INTEGRATION_META,
   CH03_COMPLEX_META,
   P2_CH04_POLYNOMIAL_META,
+  P2_CH05_BINOMIAL_META,
   CH06_CONICS_META,
   CH07_INVERSE_TRIG_META,
 ];
 
 const RAW_MATH_TYPES: readonly MathTypeItem[] = [
   ...CH01_MATRIX_TYPES,
+  ...CH02_VECTOR_TYPES,
   ...CH03_STRAIGHT_LINE_TYPES,
   ...CH04_CIRCLE_TYPES,
   ...CH07_TRIGONOMETRY_TYPES,
@@ -70,6 +81,7 @@ const RAW_MATH_TYPES: readonly MathTypeItem[] = [
   ...CH10_INTEGRATION_TYPES,
   ...CH03_COMPLEX_TYPES,
   ...P2_CH04_POLYNOMIAL_TYPES,
+  ...P2_CH05_BINOMIAL_TYPES,
   ...CH06_CONICS_TYPES,
   ...CH07_INVERSE_TRIG_TYPES,
 ];

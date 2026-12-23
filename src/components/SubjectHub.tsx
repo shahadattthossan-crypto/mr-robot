@@ -58,6 +58,7 @@ const PHYSICS_CHAPTER_ROUTE: Record<string, string> = {
 
 const MATH_CHAPTER_ROUTE: Record<string, string> = {
   'math-1-1': 'ch01-matrix',
+  'math-1-2': 'ch02-vector',
   'math-1-3': 'ch03-straight-line',
   'math-1-4': 'ch04-circle',
   'math-1-7': 'ch07-trigonometry',
@@ -65,6 +66,7 @@ const MATH_CHAPTER_ROUTE: Record<string, string> = {
   'math-1-10': 'ch10-integration',
   'math-2-3': 'ch03-complex',
   'math-2-4': 'p2-ch04-polynomial',
+  'math-2-5': 'p2-ch05-binomial',
   'math-2-6': 'ch06-conics',
   'math-2-7': 'ch07-inverse-trig',
 };
@@ -137,7 +139,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
           {toBnDigits(phySmartCount)}টি স্মার্ট), রসায়নের{' '}
           <strong>গুণগত ও পর্যায়বৃত্ত ধর্ম</strong> ({toBnDigits(chemUniqueCount)}টি প্রশ্ন +{' '}
           {toBnDigits(chemSmartCount)}টি স্মার্ট) এবং উচ্চতর গণিতের{' '}
-          <strong>ম্যাট্রিক্স, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(MATH_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(mathUniqueCount)}টি প্রশ্ন +{' '}
+          <strong>ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(MATH_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(mathUniqueCount)}টি প্রশ্ন +{' '}
           {toBnDigits(mathSmartCount)}টি স্মার্ট) প্রস্তুত আছে।
         </p>
       </section>

@@ -65,7 +65,7 @@ export const CHEMISTRY_SYLLABUS: SyllabusChapter[] = [
 export const MATH_SYLLABUS: SyllabusChapter[] = [
   // ১ম পত্র (১০টি অধ্যায়)
   { id: 'math-1-1', paper: 1, chapterNumber: 1, paperLabel: '১ম পত্র · অধ্যায় ১', title: 'ম্যাট্রিক্স ও নির্ণায়ক', status: 'ready' },
-  { id: 'math-1-2', paper: 1, chapterNumber: 2, paperLabel: '১ম পত্র · অধ্যায় ২', title: 'ভেক্টর', status: 'empty' },
+  { id: 'math-1-2', paper: 1, chapterNumber: 2, paperLabel: '১ম পত্র · অধ্যায় ২', title: 'ভেক্টর', status: 'ready' },
   { id: 'math-1-3', paper: 1, chapterNumber: 3, paperLabel: '১ম পত্র · অধ্যায় ৩', title: 'সরলরেখা', status: 'ready' },
   { id: 'math-1-4', paper: 1, chapterNumber: 4, paperLabel: '১ম পত্র · অধ্যায় ৪', title: 'বৃত্ত', status: 'ready' },
   { id: 'math-1-5', paper: 1, chapterNumber: 5, paperLabel: '১ম পত্র · অধ্যায় ৫', title: 'বিন্যাস ও সমাবেশ', status: 'empty' },
@@ -80,7 +80,7 @@ export const MATH_SYLLABUS: SyllabusChapter[] = [
   { id: 'math-2-2', paper: 2, chapterNumber: 2, paperLabel: '২য় পত্র · অধ্যায় ২', title: 'যোগাশ্রয়ী প্রোগ্রাম', status: 'empty' },
   { id: 'math-2-3', paper: 2, chapterNumber: 3, paperLabel: '২য় পত্র · অধ্যায় ৩', title: 'জটিল সংখ্যা', status: 'ready' },
   { id: 'math-2-4', paper: 2, chapterNumber: 4, paperLabel: '২য় পত্র · অধ্যায় ৪', title: 'বহুপদী ও বহুপদী সমীকরণ', status: 'ready' },
-  { id: 'math-2-5', paper: 2, chapterNumber: 5, paperLabel: '২য় পত্র · অধ্যায় ৫', title: 'দ্বিপদী বিস্তৃতি', status: 'empty' },
+  { id: 'math-2-5', paper: 2, chapterNumber: 5, paperLabel: '২য় পত্র · অধ্যায় ৫', title: 'দ্বিপদী বিস্তৃতি', status: 'ready' },
   { id: 'math-2-6', paper: 2, chapterNumber: 6, paperLabel: '২য় পত্র · অধ্যায় ৬', title: 'কণিক', status: 'ready' },
   { id: 'math-2-7', paper: 2, chapterNumber: 7, paperLabel: '২য় পত্র · অধ্যায় ৭', title: 'বিপরীত ত্রিকোণমিতিক ফাংশন ও ত্রিকোণমিতিক সমীকরণ', status: 'ready' },
   { id: 'math-2-8', paper: 2, chapterNumber: 8, paperLabel: '২য় পত্র · অধ্যায় ৮', title: 'স্থিতিবিদ্যা', status: 'empty' },
@@ -111,9 +111,9 @@ export const SUBJECT_DIRECTORY: SubjectDirectoryMeta[] = [
     id: 'math',
     nameBn: 'উচ্চতর গণিত',
     nameEn: 'Higher Math',
-    tagline: '১০/২০ অধ্যায় রেডি ✓ · ম্যাট্রিক্স, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, কণিক ও বিপরীত ত্রিকোণমিতি · ১,২৫১ ভার্সিটি MCQ + ৭৫ স্মার্ট প্র্যাকটিস',
+    tagline: '১২/২০ অধ্যায় রেডি ✓ · ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি · ১,৩৫৮ ভার্সিটি MCQ + ৮৬ স্মার্ট প্র্যাকটিস',
     description:
-      'ম্যাট্রিক্স ও নির্ণায়ক, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ (১ম পত্র) এবং জটিল সংখ্যা, বহুপদী ও বহুপদী সমীকরণ, কণিক ও বিপরীত ত্রিকোণমিতি (২য় পত্র) ১০০% প্রস্তুত (৯৯% সূত্র, ক্যালকুলেটর-ছাড়া শর্টকাট, ১,২৫১টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ১০টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
+      'ম্যাট্রিক্স ও নির্ণায়ক, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ (১ম পত্র) এবং জটিল সংখ্যা, বহুপদী ও বহুপদী সমীকরণ, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি (২য় পত্র) ১০০% প্রস্তুত (৯৯% সূত্র, ক্যালকুলেটর-ছাড়া শর্টকাট, ১,৩৫৮টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৮টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
     chapters: MATH_SYLLABUS,
   },
 ];
