@@ -23,6 +23,7 @@ interface MistakeNotebookModalProps {
   isOpen: boolean;
   mistakes: MistakeRecord[];
   typesById: Map<number, StudyTypeItem>;
+  typeNumberById?: ReadonlyMap<number, number>;
   soundEnabled: boolean;
   onDeleteOne: (signature: string) => void;
   onClearAll: () => void;
@@ -35,6 +36,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
   isOpen,
   mistakes,
   typesById,
+  typeNumberById,
   soundEnabled,
   onDeleteOne,
   onClearAll,
@@ -322,7 +324,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--accent-sage)]">
                             <span className="rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
-                              টাইপ {toBnDigits(rec.typeId)}
+                              টাইপ {toBnDigits(typeNumberById?.get(rec.typeId) ?? rec.typeId)}
                             </span>
                             <MathText text={rec.question.formulaLabel} />
                           </span>

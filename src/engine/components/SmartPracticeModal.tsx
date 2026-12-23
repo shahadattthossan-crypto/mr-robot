@@ -26,6 +26,7 @@ import { MathText } from './MathText';
 interface SmartPracticeModalProps {
   isOpen: boolean;
   typeItem: StudyTypeItem | null;
+  displayNumber?: number;
   patterns: readonly SmartPatternDef[];
   smartProgressMap: SmartProgressMap;
   soundEnabled: boolean;
@@ -49,6 +50,7 @@ const STAGE_LABEL: Record<SmartStage, string> = {
 export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
   isOpen,
   typeItem,
+  displayNumber,
   patterns,
   smartProgressMap,
   soundEnabled,
@@ -231,7 +233,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
-                টাইপ {toBnDigits(typeItem.id)}
+                টাইপ {toBnDigits(displayNumber ?? typeItem.id)}
               </span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">

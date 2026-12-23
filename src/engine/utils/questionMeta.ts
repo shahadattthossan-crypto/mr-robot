@@ -78,3 +78,21 @@ export function computePriorityTierCounts(
     low: counts.low,
   };
 }
+
+/**
+ * Maps each StudyTypeItem's global internal `id` to its 1-based chapter-local
+ * display number (`1..N`), so every chapter always starts at Type 1 regardless
+ * of chapter ordering or global IDs.
+ */
+export function buildChapterTypeNumberMap(
+  types: readonly Pick<StudyTypeItem, 'id' | 'chapterId'>[]
+): Map<number, number> {
+  const counters = new Map<string, number>();
+  const numberById = new Map<number, number>();
+  for (const t of types) {
+    const next = (counters.get(t.chapterId) ?? 0) + 1;
+    counters.set(t.chapterId, next);
+    numberById.set(t.id, next);
+  }
+  return numberById;
+}

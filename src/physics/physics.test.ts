@@ -86,6 +86,7 @@ import {
   upsertMistakeRecord,
 } from '../engine/utils/storage';
 import {
+  buildChapterTypeNumberMap,
   computePriorityTierCounts,
   extractQuestionSourceTag,
   splitSourceTagItems,
@@ -199,8 +200,9 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-1')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-3')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-8')?.status, 'ready');
+  assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-9')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-10')?.status, 'ready');
-  assert.equal(PHYSICS_SYLLABUS.filter((c) => c.status === 'ready').length, 13);
+  assert.equal(PHYSICS_SYLLABUS.filter((c) => c.status === 'ready').length, 14);
   assert.equal(CHEMISTRY_SYLLABUS.filter((c) => c.status === 'ready').length, 2);
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-1')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-3')?.status, 'ready');
@@ -394,8 +396,8 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
   );
 });
 
-test('Physics module registers Vector through Ideal Gas + Thermodynamics + Current Electricity + Modern Physics + Semiconductor (13 chapters, 100 types, 1354 verified Varsity Qs, 600 Smart patterns) adhering strictly to PHYSICS_INSTRUCTION.md', () => {
-  assert.equal(PHYSICS_CHAPTERS.length, 13);
+test('Physics module registers Vector through Ideal Gas + Thermodynamics + Current Electricity + Modern Physics + Nuclear Physics + Semiconductor (14 chapters, 106 types, 1483 verified Varsity Qs, 636 Smart patterns) adhering strictly to PHYSICS_INSTRUCTION.md', () => {
+  assert.equal(PHYSICS_CHAPTERS.length, 14);
   assert.deepEqual(
     PHYSICS_CHAPTERS.map((c) => c.id),
     [
@@ -411,12 +413,13 @@ test('Physics module registers Vector through Ideal Gas + Thermodynamics + Curre
       'p2-ch01-thermodynamics',
       'p2-ch03-current-electricity',
       'p2-ch08-modern-physics',
+      'p2-ch09-nuclear-physics',
       'p2-ch10-semiconductor',
     ]
   );
-  assert.equal(PHYSICS_TYPES.length, 100);
-  assert.equal(Object.keys(PHYSICS_GENERATORS).length, 100);
-  assert.equal(Object.keys(PHYSICS_SMART_GENERATORS).length, 100);
+  assert.equal(PHYSICS_TYPES.length, 106);
+  assert.equal(Object.keys(PHYSICS_GENERATORS).length, 106);
+  assert.equal(Object.keys(PHYSICS_SMART_GENERATORS).length, 106);
 
   const allowedTags = new Set<string>(VARSITY_TAGS);
   const agriPattern = /\b(agri|bau|sau|cvasu|bsmrau)\b|কৃষি/i;
@@ -556,15 +559,15 @@ test('Physics module registers Vector through Ideal Gas + Thermodynamics + Curre
     }
   }
 
-  assert.equal(totalUnique, 1354, 'Physics module should have 1354 verified Varsity MCQs (812 Paper 1 + 142 Thermodynamics + 165 Current Electricity + 120 Modern Physics + 115 Semiconductor)');
-  assert.equal(totalSmartPatterns, 600, 'Physics module should have 600 Smart Practice patterns (100 types × 6)');
+  assert.equal(totalUnique, 1483, 'Physics module should have 1483 verified Varsity MCQs (812 Paper 1 + 142 Thermodynamics + 165 Current Electricity + 120 Modern Physics + 129 Nuclear Physics + 115 Semiconductor)');
+  assert.equal(totalSmartPatterns, 636, 'Physics module should have 636 Smart Practice patterns (106 types × 6)');
 
   const overall = computeOverallStudyStats(PHYSICS_TYPES, getPhysicsUniqueCountForType, {});
   assert.deepEqual(overall, {
     completedTypes: 0,
-    totalTypes: 100,
+    totalTypes: 106,
     masteredUnique: 0,
-    totalUnique: 1354,
+    totalUnique: 1483,
     overallPercent: 0,
   });
 
@@ -1063,10 +1066,34 @@ test('extractQuestionSourceTag, splitSourceTagItems, and computePriorityTierCoun
   );
   assert.deepEqual(modernCounts, { all: 7, high: 5, medium: 2, low: 0 });
 
+  const nuclearCounts = computePriorityTierCounts(
+    PHYSICS_TYPES.filter((t) => t.chapterId === 'p2-ch09-nuclear-physics')
+  );
+  assert.deepEqual(nuclearCounts, { all: 6, high: 5, medium: 1, low: 0 });
+
   const semiconductorCounts = computePriorityTierCounts(
     PHYSICS_TYPES.filter((t) => t.chapterId === 'p2-ch10-semiconductor')
   );
   assert.deepEqual(semiconductorCounts, { all: 6, high: 4, medium: 2, low: 0 });
+
+  // Every chapter across Physics, Chemistry, and Higher Math numbers its types 1..N
+  for (const [label, chapters, types] of [
+    ['physics', PHYSICS_CHAPTERS, PHYSICS_TYPES],
+    ['chemistry', CHEMISTRY_CHAPTERS, CHEMISTRY_TYPES],
+    ['math', MATH_CHAPTERS, MATH_TYPES],
+  ] as const) {
+    const numMap = buildChapterTypeNumberMap(types);
+    for (const ch of chapters) {
+      const chTypes = types.filter((t) => t.chapterId === ch.id);
+      const localNums = chTypes.map((t) => numMap.get(t.id));
+      const expected = Array.from({ length: chTypes.length }, (_, i) => i + 1);
+      assert.deepEqual(
+        localNums,
+        expected,
+        `${label}/${ch.id} should number types 1..${chTypes.length}, got ${JSON.stringify(localNums)}`
+      );
+    }
+  }
 });
 
 test('Practice timing tracker computes live average, handles undo, and freezes stopped timer accurately', () => {

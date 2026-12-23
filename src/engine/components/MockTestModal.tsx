@@ -42,6 +42,7 @@ interface MockTestModalProps {
   isOpen: boolean;
   chapters: readonly ChapterMeta[];
   types: readonly StudyTypeItem[];
+  typeNumberById?: ReadonlyMap<number, number>;
   activeChapterId: string | null;
   getDeckForType: (typeId: number) => GeneratedQuestion[];
   soundEnabled: boolean;
@@ -58,6 +59,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
   isOpen,
   chapters,
   types,
+  typeNumberById,
   activeChapterId,
   getDeckForType,
   soundEnabled,
@@ -337,7 +339,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   <span className="inline-flex items-center gap-1.5">
                     <span>{currentItem.chapterNameBn}</span>
                     <span className="rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
-                      টাইপ {toBnDigits(currentItem.question.typeId)}
+                      টাইপ {toBnDigits(typeNumberById?.get(currentItem.question.typeId) ?? currentItem.question.typeId)}
                     </span>
                   </span>
                   {currentSourceBadges.length > 0 && (
@@ -504,7 +506,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                       <div className="min-w-0">
                         <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--accent-terracotta)]">
                           <span className="rounded border border-[var(--accent-terracotta-border)] bg-[var(--bg-card)] px-1.5 py-0.5 tabular-nums">
-                            টাইপ {toBnDigits(wt.typeId)}
+                            টাইপ {toBnDigits(typeNumberById?.get(wt.typeId) ?? wt.typeId)}
                           </span>
                           <span>({toBnDigits(wt.wrongCount)} ভুল)</span>
                         </span>
@@ -567,7 +569,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-[var(--text-muted)]">
-                              প্রশ্ন {toBnDigits(idx + 1)} · টাইপ {toBnDigits(item.question.typeId)}
+                              প্রশ্ন {toBnDigits(idx + 1)} · টাইপ {toBnDigits(typeNumberById?.get(item.question.typeId) ?? item.question.typeId)}
                             </span>
                             {tags.length > 0 && (
                               <span className="rounded border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--accent-amber)]">

@@ -15,6 +15,7 @@ import { MathText } from './MathText';
 interface TypeSidebarTocProps {
   chapter: ChapterMeta;
   chapterTypes: readonly StudyTypeItem[];
+  typeNumberById?: ReadonlyMap<number, number>;
   visibleTypeIds: ReadonlySet<number>;
   activeTypeId: number | null;
   priorityFilter: 'all' | PriorityTier;
@@ -34,6 +35,7 @@ const TIER_DOT_CLASS: Record<PriorityTier, string> = {
 export const TypeSidebarToc: React.FC<TypeSidebarTocProps> = ({
   chapter,
   chapterTypes,
+  typeNumberById,
   visibleTypeIds,
   activeTypeId,
   priorityFilter,
@@ -157,7 +159,7 @@ export const TypeSidebarToc: React.FC<TypeSidebarTocProps> = ({
                         : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] group-hover:border-[var(--accent-sage-border)] group-hover:text-[var(--accent-sage)]'
                     }`}
                   >
-                    টাইপ {toBnDigits(item.id)}
+                    টাইপ {toBnDigits(typeNumberById?.get(item.id) ?? item.id)}
                   </span>
 
                   {isMastered ? (

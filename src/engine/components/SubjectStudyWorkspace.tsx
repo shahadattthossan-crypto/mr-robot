@@ -65,7 +65,7 @@ import {
   saveSound,
   upsertMistakeRecord,
 } from '../utils/storage';
-import { computePriorityTierCounts } from '../utils/questionMeta';
+import { buildChapterTypeNumberMap, computePriorityTierCounts } from '../utils/questionMeta';
 import { TypeCard } from './TypeCard';
 import { TypeSidebarToc } from './TypeSidebarToc';
 import { PracticeModal } from './PracticeModal';
@@ -101,11 +101,17 @@ const SUBJECT_GENITIVE_BN: Record<StudySubjectId, string> = {
   math: 'উচ্চতর গণিতের',
 };
 
-function matchesSearchQuery(item: StudyTypeItem, normalizedQuery: string): boolean {
+function matchesSearchQuery(
+  item: StudyTypeItem,
+  displayNumber: number,
+  normalizedQuery: string
+): boolean {
   if (!normalizedQuery) return true;
   const haystacks = [
-    String(item.id),
-    toBnDigits(item.id),
+    String(displayNumber),
+    toBnDigits(displayNumber),
+    `টাইপ ${displayNumber}`,
+    `টাইপ ${toBnDigits(displayNumber)}`,
     item.title,
     item.speedShortcut,
     item.varsityTrap,
@@ -206,6 +212,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   );
 
   const typesById = useMemo(() => new Map(types.map((t) => [t.id, t])), [types]);
+  const typeNumberById = useMemo(() => buildChapterTypeNumberMap(types), [types]);
 
   const overallStats = useMemo(
     () => computeOverallStudyStats(types, getUniqueCountForType, masteryMap),
@@ -231,10 +238,11 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   const passesNonPriorityFilters = useCallback(
     (item: StudyTypeItem) => {
       if (varsityFilter !== 'all' && !item.varsityTags.includes(varsityFilter)) return false;
-      if (!matchesSearchQuery(item, normalizedQuery)) return false;
+      const displayNumber = typeNumberById.get(item.id) ?? item.id;
+      if (!matchesSearchQuery(item, displayNumber, normalizedQuery)) return false;
       return true;
     },
-    [varsityFilter, normalizedQuery]
+    [varsityFilter, normalizedQuery, typeNumberById]
   );
 
   const passesFilters = useCallback(
@@ -1014,6 +1022,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               <TypeSidebarToc
                 chapter={activeChapter}
                 chapterTypes={chapterTypes}
+                typeNumberById={typeNumberById}
                 visibleTypeIds={visibleTypeIds}
                 activeTypeId={activeTypeId}
                 priorityFilter={priorityFilter}
@@ -1126,6 +1135,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                         key={item.id}
                         subject={subject}
                         item={item}
+                        displayNumber={typeNumberById.get(item.id) ?? item.id}
                         uniqueTotal={uniqueTotal}
                         masteredCount={prog.masteredCount}
                         smartStatus={smartStatus}
@@ -1197,6 +1207,9 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         subject={subject}
         isOpen={practiceType !== null}
         typeItem={practiceType}
+        displayNumber={
+          practiceType ? (typeNumberById.get(practiceType.id) ?? practiceType.id) : undefined
+        }
         fullUniqueDeck={activePracticeDeck}
         masteryMap={masteryMap}
         mistakes={mistakes}
@@ -1218,6 +1231,11 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
       <SmartPracticeModal
         isOpen={smartPracticeType !== null}
         typeItem={smartPracticeType}
+        displayNumber={
+          smartPracticeType
+            ? (typeNumberById.get(smartPracticeType.id) ?? smartPracticeType.id)
+            : undefined
+        }
         patterns={activeSmartPatterns}
         smartProgressMap={smartProgressMap}
         soundEnabled={soundEnabled}
@@ -1230,6 +1248,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         isOpen={mockOpen}
         chapters={chapters}
         types={types}
+        typeNumberById={typeNumberById}
         activeChapterId={activeChapter?.id ?? null}
         getDeckForType={getDeckForType}
         soundEnabled={soundEnabled}
@@ -1242,6 +1261,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         isOpen={mistakesOpen}
         mistakes={mistakes}
         typesById={typesById}
+        typeNumberById={typeNumberById}
         soundEnabled={soundEnabled}
         onDeleteOne={(sig) => setMistakes((prev) => removeMistakeBySignature(prev, sig))}
         onClearAll={() => setMistakes([])}

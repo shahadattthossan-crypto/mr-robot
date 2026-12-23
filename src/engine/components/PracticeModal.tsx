@@ -47,6 +47,7 @@ interface PracticeModalProps {
   subject: StudySubjectId;
   isOpen: boolean;
   typeItem: StudyTypeItem | null;
+  displayNumber?: number;
   fullUniqueDeck: GeneratedQuestion[];
   masteryMap: MasteryMap;
   mistakes: MistakeRecord[];
@@ -79,6 +80,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
   subject,
   isOpen,
   typeItem,
+  displayNumber,
   fullUniqueDeck,
   masteryMap,
   mistakes,
@@ -334,7 +336,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
-                টাইপ {toBnDigits(typeItem.id)}
+                টাইপ {toBnDigits(displayNumber ?? typeItem.id)}
               </span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">
@@ -366,7 +368,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
               <Trophy className="h-7 w-7" aria-hidden="true" />
             </div>
             <h3 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
-              টাইপ {toBnDigits(typeItem.id)} ১০০% কমপ্লিট!
+              টাইপ {toBnDigits(displayNumber ?? typeItem.id)} ১০০% কমপ্লিট!
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
               এই টাইপের সব {toBnDigits(totalUnique)}টি ইউনিক প্রশ্ন ও ভুলের রিভিশন সফলভাবে শেষ

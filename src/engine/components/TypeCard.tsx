@@ -29,6 +29,7 @@ import { MathDisplayBlock, MathText } from './MathText';
 interface TypeCardProps {
   subject: StudySubjectId;
   item: StudyTypeItem;
+  displayNumber?: number;
   uniqueTotal: number;
   masteredCount: number;
   smartStatus: SmartTopicStatus | null;
@@ -54,6 +55,7 @@ const CARD_ACCENT_BORDER: Record<PriorityTier, string> = {
 export const TypeCard: React.FC<TypeCardProps> = ({
   subject,
   item,
+  displayNumber,
   uniqueTotal,
   masteredCount,
   smartStatus,
@@ -99,7 +101,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
               data-testid={`type-badge-${item.id}`}
               className="inline-flex items-center rounded-md border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2.5 py-0.5 font-mono text-xs font-bold tracking-tight text-[var(--accent-sage)] tabular-nums"
             >
-              টাইপ {toBnDigits(item.id)}
+              টাইপ {toBnDigits(displayNumber ?? item.id)}
             </span>
 
             <span
