@@ -13,7 +13,7 @@ export const VARSITY_QUALITATIVE_QUESTIONS: QuizQuestion[] = [
     options: ['16টি', '18টি', '32টি', '50টি'],
     correctIndex: 2,
     explanation: 'n-তম প্রধান শক্তিস্তরে সর্বোচ্চ ইলেকট্রন সংখ্যা = 2n²। n = 4 হলে 2 × 4² = 32টি।',
-    shortcutTrick: 'অরবিটাল = n² (16), ইলেকট্রন = 2n² (32)।',
+    shortcutTrick: 'কক্ষপথে অরবিটাল = n² (16টি), আর সর্বোচ্চ ইলেকট্রন = 2n² (32টি)।',
     sourceTag: 'CU-A 25-26',
   },
   {
@@ -25,7 +25,7 @@ export const VARSITY_QUALITATIVE_QUESTIONS: QuizQuestion[] = [
     options: ['2l + 1', '2(2l + 1)', 'n²', '2n²'],
     correctIndex: 0,
     explanation: 'যেকোনো উপস্তরের (l) মোট অরবিটাল সংখ্যা = (2l + 1) এবং সর্বোচ্চ ইলেকট্রন = 2(2l + 1)।',
-    shortcutTrick: 'উপস্তরের অরবিটাল = 2l + 1; ইলেকট্রন চাইলে ২ গুণ করো।',
+    shortcutTrick: 'উপস্তরের অরবিটাল = (2ℓ + 1); সর্বোচ্চ ইলেকট্রন চাইলে ২ দিয়ে গুণ করো।',
     sourceTag: 'CU-A 24-25',
   },
   {
@@ -501,7 +501,7 @@ export const VARSITY_QUALITATIVE_QUESTIONS: QuizQuestion[] = [
     options: ['¹²₆C, ¹⁴₆C', '¹⁴₆C, ¹⁴₇N', '¹⁴₆C, ¹⁶₈O', '⁴⁰₁₈Ar, ⁴⁰₂₀Ca'],
     correctIndex: 2,
     explanation: '¹⁴₆C-এর নিউট্রন = 14−6 = 8 এবং ¹⁶₈O-এর নিউট্রন = 16−8 = 8। নিউট্রন সমান হওয়ায় এরা আইসোটোন।',
-    shortcutTrick: 'আইসোটোন = নিউট্রন (A − Z) সমান।',
+    shortcutTrick: 'Isotone → n (নিউট্রন = A − Z) সমান।',
     sourceTag: 'RU-C 24-25',
   },
   {
@@ -649,7 +649,7 @@ export const VARSITY_QUALITATIVE_QUESTIONS: QuizQuestion[] = [
     options: ['লাইম্যান সিরিজ', 'বামার সিরিজ', 'প্যাশ্চেন সিরিজ', 'থমসন সিরিজ'],
     correctIndex: 3,
     explanation: 'H-বর্ণালির ৬টি সিরিজ হলো লাইম্যান, বামার, প্যাশ্চেন, ব্র্যাকেট, ফুন্ড ও হামফ্রিস — থমসন সিরিজ বলে কিছু নেই।',
-    shortcutTrick: 'লাই-বা-প্যা-ব্র্যা-ফু-হা — এর বাইরে সব ভুল।',
+    shortcutTrick: 'H-বর্ণালির ৬ সিরিজ: Lyman, Balmer, Paschen, Brackett, Pfund, Humphreys — থমসন বলে কোনো সিরিজ নেই!',
     sourceTag: 'CU 17-18',
   },
 
@@ -1084,8 +1084,8 @@ export const VARSITY_QUALITATIVE_QUESTIONS: QuizQuestion[] = [
       'সোনা গলানোর জন্য',
     ],
     correctIndex: 1,
-    explanation: 'অনুপ্রভা সৃষ্টিকারী ZnS পর্দায় α-কণা আঘাত করলে আলোক-ঝলক (scintillation) সৃষ্টি হয়, যা দিয়ে α-কণার দিক পরিবর্তন বোঝা যায়।',
-    shortcutTrick: 'ZnS (অনুপ্রভা পর্দা) = α-কণার বিক্ষেপণ/দিক পরিবর্তন নির্ণয়।',
+    explanation: 'অনুপ্রভা সৃষ্টিকারী ZnS পর্দায় α-কণা আঘাত করলে আলোক-ঝলক (scintillation) সৃষ্টি হয়, যা দিয়ে α-কণার বিক্ষেপণ ও দিক পরিবর্তন বোঝা যায়।',
+    shortcutTrick: 'ZnS (অনুপ্রভা পর্দা) = α-কণার বিক্ষেপণ ও দিক পরিবর্তন নির্ণয়।',
     sourceTag: 'JU-D 17-18',
   },
   {

@@ -222,7 +222,7 @@ const QUAL_QUANTUM_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         `n-তম প্রধান শক্তিস্তরে মোট অরবিটাল = n² = ${nVal}² = ${ans}টি।`,
-        `অরবিটাল চাইলে n² (${ans}), ইলেকট্রন চাইলে 2n² (${2 * ans})।`
+        `কক্ষপথে অরবিটাল চাইলে n² (${ans}), ইলেকট্রন চাইলে 2n² (${2 * ans})।`
       );
     },
   },
@@ -280,7 +280,7 @@ const QUAL_QUANTUM_PATTERNS: SubPatternSpec[] = [
         askElec
           ? `উপস্তরে সর্বোচ্চ ইলেকট্রন = 2(2l+1) = 2(2×${c.l}+1) = ${c.elec}টি।`
           : `উপস্তরে অরবিটাল = (2l+1) = 2×${c.l}+1 = ${c.orb}টি।`,
-        'উপস্তরে অরবিটাল = 2l+1; ইলেকট্রন = 2(2l+1)।'
+        'উপস্তরে অরবিটাল = (2ℓ+1); সর্বোচ্চ ইলেকট্রন = 2(2ℓ+1)।'
       );
     },
   },
@@ -1170,7 +1170,7 @@ const QUAL_BOHR_ISO_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         `${p.detail} তাই এরা ${p.kind}।`,
-        'টোপ = প্রোটন সমান; বার = ভরসংখ্যা সমান।'
+        'Isotope → p (প্রোটন Z) সমান; Isobar → বার/ভর (A) সমান।'
       );
     },
   },
@@ -1198,7 +1198,7 @@ const QUAL_BOHR_ISO_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         `${p.detail} তাই এরা ${p.kind}।`,
-        'টোন = নিউট্রন (A−Z) সমান; ইলেকট্রনিক = মোট e⁻ সমান।'
+        'Isotone → n (নিউট্রন A−Z) সমান; Isoelectronic → মোট e⁻ সমান।'
       );
     },
   },
@@ -1277,7 +1277,7 @@ const QUAL_SPECTRUM_PATTERNS: SubPatternSpec[] = [
           options,
           correctIndex,
           'কম্পাঙ্ক ও শক্তির ক্রম: γ > X-ray > UV > দৃশ্যমান > IR > মাইক্রোওয়েভ > রেডিওওয়েভ।',
-          'কম্পাঙ্ক/শক্তি বেশি: γ, X-ray; তরঙ্গদৈর্ঘ্য বেশি: Radio, Microwave।'
+          'Rich Men In Vegas Use X-ray Gadgets: ডানে (X-ray, γ) কম্পাঙ্ক ও শক্তি বাড়ে!'
         );
       }
       const { options, correctIndex } = buildUniqueOptions(
@@ -1293,7 +1293,7 @@ const QUAL_SPECTRUM_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         'তরঙ্গদৈর্ঘ্য বৃদ্ধির ক্রম: γ < X-ray < UV < Visible < IR < Microwave < Radio।',
-        'তরঙ্গদৈর্ঘ্য λ ও কম্পাঙ্ক ν পরস্পর ব্যস্তানুপাতিক!'
+        'Rich Men In Vegas Use X-ray Gadgets: বামে (Radio, Micro) তরঙ্গদৈর্ঘ্য λ সবচেয়ে বেশি!'
       );
     },
   },
@@ -1347,7 +1347,7 @@ const QUAL_SPECTRUM_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         `${s.name} সিরিজে ইলেকট্রন উচ্চ স্তর থেকে n₁ = ${s.n1} স্তরে নেমে আসে।`,
-        'ছন্দ: লাই(1)-বা(2)-প্যা(3)-ব্র্যা(4)-ফু(5)-হা(6)।'
+        'ক্রম: Lyman(1), Balmer(2), Paschen(3), Brackett(4), Pfund(5), Humphreys(6)।'
       );
     },
   },
@@ -1375,7 +1375,7 @@ const QUAL_SPECTRUM_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         `${s.name} সিরিজ ${s.region} অঞ্চলে সৃষ্টি হয়।`,
-        'লাইম্যান = UV, বামার = দৃশ্যমান, বাকি সব (প্যা-ব্র্যা-ফু-হা) = IR!'
+        'Lyman(1) = UV, Balmer(2) = দৃশ্যমান, বাকি ৪টি (Paschen–Humphreys, n₁ ≥ 3) = IR!'
       );
     },
   },
@@ -2577,7 +2577,7 @@ const QUAL_GROUP_ANION_PATTERNS: SubPatternSpec[] = [
         options,
         correctIndex,
         `${c.grp}-এর গ্রুপ বিকারক হলো ${c.ans}। ${c.note}`,
-        'ক্রম মনে রাখো: I → লঘু HCl | II → লঘু HCl+H₂S | IIIA → NH₄Cl+NH₄OH | IIIB → ক্ষারীয় H₂S।'
+        'গ্রুপ ক্রম: G-I → লঘু HCl | G-II → অম্লীয় H₂S | G-IIIA → NH₄Cl+NH₄OH | G-IIIB → ক্ষারীয় H₂S।'
       );
     },
   },
