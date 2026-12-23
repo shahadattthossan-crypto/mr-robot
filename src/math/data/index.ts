@@ -35,6 +35,10 @@ import {
   CH03_COMPLEX_META,
   CH03_COMPLEX_TYPES,
 } from './ch03_complex';
+import {
+  P2_CH04_POLYNOMIAL_META,
+  P2_CH04_POLYNOMIAL_TYPES,
+} from './p2_ch04_polynomial';
 import { MATH_DRAWER_ENRICHMENTS_A } from './drawer_summaries_a';
 import { MATH_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
 
@@ -51,9 +55,10 @@ export const MATH_CHAPTERS: readonly MathChapterMeta[] = [
   CH07_TRIGONOMETRY_META,
   CH09_DIFFERENTIATION_META,
   CH10_INTEGRATION_META,
+  CH03_COMPLEX_META,
+  P2_CH04_POLYNOMIAL_META,
   CH06_CONICS_META,
   CH07_INVERSE_TRIG_META,
-  CH03_COMPLEX_META,
 ];
 
 const RAW_MATH_TYPES: readonly MathTypeItem[] = [
@@ -63,9 +68,10 @@ const RAW_MATH_TYPES: readonly MathTypeItem[] = [
   ...CH07_TRIGONOMETRY_TYPES,
   ...CH09_DIFFERENTIATION_TYPES,
   ...CH10_INTEGRATION_TYPES,
+  ...CH03_COMPLEX_TYPES,
+  ...P2_CH04_POLYNOMIAL_TYPES,
   ...CH06_CONICS_TYPES,
   ...CH07_INVERSE_TRIG_TYPES,
-  ...CH03_COMPLEX_TYPES,
 ];
 
 const MATH_DRAWER_ENRICHMENTS = {

@@ -172,14 +172,14 @@ function makeFixtureQuestion(sig: string, typeId: number, idx: number): Generate
 }
 
 test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, Differentiation, Integration, Conics, Inverse Trig & Complex Numbers (9 chapters, 68 types, 1113 verified Varsity Qs, 408 Smart patterns) adhering strictly to MATH_INSTRUCTION.md, Subject Directory reflects Physics (11) + Chemistry (2) + Math (9), and empty-state zero-NaN crash guards hold', () => {
-  assert.equal(MATH_CHAPTERS.length, 9);
+  assert.equal(MATH_CHAPTERS.length, 10);
   assert.deepEqual(
     MATH_CHAPTERS.map((c) => c.id),
-    ['ch01-matrix', 'ch03-straight-line', 'ch04-circle', 'ch07-trigonometry', 'ch09-differentiation', 'ch10-integration', 'ch06-conics', 'ch07-inverse-trig', 'ch03-complex']
+    ['ch01-matrix', 'ch03-straight-line', 'ch04-circle', 'ch07-trigonometry', 'ch09-differentiation', 'ch10-integration', 'ch03-complex', 'p2-ch04-polynomial', 'ch06-conics', 'ch07-inverse-trig']
   );
-  assert.equal(MATH_TYPES.length, 68);
-  assert.equal(Object.keys(MATH_GENERATORS).length, 68);
-  assert.equal(Object.keys(MATH_SMART_GENERATORS).length, 68);
+  assert.equal(MATH_TYPES.length, 75);
+  assert.equal(Object.keys(MATH_GENERATORS).length, 75);
+  assert.equal(Object.keys(MATH_SMART_GENERATORS).length, 75);
 
   // Strictly Varsity 'A' Unit tags — ZERO Agri GST
   assert.deepEqual([...VARSITY_TAGS], ['JnU', 'JU', 'RU', 'GST', 'SUST', 'CU']);
@@ -199,10 +199,11 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-1-10')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-1')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-3')?.status, 'ready');
+  assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-6')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-8')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-9')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-10')?.status, 'ready');
-  assert.equal(PHYSICS_SYLLABUS.filter((c) => c.status === 'ready').length, 14);
+  assert.equal(PHYSICS_SYLLABUS.filter((c) => c.status === 'ready').length, 15);
   assert.equal(CHEMISTRY_SYLLABUS.filter((c) => c.status === 'ready').length, 2);
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-1')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-3')?.status, 'ready');
@@ -211,9 +212,10 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-9')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-10')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-3')?.status, 'ready');
+  assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-4')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-6')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-2-7')?.status, 'ready');
-  assert.equal(MATH_SYLLABUS.filter((c) => c.status === 'ready').length, 9);
+  assert.equal(MATH_SYLLABUS.filter((c) => c.status === 'ready').length, 10);
 
   const mathCh01Counts = computePriorityTierCounts(
     MATH_TYPES.filter((t) => t.chapterId === 'ch01-matrix')
@@ -251,6 +253,10 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
     MATH_TYPES.filter((t) => t.chapterId === 'ch03-complex')
   );
   assert.deepEqual(mathCh03ComplexCounts, { all: 7, high: 6, medium: 1, low: 0 });
+  const mathP2Ch04PolyCounts = computePriorityTierCounts(
+    MATH_TYPES.filter((t) => t.chapterId === 'p2-ch04-polynomial')
+  );
+  assert.deepEqual(mathP2Ch04PolyCounts, { all: 7, high: 5, medium: 2, low: 0 });
 
   const allowedTags = new Set<string>(VARSITY_TAGS);
   let totalMathUnique = 0;
@@ -348,8 +354,8 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
     }
   }
 
-  assert.equal(totalMathUnique, 1113, 'Higher Math module should have 1113 verified Varsity MCQs (127 Matrix + 95 Straight Line + 106 Circle + 108 Trigonometry + 162 Differentiation + 142 Integration + 164 Conics + 101 Inverse Trig + 108 Complex Numbers)');
-  assert.equal(totalMathSmart, 408, 'Higher Math module should have 408 Smart Practice patterns (68 types × 6)');
+  assert.equal(totalMathUnique, 1251, 'Higher Math module should have 1251 verified Varsity MCQs (127 Matrix + 95 Straight Line + 106 Circle + 108 Trigonometry + 162 Differentiation + 142 Integration + 108 Complex Numbers + 138 Polynomials + 164 Conics + 101 Inverse Trig)');
+  assert.equal(totalMathSmart, 450, 'Higher Math module should have 450 Smart Practice patterns (75 types × 6)');
 
   const mathMock = buildMockTestQuestions({
     scope: 'all',
@@ -396,8 +402,8 @@ test('Higher Math module registers Matrix, Straight Line, Circle, Trigonometry, 
   );
 });
 
-test('Physics module registers Vector through Ideal Gas + Thermodynamics + Current Electricity + Modern Physics + Nuclear Physics + Semiconductor (14 chapters, 106 types, 1483 verified Varsity Qs, 636 Smart patterns) adhering strictly to PHYSICS_INSTRUCTION.md', () => {
-  assert.equal(PHYSICS_CHAPTERS.length, 14);
+test('Physics module registers Vector through Ideal Gas + Thermodynamics + Current Electricity + Geometrical Optics + Modern Physics + Nuclear Physics + Semiconductor (15 chapters, 113 types, 1630 verified Varsity Qs, 678 Smart patterns) adhering strictly to PHYSICS_INSTRUCTION.md', () => {
+  assert.equal(PHYSICS_CHAPTERS.length, 15);
   assert.deepEqual(
     PHYSICS_CHAPTERS.map((c) => c.id),
     [
@@ -412,14 +418,15 @@ test('Physics module registers Vector through Ideal Gas + Thermodynamics + Curre
       'ch10-ideal-gas',
       'p2-ch01-thermodynamics',
       'p2-ch03-current-electricity',
+      'p2-ch06-geometrical-optics',
       'p2-ch08-modern-physics',
       'p2-ch09-nuclear-physics',
       'p2-ch10-semiconductor',
     ]
   );
-  assert.equal(PHYSICS_TYPES.length, 106);
-  assert.equal(Object.keys(PHYSICS_GENERATORS).length, 106);
-  assert.equal(Object.keys(PHYSICS_SMART_GENERATORS).length, 106);
+  assert.equal(PHYSICS_TYPES.length, 113);
+  assert.equal(Object.keys(PHYSICS_GENERATORS).length, 113);
+  assert.equal(Object.keys(PHYSICS_SMART_GENERATORS).length, 113);
 
   const allowedTags = new Set<string>(VARSITY_TAGS);
   const agriPattern = /\b(agri|bau|sau|cvasu|bsmrau)\b|কৃষি/i;
@@ -559,15 +566,15 @@ test('Physics module registers Vector through Ideal Gas + Thermodynamics + Curre
     }
   }
 
-  assert.equal(totalUnique, 1483, 'Physics module should have 1483 verified Varsity MCQs (812 Paper 1 + 142 Thermodynamics + 165 Current Electricity + 120 Modern Physics + 129 Nuclear Physics + 115 Semiconductor)');
-  assert.equal(totalSmartPatterns, 636, 'Physics module should have 636 Smart Practice patterns (106 types × 6)');
+  assert.equal(totalUnique, 1630, 'Physics module should have 1630 verified Varsity MCQs (812 Paper 1 + 142 Thermodynamics + 165 Current Electricity + 147 Geometrical Optics + 120 Modern Physics + 129 Nuclear Physics + 115 Semiconductor)');
+  assert.equal(totalSmartPatterns, 678, 'Physics module should have 678 Smart Practice patterns (113 types × 6)');
 
   const overall = computeOverallStudyStats(PHYSICS_TYPES, getPhysicsUniqueCountForType, {});
   assert.deepEqual(overall, {
     completedTypes: 0,
-    totalTypes: 106,
+    totalTypes: 113,
     masteredUnique: 0,
-    totalUnique: 1483,
+    totalUnique: 1630,
     overallPercent: 0,
   });
 
@@ -1060,6 +1067,11 @@ test('extractQuestionSourceTag, splitSourceTagItems, and computePriorityTierCoun
     PHYSICS_TYPES.filter((t) => t.chapterId === 'p2-ch03-current-electricity')
   );
   assert.deepEqual(currElecCounts, { all: 8, high: 6, medium: 2, low: 0 });
+
+  const opticsCounts = computePriorityTierCounts(
+    PHYSICS_TYPES.filter((t) => t.chapterId === 'p2-ch06-geometrical-optics')
+  );
+  assert.deepEqual(opticsCounts, { all: 7, high: 6, medium: 1, low: 0 });
 
   const modernCounts = computePriorityTierCounts(
     PHYSICS_TYPES.filter((t) => t.chapterId === 'p2-ch08-modern-physics')
