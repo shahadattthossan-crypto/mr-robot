@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 
@@ -19,6 +19,8 @@ type Segment =
   | { kind: 'text'; value: string };
 
 const TOKEN_REGEX = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$|\*\*[^*]+\*\*)/g;
+
+const MIN_AUTO_FIT_SCALE = 0.78;
 
 function parseSegments(input: string): Segment[] {
   const result: Segment[] = [];
@@ -82,20 +84,73 @@ function renderKatexHtml(latex: string, displayMode: boolean): string | null {
 
 export const MathDisplayBlock: React.FC<MathDisplayBlockProps> = ({ latex, className = '' }) => {
   const html = useMemo(() => renderKatexHtml(latex.trim(), true), [latex]);
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
+
+  const fitFormulaToContainer = useCallback(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+
+    const available = outer.clientWidth;
+    if (available <= 0) return;
+
+    // Reset to natural 100% em scale momentarily to measure true unscaled glyph width
+    inner.style.fontSize = '100%';
+    inner.style.minWidth = '0px';
+    const natural = inner.scrollWidth;
+    inner.style.minWidth = '100%';
+
+    if (natural > available + 1) {
+      const ratio = Math.max(MIN_AUTO_FIT_SCALE, (available - 4) / natural);
+      inner.style.fontSize = `${(ratio * 100).toFixed(1)}%`;
+    } else {
+      inner.style.fontSize = '';
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!html) return;
+    fitFormulaToContainer();
+
+    const outer = outerRef.current;
+    let observer: ResizeObserver | null = null;
+    if (outer && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        fitFormulaToContainer();
+      });
+      observer.observe(outer);
+    }
+
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) fitFormulaToContainer();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [html, fitFormulaToContainer]);
 
   if (!html) {
     return (
-      <div className={`overflow-x-auto py-1 text-center ${className}`}>
+      <div className={`study-math-display py-1 text-center ${className}`}>
         {renderLatexFallback(latex.trim())}
       </div>
     );
   }
 
   return (
-    <div
-      className={`overflow-x-auto no-scrollbar py-0.5 text-center [&_.katex-display]:my-1 ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div ref={outerRef} className={`study-math-display ${className}`}>
+      <div
+        ref={innerRef}
+        className="study-math-display-inner"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </div>
   );
 };
 
@@ -125,7 +180,7 @@ export const MathText: React.FC<MathTextProps> = ({ text, className = '' }) => {
         return (
           <span
             key={idx}
-            className="inline-block align-middle"
+            className="study-inline-math"
             dangerouslySetInnerHTML={{ __html: html }}
           />
         );

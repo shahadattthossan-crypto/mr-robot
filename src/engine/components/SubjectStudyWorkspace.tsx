@@ -586,7 +586,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
     >
       {/* Compact Sticky Header with 3-Subject Switcher + Live Mastery + Sound + Theme */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
           {/* Zone 1: Subject Hub trigger + 3-Subject Switcher (পদার্থবিজ্ঞান | রসায়ন | উচ্চতর গণিত) */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
@@ -711,7 +711,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 sm:pt-6 space-y-5">
+      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-8 space-y-5">
         {/* Compact Mastery Readout on Tablet & Mobile */}
         <div className="flex items-center justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-mono tabular-nums lg:hidden">
           <span className="text-[var(--text-secondary)]">
@@ -1013,7 +1013,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
           <div
             className={
               !searchAllChapters && activeChapter && chapterTypes.length > 0
-                ? 'lg:grid lg:grid-cols-[268px_minmax(0,1fr)] lg:items-start lg:gap-6'
+                ? 'lg:grid lg:grid-cols-[244px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-7'
                 : ''
             }
           >
@@ -1121,7 +1121,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                   </div>
                 </section>
               ) : (
-                <section className="space-y-4" aria-label="টাইপ তালিকা">
+                <section className="space-y-5 sm:space-y-6" aria-label="টাইপ তালিকা">
                   {visibleTypes.map((item) => {
                     const uniqueTotal = getUniqueCountForType(item.id);
                     const prog = getTypeMasteryProgress(item.id, uniqueTotal, masteryMap);
@@ -1155,7 +1155,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
 
       {/* Footer with Isolated Per-Subject JSON Backup Export/Import */}
       <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-card)] py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="text-xs text-[var(--text-secondary)]">
             {brandLabel} · JnU · JU · RU · GST · SUST · CU · ১০০% অফলাইন
           </div>

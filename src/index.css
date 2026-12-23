@@ -151,6 +151,66 @@
   font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
 }
 
+/*
+  Clip-Proof KaTeX Display & Inline Math Containers
+  - `min-width: 100%; width: max-content` centers formulas when they fit,
+    and expands rightward from x=0 (never clipping left or right) when wider than viewport.
+*/
+.study-math-display {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.study-math-display::-webkit-scrollbar {
+  height: 4px;
+}
+
+.study-math-display::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.study-math-display::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+.study-math-display-inner {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  text-align: center;
+  padding: 0.15rem 0.25rem;
+}
+
+.study-math-display-inner .katex-display {
+  margin: 0.15em 0;
+  overflow: visible;
+}
+
+.study-math-display-inner .katex-display > .katex {
+  white-space: nowrap;
+  line-height: 1.45;
+}
+
+.study-inline-math {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.study-inline-math::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
