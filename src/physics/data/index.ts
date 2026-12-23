@@ -1,0 +1,87 @@
+import type { PhysicsChapterMeta, PhysicsTypeItem } from '../types';
+import { CH02_VECTOR_META, CH02_VECTOR_TYPES } from './ch02_vector';
+import { CH03_KINEMATICS_META, CH03_KINEMATICS_TYPES } from './ch03_kinematics';
+import { CH04_NEWTONIAN_META, CH04_NEWTONIAN_TYPES } from './ch04_newtonian';
+import {
+  CH05_WORK_POWER_ENERGY_META,
+  CH05_WORK_POWER_ENERGY_TYPES,
+} from './ch05_work_power_energy';
+import {
+  CH06_GRAVITATION_META,
+  CH06_GRAVITATION_TYPES,
+} from './ch06_gravitation';
+import {
+  CH07_STRUCTURAL_PROPERTIES_META,
+  CH07_STRUCTURAL_PROPERTIES_TYPES,
+} from './ch07_structural_properties';
+import {
+  CH08_PERIODIC_MOTION_META,
+  CH08_PERIODIC_MOTION_TYPES,
+} from './ch08_periodic_motion';
+import { CH09_WAVES_META, CH09_WAVES_TYPES } from './ch09_waves';
+import { CH10_IDEAL_GAS_META, CH10_IDEAL_GAS_TYPES } from './ch10_ideal_gas';
+import {
+  CH21_THERMODYNAMICS_META,
+  CH21_THERMODYNAMICS_TYPES,
+} from './ch21_thermodynamics';
+import {
+  CH23_CURRENT_ELECTRICITY_META,
+  CH23_CURRENT_ELECTRICITY_TYPES,
+} from './ch23_current_electricity';
+import {
+  CH28_MODERN_PHYSICS_META,
+  CH28_MODERN_PHYSICS_TYPES,
+} from './ch28_modern_physics';
+import { PHYSICS_DRAWER_ENRICHMENTS_A } from './drawer_summaries_a';
+import { PHYSICS_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
+
+/**
+ * Plug-and-play Physics Chapter Registry.
+ * Add new chapters by importing their chapter meta & types from `./chXX_slug.ts`
+ * and spreading them here. Follow `src/physics/PHYSICS_INSTRUCTION.md`
+ * and `src/engine/DETAILS_DRAWER_INSTRUCTION.md`.
+ */
+export const PHYSICS_CHAPTERS: readonly PhysicsChapterMeta[] = [
+  CH02_VECTOR_META,
+  CH03_KINEMATICS_META,
+  CH04_NEWTONIAN_META,
+  CH05_WORK_POWER_ENERGY_META,
+  CH06_GRAVITATION_META,
+  CH07_STRUCTURAL_PROPERTIES_META,
+  CH08_PERIODIC_MOTION_META,
+  CH09_WAVES_META,
+  CH10_IDEAL_GAS_META,
+  CH21_THERMODYNAMICS_META,
+  CH23_CURRENT_ELECTRICITY_META,
+  CH28_MODERN_PHYSICS_META,
+];
+
+const RAW_PHYSICS_TYPES: readonly PhysicsTypeItem[] = [
+  ...CH02_VECTOR_TYPES,
+  ...CH03_KINEMATICS_TYPES,
+  ...CH04_NEWTONIAN_TYPES,
+  ...CH05_WORK_POWER_ENERGY_TYPES,
+  ...CH06_GRAVITATION_TYPES,
+  ...CH07_STRUCTURAL_PROPERTIES_TYPES,
+  ...CH08_PERIODIC_MOTION_TYPES,
+  ...CH09_WAVES_TYPES,
+  ...CH10_IDEAL_GAS_TYPES,
+  ...CH21_THERMODYNAMICS_TYPES,
+  ...CH23_CURRENT_ELECTRICITY_TYPES,
+  ...CH28_MODERN_PHYSICS_TYPES,
+];
+
+const PHYSICS_DRAWER_ENRICHMENTS = {
+  ...PHYSICS_DRAWER_ENRICHMENTS_A,
+  ...PHYSICS_DRAWER_ENRICHMENTS_B,
+};
+
+export const PHYSICS_TYPES: readonly PhysicsTypeItem[] = RAW_PHYSICS_TYPES.map((item) => {
+  const extra = PHYSICS_DRAWER_ENRICHMENTS[item.id];
+  if (!extra) return item;
+  return {
+    ...item,
+    mustKnowSummary: item.mustKnowSummary ?? extra.mustKnowSummary,
+    referenceTable: item.referenceTable ?? extra.referenceTable,
+  };
+});

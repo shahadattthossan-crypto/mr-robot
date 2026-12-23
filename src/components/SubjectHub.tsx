@@ -1,0 +1,392 @@
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  Atom,
+  CheckCircle2,
+  FlaskConical,
+  Sigma,
+} from 'lucide-react';
+import { CHEMISTRY_CHAPTERS } from '../chemistry/data';
+import { SUBJECT_DIRECTORY, type SyllabusChapter } from '../data/subjects';
+import type { StudySubjectId } from '../engine/types';
+import { toBnDigits } from '../engine/utils/bn';
+import { MATH_CHAPTERS, MATH_TYPES } from '../math/data';
+import {
+  getMathUniqueCountForType,
+  MATH_SMART_GENERATORS,
+} from '../math/generators';
+import { PHYSICS_CHAPTERS, PHYSICS_TYPES } from '../physics/data';
+import {
+  getPhysicsUniqueCountForType,
+  PHYSICS_SMART_GENERATORS,
+} from '../physics/generators';
+
+interface SubjectHubProps {
+  chemUniqueCount: number;
+  chemSmartCount: number;
+  onOpenSubject: (subject: StudySubjectId, chapterId?: string) => void;
+}
+
+const SUBJECT_ICON: Record<StudySubjectId, React.ReactNode> = {
+  physics: <Atom className="h-5 w-5" aria-hidden="true" />,
+  chemistry: <FlaskConical className="h-5 w-5" aria-hidden="true" />,
+  math: <Sigma className="h-5 w-5" aria-hidden="true" />,
+};
+
+const CHEM_CHAPTER_ROUTE: Record<string, string> = {
+  qualitative: 'ch02-qualitative',
+  periodic: 'ch03-periodic',
+};
+
+const PHYSICS_CHAPTER_ROUTE: Record<string, string> = {
+  'phy-1-2': 'ch02-vector',
+  'phy-1-3': 'ch03-kinematics',
+  'phy-1-4': 'ch04-newtonian',
+  'phy-1-5': 'ch05-work-power-energy',
+  'phy-1-6': 'ch06-gravitation',
+  'phy-1-7': 'ch07-structural-properties',
+  'phy-1-8': 'ch08-periodic-motion',
+  'phy-1-9': 'ch09-waves',
+  'phy-1-10': 'ch10-ideal-gas',
+  'phy-2-1': 'p2-ch01-thermodynamics',
+  'phy-2-3': 'p2-ch03-current-electricity',
+  'phy-2-8': 'p2-ch08-modern-physics',
+};
+
+const MATH_CHAPTER_ROUTE: Record<string, string> = {
+  'math-1-1': 'ch01-matrix',
+  'math-1-3': 'ch03-straight-line',
+  'math-1-4': 'ch04-circle',
+  'math-1-7': 'ch07-trigonometry',
+  'math-1-9': 'ch09-differentiation',
+  'math-1-10': 'ch10-integration',
+  'math-2-3': 'ch03-complex',
+  'math-2-6': 'ch06-conics',
+  'math-2-7': 'ch07-inverse-trig',
+};
+
+export const SubjectHub: React.FC<SubjectHubProps> = ({
+  chemUniqueCount,
+  chemSmartCount,
+  onOpenSubject,
+}) => {
+  const [previewSubject, setPreviewSubject] = useState<StudySubjectId>('chemistry');
+
+  const phyUniqueCount = PHYSICS_TYPES.reduce(
+    (sum, t) => sum + getPhysicsUniqueCountForType(t.id),
+    0
+  );
+  const phySmartCount = Object.keys(PHYSICS_SMART_GENERATORS).length;
+
+  const mathUniqueCount = MATH_TYPES.reduce(
+    (sum, t) => sum + getMathUniqueCountForType(t.id),
+    0
+  );
+  const mathSmartCount = Object.keys(MATH_SMART_GENERATORS).length;
+
+  const activeDir =
+    SUBJECT_DIRECTORY.find((s) => s.id === previewSubject) ?? SUBJECT_DIRECTORY[1];
+  const paper1 = activeDir.chapters.filter((c) => c.paper === 1);
+  const paper2 = activeDir.chapters.filter((c) => c.paper === 2);
+
+  const getReadyCount = (subjectId: StudySubjectId): number => {
+    if (subjectId === 'chemistry') return CHEMISTRY_CHAPTERS.length;
+    if (subjectId === 'physics') return PHYSICS_CHAPTERS.length;
+    return MATH_CHAPTERS.length;
+  };
+
+  const handleChapterClick = (subjectId: StudySubjectId, ch: SyllabusChapter) => {
+    if (subjectId === 'chemistry' && ch.chemChapterId && CHEM_CHAPTER_ROUTE[ch.chemChapterId]) {
+      onOpenSubject('chemistry', CHEM_CHAPTER_ROUTE[ch.chemChapterId]);
+      return;
+    }
+    if (subjectId === 'physics' && PHYSICS_CHAPTER_ROUTE[ch.id]) {
+      onOpenSubject('physics', PHYSICS_CHAPTER_ROUTE[ch.id]);
+      return;
+    }
+    if (subjectId === 'math' && MATH_CHAPTER_ROUTE[ch.id]) {
+      onOpenSubject('math', MATH_CHAPTER_ROUTE[ch.id]);
+      return;
+    }
+    onOpenSubject(subjectId);
+  };
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+      {/* Hero Section */}
+      <section className="border-b border-[var(--border-hairline)] pb-6">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--text-secondary)]">
+          <span className="font-semibold text-[var(--accent-sage)]">
+            JnU · JU · RU · GST · SUST · CU ভার্সিটি &apos;A&apos; ইউনিট
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>১০০% অফলাইন প্রস্তুতি</span>
+        </div>
+
+        <h1 className="mt-2 max-w-3xl font-serif-bn text-2xl font-bold leading-snug text-[var(--text-primary)] sm:text-3xl [text-wrap:balance]">
+          বিষয় নির্বাচন করো — পদার্থবিজ্ঞান, রসায়ন ও উচ্চতর গণিত
+        </h1>
+
+        <p className="mt-2 max-w-3xl text-[16px] leading-[1.75] text-[var(--text-secondary)]">
+          অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থবিজ্ঞানের{' '}
+          <strong>ভেক্টর থেকে আদর্শ গ্যাস, তাপগতিবিদ্যা, চল তড়িৎ ও আধুনিক পদার্থবিজ্ঞান ({toBnDigits(PHYSICS_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(phyUniqueCount)}টি প্রশ্ন +{' '}
+          {toBnDigits(phySmartCount)}টি স্মার্ট), রসায়নের{' '}
+          <strong>গুণগত ও পর্যায়বৃত্ত ধর্ম</strong> ({toBnDigits(chemUniqueCount)}টি প্রশ্ন +{' '}
+          {toBnDigits(chemSmartCount)}টি স্মার্ট) এবং উচ্চতর গণিতের{' '}
+          <strong>ম্যাট্রিক্স, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(MATH_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(mathUniqueCount)}টি প্রশ্ন +{' '}
+          {toBnDigits(mathSmartCount)}টি স্মার্ট) প্রস্তুত আছে।
+        </p>
+      </section>
+
+      {/* 3 Primary Subject Cards: Physics, Chemistry, Math */}
+      <section className="mt-6" aria-label="বিষয় তালিকা">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)]">
+            মূল বিষয়সমূহ (৩টি বিষয়)
+          </h2>
+          <span className="text-xs text-[var(--text-muted)]">
+            যেকোনো বিষয়ে ক্লিক করে সরাসরি স্টাডি ওয়ার্কস্পেসে যাও
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {SUBJECT_DIRECTORY.map((subj) => {
+            const readyCount = getReadyCount(subj.id);
+            const hasReady = readyCount > 0;
+            const totalCount = subj.chapters.length;
+
+            return (
+              <article
+                key={subj.id}
+                className={`flex flex-col justify-between rounded-xl border p-5 transition-colors duration-150 ${
+                  hasReady
+                    ? 'border-[var(--accent-sage-border)] bg-[var(--bg-card)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-card)]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
+                        hasReady
+                          ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                          : 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                      }`}
+                    >
+                      {SUBJECT_ICON[subj.id]}
+                    </div>
+
+                    <div className="text-right text-xs font-semibold tabular-nums">
+                      {hasReady ? (
+                        <span className="inline-flex items-center gap-1 text-[var(--accent-sage)]">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>
+                            {toBnDigits(readyCount)}/{toBnDigits(totalCount)} অধ্যায় রেডি
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-[var(--accent-amber)]">
+                          ইঞ্জিন রেডি · {toBnDigits(readyCount)}/{toBnDigits(totalCount)} অধ্যায়
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <div className="flex items-baseline gap-2">
+                      <h3 className="font-serif-bn text-xl font-bold text-[var(--text-primary)]">
+                        {subj.nameBn}
+                      </h3>
+                      <span className="text-xs font-medium text-[var(--text-muted)]">
+                        {subj.nameEn}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                      {subj.id === 'chemistry'
+                        ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(chemUniqueCount)} প্রশ্ন + ${toBnDigits(chemSmartCount)} স্মার্ট প্র্যাকটিস`
+                        : subj.id === 'physics' && hasReady
+                          ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(phyUniqueCount)} প্রশ্ন + ${toBnDigits(phySmartCount)} স্মার্ট প্র্যাকটিস`
+                          : subj.id === 'math' && hasReady
+                            ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(mathUniqueCount)} প্রশ্ন + ${toBnDigits(mathSmartCount)} স্মার্ট প্র্যাকটিস`
+                            : 'JnU · JU · RU · GST · SUST · CU · ৩-ধাপ স্মার্ট প্র্যাকটিস রেডি'}
+                    </p>
+
+                    <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[var(--text-secondary)]">
+                      {subj.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
+                  <button
+                    type="button"
+                    onClick={() => onOpenSubject(subj.id)}
+                    className={`inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                      hasReady
+                        ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
+                        : 'border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                    }`}
+                  >
+                    <span>{subj.nameBn} ওপেন করো</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Complete Chapter Directory Preview (Chemistry + Physics + Math) */}
+      <section className="mt-8" aria-label="সকল বিষয়ের অধ্যায় তালিকা">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-serif-bn text-lg font-bold text-[var(--text-primary)]">
+              পূর্ণাঙ্গ অধ্যায় তালিকা (১ম ও ২য় পত্র)
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+              যেকোনো প্রস্তুত অধ্যায়ে ক্লিক করে সরাসরি পড়া শুরু করো — বাকিগুলো ধাপে ধাপে যুক্ত হবে
+            </p>
+          </div>
+
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="tablist"
+            aria-label="অধ্যায় তালিকার বিষয় বাছাই"
+          >
+            {SUBJECT_DIRECTORY.map((subj) => {
+              const active = previewSubject === subj.id;
+              return (
+                <button
+                  key={subj.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPreviewSubject(subj.id)}
+                  className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                    active
+                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                      : 'border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {subj.nameBn} ({toBnDigits(subj.chapters.length)})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Paper 1 */}
+          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:p-5">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+              <h3 className="text-base font-bold text-[var(--text-primary)]">
+                {activeDir.nameBn} ১ম পত্র
+              </h3>
+              <span className="text-xs text-[var(--text-muted)] tabular-nums">
+                মোট {toBnDigits(paper1.length)}টি অধ্যায়
+              </span>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {paper1.map((ch) => {
+                const isReady = ch.status === 'ready';
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => handleChapterClick(activeDir.id, ch)}
+                    className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
+                      isReady
+                        ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] hover:bg-[var(--bg-hover)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 hover:bg-[var(--bg-hover)]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="text-xs font-semibold text-[var(--text-muted)] tabular-nums">
+                        অধ্যায় {toBnDigits(ch.chapterNumber)}
+                      </span>
+                      <span aria-hidden="true" className="mx-1.5 text-[var(--text-muted)]">
+                        ·
+                      </span>
+                      <span
+                        className={`text-[15px] font-semibold ${
+                          isReady ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {ch.title}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`shrink-0 text-xs font-semibold whitespace-nowrap ${
+                        isReady ? 'text-[var(--accent-sage)]' : 'text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {isReady ? 'রেডি ✓' : 'পরে যুক্ত হবে'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Paper 2 */}
+          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:p-5">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+              <h3 className="text-base font-bold text-[var(--text-primary)]">
+                {activeDir.nameBn} ২য় পত্র
+              </h3>
+              <span className="text-xs text-[var(--text-muted)] tabular-nums">
+                মোট {toBnDigits(paper2.length)}টি অধ্যায়
+              </span>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {paper2.map((ch) => {
+                const isReady = ch.status === 'ready';
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => handleChapterClick(activeDir.id, ch)}
+                    className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
+                      isReady
+                        ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] hover:bg-[var(--bg-hover)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 hover:bg-[var(--bg-hover)]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="text-xs font-semibold text-[var(--text-muted)] tabular-nums">
+                        অধ্যায় {toBnDigits(ch.chapterNumber)}
+                      </span>
+                      <span aria-hidden="true" className="mx-1.5 text-[var(--text-muted)]">
+                        ·
+                      </span>
+                      <span
+                        className={`text-[15px] font-semibold ${
+                          isReady ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {ch.title}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`shrink-0 text-xs font-semibold whitespace-nowrap ${
+                        isReady ? 'text-[var(--accent-sage)]' : 'text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {isReady ? 'রেডি ✓' : 'পরে যুক্ত হবে'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+};

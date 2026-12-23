@@ -1,0 +1,84 @@
+import type { MathChapterMeta, MathTypeItem } from '../types';
+import {
+  CH01_MATRIX_META,
+  CH01_MATRIX_TYPES,
+} from './ch01_matrix';
+import {
+  CH03_STRAIGHT_LINE_META,
+  CH03_STRAIGHT_LINE_TYPES,
+} from './ch03_straight_line';
+import {
+  CH04_CIRCLE_META,
+  CH04_CIRCLE_TYPES,
+} from './ch04_circle';
+import {
+  CH07_TRIGONOMETRY_META,
+  CH07_TRIGONOMETRY_TYPES,
+} from './ch07_trigonometry';
+import {
+  CH09_DIFFERENTIATION_META,
+  CH09_DIFFERENTIATION_TYPES,
+} from './ch09_differentiation';
+import {
+  CH10_INTEGRATION_META,
+  CH10_INTEGRATION_TYPES,
+} from './ch10_integration';
+import {
+  CH06_CONICS_META,
+  CH06_CONICS_TYPES,
+} from './ch06_conics';
+import {
+  CH07_INVERSE_TRIG_META,
+  CH07_INVERSE_TRIG_TYPES,
+} from './ch07_inverse_trig';
+import {
+  CH03_COMPLEX_META,
+  CH03_COMPLEX_TYPES,
+} from './ch03_complex';
+import { MATH_DRAWER_ENRICHMENTS_A } from './drawer_summaries_a';
+import { MATH_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
+
+/**
+ * Plug-and-play Higher Math Chapter Registry.
+ * Add new chapters by importing their chapter meta & types from `./chXX_slug.ts`
+ * and spreading them here. Follow `src/math/MATH_INSTRUCTION.md`
+ * and `src/engine/DETAILS_DRAWER_INSTRUCTION.md`.
+ */
+export const MATH_CHAPTERS: readonly MathChapterMeta[] = [
+  CH01_MATRIX_META,
+  CH03_STRAIGHT_LINE_META,
+  CH04_CIRCLE_META,
+  CH07_TRIGONOMETRY_META,
+  CH09_DIFFERENTIATION_META,
+  CH10_INTEGRATION_META,
+  CH06_CONICS_META,
+  CH07_INVERSE_TRIG_META,
+  CH03_COMPLEX_META,
+];
+
+const RAW_MATH_TYPES: readonly MathTypeItem[] = [
+  ...CH01_MATRIX_TYPES,
+  ...CH03_STRAIGHT_LINE_TYPES,
+  ...CH04_CIRCLE_TYPES,
+  ...CH07_TRIGONOMETRY_TYPES,
+  ...CH09_DIFFERENTIATION_TYPES,
+  ...CH10_INTEGRATION_TYPES,
+  ...CH06_CONICS_TYPES,
+  ...CH07_INVERSE_TRIG_TYPES,
+  ...CH03_COMPLEX_TYPES,
+];
+
+const MATH_DRAWER_ENRICHMENTS = {
+  ...MATH_DRAWER_ENRICHMENTS_A,
+  ...MATH_DRAWER_ENRICHMENTS_B,
+};
+
+export const MATH_TYPES: readonly MathTypeItem[] = RAW_MATH_TYPES.map((item) => {
+  const extra = MATH_DRAWER_ENRICHMENTS[item.id];
+  if (!extra) return item;
+  return {
+    ...item,
+    mustKnowSummary: item.mustKnowSummary ?? extra.mustKnowSummary,
+    referenceTable: item.referenceTable ?? extra.referenceTable,
+  };
+});

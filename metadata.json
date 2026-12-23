@@ -1,0 +1,8 @@
+{
+  "name": "Remix Chem Master — রসায়ন শীর্ষ অধ্যায়",
+  "description": "বাংলাদেশ JU, CU, RU, GST, JnU ও কৃষি গুচ্ছ (Agri) ভর্তি পরীক্ষার জন্য ১০০% অফলাইন-রেডি রসায়ন নোট, ক্যালকুলেটর-ফ্রি চিটশিট ও ৩-ধাপের স্মার্ট মাস্টারি প্র্যাকটিস অ্যাপ। CU ও Agri আলাদা সেকশনসহ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
