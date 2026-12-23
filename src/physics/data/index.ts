@@ -32,6 +32,10 @@ import {
   CH28_MODERN_PHYSICS_META,
   CH28_MODERN_PHYSICS_TYPES,
 } from './ch28_modern_physics';
+import {
+  CH210_SEMICONDUCTOR_META,
+  CH210_SEMICONDUCTOR_TYPES,
+} from './ch210_semiconductor';
 import { PHYSICS_DRAWER_ENRICHMENTS_A } from './drawer_summaries_a';
 import { PHYSICS_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
 
@@ -54,6 +58,7 @@ export const PHYSICS_CHAPTERS: readonly PhysicsChapterMeta[] = [
   CH21_THERMODYNAMICS_META,
   CH23_CURRENT_ELECTRICITY_META,
   CH28_MODERN_PHYSICS_META,
+  CH210_SEMICONDUCTOR_META,
 ];
 
 const RAW_PHYSICS_TYPES: readonly PhysicsTypeItem[] = [
@@ -69,6 +74,7 @@ const RAW_PHYSICS_TYPES: readonly PhysicsTypeItem[] = [
   ...CH21_THERMODYNAMICS_TYPES,
   ...CH23_CURRENT_ELECTRICITY_TYPES,
   ...CH28_MODERN_PHYSICS_TYPES,
+  ...CH210_SEMICONDUCTOR_TYPES,
 ];
 
 const PHYSICS_DRAWER_ENRICHMENTS = {

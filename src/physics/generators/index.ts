@@ -47,6 +47,10 @@ import {
   CH28_MODERN_PHYSICS_GENERATORS,
   CH28_MODERN_PHYSICS_SMART_GENERATORS,
 } from './ch28_modern_physics';
+import {
+  CH210_SEMICONDUCTOR_GENERATORS,
+  CH210_SEMICONDUCTOR_SMART_GENERATORS,
+} from './ch210_semiconductor';
 
 /**
  * Plug-and-play Physics Real Varsity Question Deck Registry (Type ID -> generator).
@@ -64,6 +68,7 @@ export const PHYSICS_GENERATORS: Record<number, TypeGenerator> = {
   ...CH21_THERMODYNAMICS_GENERATORS,
   ...CH23_CURRENT_ELECTRICITY_GENERATORS,
   ...CH28_MODERN_PHYSICS_GENERATORS,
+  ...CH210_SEMICONDUCTOR_GENERATORS,
 };
 
 /**
@@ -83,6 +88,7 @@ export const PHYSICS_SMART_GENERATORS: Record<number, readonly SmartPatternDef[]
   ...CH21_THERMODYNAMICS_SMART_GENERATORS,
   ...CH23_CURRENT_ELECTRICITY_SMART_GENERATORS,
   ...CH28_MODERN_PHYSICS_SMART_GENERATORS,
+  ...CH210_SEMICONDUCTOR_SMART_GENERATORS,
 };
 
 export function getPhysicsDeckForType(typeId: number): GeneratedQuestion[] {

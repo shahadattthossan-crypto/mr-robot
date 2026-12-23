@@ -51,6 +51,7 @@ const PHYSICS_CHAPTER_ROUTE: Record<string, string> = {
   'phy-2-1': 'p2-ch01-thermodynamics',
   'phy-2-3': 'p2-ch03-current-electricity',
   'phy-2-8': 'p2-ch08-modern-physics',
+  'phy-2-10': 'p2-ch10-semiconductor',
 };
 
 const MATH_CHAPTER_ROUTE: Record<string, string> = {
@@ -129,7 +130,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
 
         <p className="mt-2 max-w-3xl text-[16px] leading-[1.75] text-[var(--text-secondary)]">
           অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থবিজ্ঞানের{' '}
-          <strong>ভেক্টর থেকে আদর্শ গ্যাস, তাপগতিবিদ্যা, চল তড়িৎ ও আধুনিক পদার্থবিজ্ঞান ({toBnDigits(PHYSICS_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(phyUniqueCount)}টি প্রশ্ন +{' '}
+          <strong>ভেক্টর থেকে আদর্শ গ্যাস, তাপগতিবিদ্যা, চল তড়িৎ, আধুনিক পদার্থবিজ্ঞান ও সেমিকন্ডাক্টর ({toBnDigits(PHYSICS_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(phyUniqueCount)}টি প্রশ্ন +{' '}
           {toBnDigits(phySmartCount)}টি স্মার্ট), রসায়নের{' '}
           <strong>গুণগত ও পর্যায়বৃত্ত ধর্ম</strong> ({toBnDigits(chemUniqueCount)}টি প্রশ্ন +{' '}
           {toBnDigits(chemSmartCount)}টি স্মার্ট) এবং উচ্চতর গণিতের{' '}
