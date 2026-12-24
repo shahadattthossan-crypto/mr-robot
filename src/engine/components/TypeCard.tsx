@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   AlertTriangle,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -35,6 +36,8 @@ interface TypeCardProps {
   masteredCount: number;
   smartStatus: SmartTopicStatus | null;
   isExpanded: boolean;
+  isBookmarked?: boolean;
+  onToggleBookmark?: (typeId: number) => void;
   onToggleExpand: () => void;
   onStartPractice: (item: StudyTypeItem) => void;
   onStartSmartPractice: (item: StudyTypeItem) => void;
@@ -213,6 +216,8 @@ export const TypeCard: React.FC<TypeCardProps> = ({
   masteredCount,
   smartStatus,
   isExpanded,
+  isBookmarked = false,
+  onToggleBookmark,
   onToggleExpand,
   onStartPractice,
   onStartSmartPractice,
@@ -311,6 +316,29 @@ export const TypeCard: React.FC<TypeCardProps> = ({
                   {smartStatus.statusLabel}
                 </span>
               </>
+            )}
+            {onToggleBookmark && (
+              <button
+                type="button"
+                onClick={() => onToggleBookmark(item.id)}
+                aria-pressed={isBookmarked}
+                aria-label={
+                  isBookmarked
+                    ? `টাইপ ${toBnDigits(displayNumber ?? item.id)} বুকমার্ক সরাও`
+                    : `টাইপ ${toBnDigits(displayNumber ?? item.id)} বুকমার্ক করো`
+                }
+                title={isBookmarked ? 'বুকমার্ক করা আছে (সরাতে ক্লিক করো)' : 'রিভিশনের জন্য বুকমার্ক করো'}
+                className={`ml-0.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                  isBookmarked
+                    ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                    : 'border-transparent text-[var(--text-muted)] hover:border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Bookmark
+                  className={`h-3.5 w-3.5 shrink-0 ${isBookmarked ? 'fill-current' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
             )}
           </div>
         </div>

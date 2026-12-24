@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, ListTree } from 'lucide-react';
+import { Bookmark, CheckCircle2, ListTree } from 'lucide-react';
 import {
   PRIORITY_LABELS,
   type ChapterMeta,
@@ -21,6 +21,7 @@ interface TypeSidebarTocProps {
   priorityFilter: 'all' | PriorityTier;
   tierCounts: PriorityTierCounts;
   masteryMap: MasteryMap;
+  bookmarkedIds?: ReadonlySet<number>;
   getUniqueCountForType: (typeId: number) => number;
   onSelectPriority: (tier: 'all' | PriorityTier) => void;
   onJumpToType: (typeId: number) => void;
@@ -41,6 +42,7 @@ export const TypeSidebarToc: React.FC<TypeSidebarTocProps> = ({
   priorityFilter,
   tierCounts,
   masteryMap,
+  bookmarkedIds,
   getUniqueCountForType,
   onSelectPriority,
   onJumpToType,
@@ -162,18 +164,26 @@ export const TypeSidebarToc: React.FC<TypeSidebarTocProps> = ({
                     টাইপ {toBnDigits(typeNumberById?.get(item.id) ?? item.id)}
                   </span>
 
-                  {isMastered ? (
-                    <span
-                      className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--accent-sage)]"
-                      aria-label="কমপ্লিট"
-                    >
-                      <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    </span>
-                  ) : (
-                    <span className="font-mono text-[10.5px] tabular-nums text-[var(--text-muted)]">
-                      {toBnDigits(prog.masteredCount)}/{toBnDigits(uniqueTotal)}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1">
+                    {bookmarkedIds?.has(item.id) && (
+                      <Bookmark
+                        className="h-3 w-3 shrink-0 fill-current text-[var(--accent-amber)]"
+                        aria-label="বুকমার্ক করা"
+                      />
+                    )}
+                    {isMastered ? (
+                      <span
+                        className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--accent-sage)]"
+                        aria-label="কমপ্লিট"
+                      >
+                        <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10.5px] tabular-nums text-[var(--text-muted)]">
+                        {toBnDigits(prog.masteredCount)}/{toBnDigits(uniqueTotal)}
+                      </span>
+                    )}
+                  </span>
                 </div>
 
                 <div

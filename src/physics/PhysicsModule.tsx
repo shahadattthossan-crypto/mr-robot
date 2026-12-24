@@ -10,19 +10,23 @@ import {
 
 interface PhysicsModuleProps {
   initialChapterId?: string | null;
+  initialFocusTypeId?: number | null;
   theme: StudyTheme;
   onToggleTheme: () => void;
   onSetTheme: (theme: StudyTheme) => void;
   onSwitchSubject: (subject: StudySubjectId) => void;
+  onNavigateToSubjectType?: (subject: StudySubjectId, chapterId: string, typeId: number) => void;
   onOpenHub: () => void;
 }
 
 export const PhysicsModule: React.FC<PhysicsModuleProps> = ({
   initialChapterId,
+  initialFocusTypeId,
   theme,
   onToggleTheme,
   onSetTheme,
   onSwitchSubject,
+  onNavigateToSubjectType,
   onOpenHub,
 }) => {
   return (
@@ -35,6 +39,7 @@ export const PhysicsModule: React.FC<PhysicsModuleProps> = ({
       chapters={PHYSICS_CHAPTERS}
       types={PHYSICS_TYPES}
       initialChapterId={initialChapterId}
+      initialFocusTypeId={initialFocusTypeId}
       getDeckForType={getPhysicsDeckForType}
       getUniqueCountForType={getPhysicsUniqueCountForType}
       getSmartPatternsForType={getPhysicsSmartPatternsForType}
@@ -42,7 +47,10 @@ export const PhysicsModule: React.FC<PhysicsModuleProps> = ({
       onToggleTheme={onToggleTheme}
       onSetTheme={onSetTheme}
       onSwitchSubject={onSwitchSubject}
+      onNavigateToSubjectType={onNavigateToSubjectType}
       onOpenHub={onOpenHub}
     />
   );
 };
+
+export default PhysicsModule;

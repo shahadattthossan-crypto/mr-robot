@@ -3,28 +3,18 @@ import {
   ArrowRight,
   Atom,
   CheckCircle2,
+  ClipboardCheck,
   FlaskConical,
   Sigma,
 } from 'lucide-react';
-import { CHEMISTRY_CHAPTERS } from '../chemistry/data';
 import { SUBJECT_DIRECTORY, type SyllabusChapter } from '../data/subjects';
+import { SUBJECT_SUMMARY_STATS } from '../data/subjectStats';
 import type { StudySubjectId } from '../engine/types';
 import { toBnDigits } from '../engine/utils/bn';
-import { MATH_CHAPTERS, MATH_TYPES } from '../math/data';
-import {
-  getMathUniqueCountForType,
-  MATH_SMART_GENERATORS,
-} from '../math/generators';
-import { PHYSICS_CHAPTERS, PHYSICS_TYPES } from '../physics/data';
-import {
-  getPhysicsUniqueCountForType,
-  PHYSICS_SMART_GENERATORS,
-} from '../physics/generators';
 
 interface SubjectHubProps {
-  chemUniqueCount: number;
-  chemSmartCount: number;
   onOpenSubject: (subject: StudySubjectId, chapterId?: string) => void;
+  onOpenCombinedMock: () => void;
 }
 
 const SUBJECT_ICON: Record<StudySubjectId, React.ReactNode> = {
@@ -76,34 +66,22 @@ const MATH_CHAPTER_ROUTE: Record<string, string> = {
 };
 
 export const SubjectHub: React.FC<SubjectHubProps> = ({
-  chemUniqueCount,
-  chemSmartCount,
   onOpenSubject,
+  onOpenCombinedMock,
 }) => {
-  const [previewSubject, setPreviewSubject] = useState<StudySubjectId>('chemistry');
+  const [previewSubject, setPreviewSubject] = useState<StudySubjectId>('physics');
 
-  const phyUniqueCount = PHYSICS_TYPES.reduce(
-    (sum, t) => sum + getPhysicsUniqueCountForType(t.id),
-    0
-  );
-  const phySmartCount = Object.keys(PHYSICS_SMART_GENERATORS).length;
+  const phyStats = SUBJECT_SUMMARY_STATS.physics;
+  const chemStats = SUBJECT_SUMMARY_STATS.chemistry;
+  const mathStats = SUBJECT_SUMMARY_STATS.math;
 
-  const mathUniqueCount = MATH_TYPES.reduce(
-    (sum, t) => sum + getMathUniqueCountForType(t.id),
-    0
-  );
-  const mathSmartCount = Object.keys(MATH_SMART_GENERATORS).length;
+  const totalUniqueQuestions =
+    phyStats.uniqueQuestions + chemStats.uniqueQuestions + mathStats.uniqueQuestions;
 
   const activeDir =
-    SUBJECT_DIRECTORY.find((s) => s.id === previewSubject) ?? SUBJECT_DIRECTORY[1];
+    SUBJECT_DIRECTORY.find((s) => s.id === previewSubject) ?? SUBJECT_DIRECTORY[0];
   const paper1 = activeDir.chapters.filter((c) => c.paper === 1);
   const paper2 = activeDir.chapters.filter((c) => c.paper === 2);
-
-  const getReadyCount = (subjectId: StudySubjectId): number => {
-    if (subjectId === 'chemistry') return CHEMISTRY_CHAPTERS.length;
-    if (subjectId === 'physics') return PHYSICS_CHAPTERS.length;
-    return MATH_CHAPTERS.length;
-  };
 
   const handleChapterClick = (subjectId: StudySubjectId, ch: SyllabusChapter) => {
     if (subjectId === 'chemistry' && ch.chemChapterId && CHEM_CHAPTER_ROUTE[ch.chemChapterId]) {
@@ -139,13 +117,45 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
 
         <p className="mt-2 max-w-3xl text-[16px] leading-[1.75] text-[var(--text-secondary)]">
           অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থবিজ্ঞানের{' '}
-          <strong>১ম পত্রের সব ১০টি অধ্যায় + ২য় পত্রের ৮টি অধ্যায় ({toBnDigits(PHYSICS_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(phyUniqueCount)}টি প্রশ্ন +{' '}
-          {toBnDigits(phySmartCount)}টি স্মার্ট), রসায়নের{' '}
-          <strong>গুণগত ও পর্যায়বৃত্ত ধর্ম</strong> ({toBnDigits(chemUniqueCount)}টি প্রশ্ন +{' '}
-          {toBnDigits(chemSmartCount)}টি স্মার্ট) এবং উচ্চতর গণিতের{' '}
-          <strong>ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, ফাংশন ও লেখচিত্র, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(MATH_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(mathUniqueCount)}টি প্রশ্ন +{' '}
-          {toBnDigits(mathSmartCount)}টি স্মার্ট) প্রস্তুত আছে।
+          <strong>১ম পত্রের সব ১০টি অধ্যায় + ২য় পত্রের ৮টি অধ্যায় ({toBnDigits(phyStats.readyChapters)} অধ্যায়)</strong> ({toBnDigits(phyStats.uniqueQuestions)}টি প্রশ্ন +{' '}
+          {toBnDigits(phyStats.smartTypes)}টি স্মার্ট), রসায়নের{' '}
+          <strong>গুণগত ও পর্যায়বৃত্ত ধর্ম</strong> ({toBnDigits(chemStats.uniqueQuestions)}টি প্রশ্ন +{' '}
+          {toBnDigits(chemStats.smartTypes)}টি স্মার্ট) এবং উচ্চতর গণিতের{' '}
+          <strong>ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, ফাংশন ও লেখচিত্র, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(mathStats.readyChapters)} অধ্যায়)</strong> ({toBnDigits(mathStats.uniqueQuestions)}টি প্রশ্ন +{' '}
+          {toBnDigits(mathStats.smartTypes)}টি স্মার্ট) প্রস্তুত আছে।
         </p>
+      </section>
+
+      {/* Flexible 1 / 2 / 3-Subject Varsity Mock Test Banner */}
+      <section
+        className="mt-6 rounded-xl border border-[var(--accent-sage-border)] bg-[var(--bg-card)] p-4 sm:p-5"
+        aria-label="সমন্বিত ভার্সিটি মক টেস্ট"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
+              <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-serif-bn text-lg font-bold text-[var(--text-primary)]">
+                সমন্বিত &apos;A&apos; ইউনিট মক টেস্ট
+              </h2>
+              <p className="mt-0.5 text-sm leading-relaxed text-[var(--text-secondary)] tabular-nums">
+                ১, ২ বা ৩ বিষয় নিজের মতো বাছাই করে পরীক্ষা দাও · মোট {toBnDigits(totalUniqueQuestions)}টি ভেরিফায়েড প্রশ্ন ব্যাংক · +১ / −০.২৫ নেগেটিভ মার্কিং
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenCombinedMock}
+            data-testid="hub-combined-mock-btn"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] whitespace-nowrap cursor-pointer"
+          >
+            <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>মক টেস্ট শুরু করো</span>
+          </button>
+        </div>
       </section>
 
       {/* 3 Primary Subject Cards: Physics, Chemistry, Math */}
@@ -161,7 +171,8 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {SUBJECT_DIRECTORY.map((subj) => {
-            const readyCount = getReadyCount(subj.id);
+            const stats = SUBJECT_SUMMARY_STATS[subj.id];
+            const readyCount = stats.readyChapters;
             const hasReady = readyCount > 0;
             const totalCount = subj.chapters.length;
 
@@ -213,13 +224,9 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
                     </div>
 
                     <p className="mt-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
-                      {subj.id === 'chemistry'
-                        ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(chemUniqueCount)} প্রশ্ন + ${toBnDigits(chemSmartCount)} স্মার্ট প্র্যাকটিস`
-                        : subj.id === 'physics' && hasReady
-                          ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(phyUniqueCount)} প্রশ্ন + ${toBnDigits(phySmartCount)} স্মার্ট প্র্যাকটিস`
-                          : subj.id === 'math' && hasReady
-                            ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(mathUniqueCount)} প্রশ্ন + ${toBnDigits(mathSmartCount)} স্মার্ট প্র্যাকটিস`
-                            : 'JnU · JU · RU · GST · SUST · CU · ৩-ধাপ স্মার্ট প্র্যাকটিস রেডি'}
+                      {hasReady
+                        ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(stats.uniqueQuestions)} প্রশ্ন + ${toBnDigits(stats.smartTypes)} স্মার্ট প্র্যাকটিস`
+                        : 'JnU · JU · RU · GST · SUST · CU · ৩-ধাপ স্মার্ট প্র্যাকটিস রেডি'}
                     </p>
 
                     <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[var(--text-secondary)]">

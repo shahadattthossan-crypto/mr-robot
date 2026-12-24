@@ -34,6 +34,7 @@ import {
   MATH_SYLLABUS,
   SUBJECT_DIRECTORY,
 } from '../data/subjects';
+import { SUBJECT_SUMMARY_STATS } from '../data/subjectStats';
 import {
   VARSITY_TAGS,
   type ChapterMeta,
@@ -65,6 +66,7 @@ import {
 } from '../engine/utils/masteryQueue';
 import {
   buildMockTestQuestions,
+  buildMultiSubjectMockTestQuestions,
   computeChapterStats,
   computeOverallStudyStats,
   evaluateMockTest,
@@ -83,6 +85,7 @@ import {
   parseSubjectBackupJson,
   recordMasteryAnswer,
   removeMistakeBySignature,
+  toggleBookmarkId,
   upsertMistakeRecord,
 } from '../engine/utils/storage';
 import {
@@ -1178,3 +1181,136 @@ test('Practice timing tracker computes live average, handles undo, and freezes s
   assert.equal(tStopped.isStopped, true);
   assert.equal(tStopped.elapsedSeconds, 8.4);
 });
+
+test('Lightweight SUBJECT_SUMMARY_STATS matches live registries, bookmarks round-trip in JSON backup, and 1/2/3-subject Mock Test avoids cross-subject ID collisions', () => {
+  // 1. Exact parity check so lazy-loaded SubjectHub stats never drift
+  const livePhyUnique = PHYSICS_TYPES.reduce((s, t) => s + getPhysicsUniqueCountForType(t.id), 0);
+  const liveChemUnique = CHEMISTRY_TYPES.reduce((s, t) => s + getChemistryUniqueCountForType(t.id), 0);
+  const liveMathUnique = MATH_TYPES.reduce((s, t) => s + getMathUniqueCountForType(t.id), 0);
+
+  assert.deepEqual(SUBJECT_SUMMARY_STATS.physics, {
+    readyChapters: PHYSICS_CHAPTERS.length,
+    totalTypes: PHYSICS_TYPES.length,
+    uniqueQuestions: livePhyUnique,
+    smartTypes: Object.keys(PHYSICS_SMART_GENERATORS).length,
+  });
+  assert.deepEqual(SUBJECT_SUMMARY_STATS.chemistry, {
+    readyChapters: CHEMISTRY_CHAPTERS.length,
+    totalTypes: CHEMISTRY_TYPES.length,
+    uniqueQuestions: liveChemUnique,
+    smartTypes: Object.keys(CHEMISTRY_SMART_GENERATORS).length,
+  });
+  assert.deepEqual(SUBJECT_SUMMARY_STATS.math, {
+    readyChapters: MATH_CHAPTERS.length,
+    totalTypes: MATH_TYPES.length,
+    uniqueQuestions: liveMathUnique,
+    smartTypes: Object.keys(MATH_SMART_GENERATORS).length,
+  });
+
+  // 2. Bookmark toggle & JSON backup round-trip
+  let bms: number[] = [];
+  bms = toggleBookmarkId(bms, 5);
+  bms = toggleBookmarkId(bms, 12);
+  assert.deepEqual(bms, [5, 12]);
+  bms = toggleBookmarkId(bms, 5);
+  assert.deepEqual(bms, [12]);
+
+  const exported = buildSubjectBackupJson({
+    subject: 'physics',
+    mastery: {},
+    smartProgress: {},
+    mistakes: [],
+    bookmarkedTypeIds: [12, 42, 42],
+    soundEnabled: true,
+    theme: 'dark',
+  });
+  const imported = parseSubjectBackupJson(exported, 'physics');
+  assert.equal(imported.ok, true);
+  if (imported.ok) {
+    assert.deepEqual(imported.data.bookmarkedTypeIds, [12, 42]);
+  }
+
+  // 3. Multi-subject mock test: 1, 2, and 3 subjects
+  const phySource = {
+    subject: 'physics' as const,
+    subjectNameBn: 'পদার্থবিজ্ঞান',
+    chapters: PHYSICS_CHAPTERS,
+    types: PHYSICS_TYPES,
+    getDeckForType: getPhysicsDeckForType,
+  };
+  const chemSource = {
+    subject: 'chemistry' as const,
+    subjectNameBn: 'রসায়ন',
+    chapters: CHEMISTRY_CHAPTERS,
+    types: CHEMISTRY_TYPES,
+    getDeckForType: getChemistryDeckForType,
+  };
+  const mathSource = {
+    subject: 'math' as const,
+    subjectNameBn: 'উচ্চতর গণিত',
+    chapters: MATH_CHAPTERS,
+    types: MATH_TYPES,
+    getDeckForType: getMathDeckForType,
+  };
+
+  const oneSubj = buildMultiSubjectMockTestQuestions({
+    sources: [phySource],
+    perSubjectCount: 15,
+    rng: makeSeededRng(11),
+  });
+  assert.equal(oneSubj.length, 15);
+  assert.ok(oneSubj.every((q) => q.subject === 'physics'));
+
+  const twoSubj = buildMultiSubjectMockTestQuestions({
+    sources: [phySource, mathSource],
+    perSubjectCount: 15,
+    rng: makeSeededRng(22),
+  });
+  assert.equal(twoSubj.length, 30);
+  assert.equal(twoSubj.filter((q) => q.subject === 'physics').length, 15);
+  assert.equal(twoSubj.filter((q) => q.subject === 'math').length, 15);
+
+  const threeSubj = buildMultiSubjectMockTestQuestions({
+    sources: [phySource, chemSource, mathSource],
+    perSubjectCount: 15,
+    rng: makeSeededRng(33),
+  });
+  assert.equal(threeSubj.length, 45);
+  assert.equal(threeSubj.filter((q) => q.subject === 'physics').length, 15);
+  assert.equal(threeSubj.filter((q) => q.subject === 'chemistry').length, 15);
+  assert.equal(threeSubj.filter((q) => q.subject === 'math').length, 15);
+
+  // 4. Cross-subject ID collision check: ch02-vector & typeId=1 exist in both Physics and Math
+  const collisionItems = [
+    {
+      subject: 'physics' as const,
+      subjectNameBn: 'পদার্থবিজ্ঞান',
+      chapterId: 'ch02-vector',
+      chapterNameBn: 'ভেক্টর',
+      typeId: 1,
+      typeTitle: 'পদার্থবিজ্ঞান টাইপ ১',
+      question: makeFixtureQuestion('phy-v-1', 1, 1),
+    },
+    {
+      subject: 'math' as const,
+      subjectNameBn: 'উচ্চতর গণিত',
+      chapterId: 'ch02-vector',
+      chapterNameBn: 'ভেক্টর',
+      typeId: 1,
+      typeTitle: 'গণিত টাইপ ১',
+      question: makeFixtureQuestion('math-v-1', 1, 1),
+    },
+  ];
+  const collisionEval = evaluateMockTest(collisionItems, {
+    0: (collisionItems[0].question.correctIndex + 1) % 4,
+    1: (collisionItems[1].question.correctIndex + 1) % 4,
+  });
+  assert.equal(collisionEval.subjectBreakdown.length, 2);
+  assert.equal(collisionEval.chapterBreakdown.length, 2);
+  assert.equal(collisionEval.weakTypes.length, 2);
+  assert.deepEqual(
+    collisionEval.weakTypes.map((w) => w.subject).sort(),
+    ['math', 'physics']
+  );
+});
+

@@ -10,19 +10,23 @@ import {
 
 interface ChemistryModuleProps {
   initialChapterId?: string | null;
+  initialFocusTypeId?: number | null;
   theme: StudyTheme;
   onToggleTheme: () => void;
   onSetTheme: (theme: StudyTheme) => void;
   onSwitchSubject: (subject: StudySubjectId) => void;
+  onNavigateToSubjectType?: (subject: StudySubjectId, chapterId: string, typeId: number) => void;
   onOpenHub: () => void;
 }
 
 export const ChemistryModule: React.FC<ChemistryModuleProps> = ({
   initialChapterId,
+  initialFocusTypeId,
   theme,
   onToggleTheme,
   onSetTheme,
   onSwitchSubject,
+  onNavigateToSubjectType,
   onOpenHub,
 }) => {
   return (
@@ -35,6 +39,7 @@ export const ChemistryModule: React.FC<ChemistryModuleProps> = ({
       chapters={CHEMISTRY_CHAPTERS}
       types={CHEMISTRY_TYPES}
       initialChapterId={initialChapterId}
+      initialFocusTypeId={initialFocusTypeId}
       getDeckForType={getChemistryDeckForType}
       getUniqueCountForType={getChemistryUniqueCountForType}
       getSmartPatternsForType={getChemistrySmartPatternsForType}
@@ -42,7 +47,10 @@ export const ChemistryModule: React.FC<ChemistryModuleProps> = ({
       onToggleTheme={onToggleTheme}
       onSetTheme={onSetTheme}
       onSwitchSubject={onSwitchSubject}
+      onNavigateToSubjectType={onNavigateToSubjectType}
       onOpenHub={onOpenHub}
     />
   );
 };
+
+export default ChemistryModule;

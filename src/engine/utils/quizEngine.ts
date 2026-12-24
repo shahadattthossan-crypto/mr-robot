@@ -2,6 +2,7 @@ import type {
   ChapterMeta,
   GeneratedQuestion,
   MasteryMap,
+  StudySubjectId,
   StudyTypeItem,
 } from '../types';
 import { safePercent } from './bn';
@@ -123,6 +124,8 @@ export function pickRandomPracticeType(
 
 export interface MockTestQuestionItem {
   question: GeneratedQuestion;
+  subject?: StudySubjectId;
+  subjectNameBn?: string;
   chapterId: string;
   chapterNameBn: string;
   typeTitle: string;
@@ -208,7 +211,70 @@ export function buildMockTestQuestions(options: MockTestBuildOptions): MockTestQ
   return shuffleArray(selected, rng);
 }
 
+export interface MultiSubjectMockSource {
+  subject: StudySubjectId;
+  subjectNameBn: string;
+  chapters: readonly ChapterMeta[];
+  types: readonly StudyTypeItem[];
+  getDeckForType: (typeId: number) => GeneratedQuestion[];
+  scope?: 'all' | 'active';
+  activeChapterId?: string | null;
+}
+
+export interface MultiSubjectMockBuildOptions {
+  sources: readonly MultiSubjectMockSource[];
+  perSubjectCount: number;
+  rng?: () => number;
+}
+
+/**
+ * Builds a balanced 1-, 2-, or 3-subject Varsity 'A' Unit Mock Test.
+ * Questions are grouped cleanly by subject (Physics -> Chemistry -> Math) just like a real exam paper,
+ * with chapter-balanced selection inside each subject and zero cross-subject ID collisions.
+ */
+export function buildMultiSubjectMockTestQuestions(
+  options: MultiSubjectMockBuildOptions
+): MockTestQuestionItem[] {
+  const { sources, perSubjectCount, rng = Math.random } = options;
+  if (sources.length === 0 || perSubjectCount <= 0) return [];
+
+  const combined: MockTestQuestionItem[] = [];
+  for (const src of sources) {
+    const items = buildMockTestQuestions({
+      scope: src.scope ?? 'all',
+      activeChapterId: src.activeChapterId ?? null,
+      chapters: src.chapters,
+      types: src.types,
+      getDeckForType: src.getDeckForType,
+      count: perSubjectCount,
+      rng,
+    });
+    for (const item of items) {
+      combined.push({
+        ...item,
+        subject: src.subject,
+        subjectNameBn: src.subjectNameBn,
+      });
+    }
+  }
+  return combined;
+}
+
+export interface MockSubjectSummary {
+  subject: StudySubjectId;
+  subjectNameBn: string;
+  correct: number;
+  wrong: number;
+  skipped: number;
+  total: number;
+  negativePenalty: number;
+  netScore: number;
+  accuracyPercent: number;
+}
+
 export interface MockChapterSummary {
+  subject?: StudySubjectId;
+  subjectNameBn?: string;
   chapterId: string;
   chapterNameBn: string;
   correct: number;
@@ -218,6 +284,8 @@ export interface MockChapterSummary {
 }
 
 export interface MockWeakTypeItem {
+  subject?: StudySubjectId;
+  subjectNameBn?: string;
   typeId: number;
   chapterId: string;
   chapterNameBn: string;
@@ -233,6 +301,7 @@ export interface MockTestEvaluation {
   negativePenalty: number;
   netScore: number;
   accuracyPercent: number;
+  subjectBreakdown: MockSubjectSummary[];
   chapterBreakdown: MockChapterSummary[];
   weakTypes: MockWeakTypeItem[];
 }
@@ -245,13 +314,19 @@ export function evaluateMockTest(
   let wrong = 0;
   let skipped = 0;
 
+  const subjectAgg = new Map<
+    StudySubjectId,
+    { subject: StudySubjectId; subjectNameBn: string; correct: number; wrong: number; skipped: number; total: number }
+  >();
   const chapterAgg = new Map<string, MockChapterSummary>();
-  const weakAgg = new Map<number, MockWeakTypeItem>();
+  const weakAgg = new Map<string, MockWeakTypeItem>();
 
   items.forEach((item, idx) => {
     const picked = answers[idx];
-    const chKey = item.chapterId;
+    const chKey = `${item.subject ?? 'single'}:${item.chapterId}`;
     const chEntry = chapterAgg.get(chKey) ?? {
+      subject: item.subject,
+      subjectNameBn: item.subjectNameBn,
       chapterId: item.chapterId,
       chapterNameBn: item.chapterNameBn,
       correct: 0,
@@ -261,20 +336,38 @@ export function evaluateMockTest(
     };
     chEntry.total += 1;
 
+    const subjEntry = item.subject
+      ? subjectAgg.get(item.subject) ?? {
+          subject: item.subject,
+          subjectNameBn: item.subjectNameBn ?? item.subject,
+          correct: 0,
+          wrong: 0,
+          skipped: 0,
+          total: 0,
+        }
+      : null;
+    if (subjEntry) subjEntry.total += 1;
+
     if (picked === null || picked === undefined) {
       skipped += 1;
       chEntry.skipped += 1;
+      if (subjEntry) subjEntry.skipped += 1;
     } else if (picked === item.question.correctIndex) {
       correct += 1;
       chEntry.correct += 1;
+      if (subjEntry) subjEntry.correct += 1;
     } else {
       wrong += 1;
       chEntry.wrong += 1;
-      const existingWeak = weakAgg.get(item.question.typeId);
+      if (subjEntry) subjEntry.wrong += 1;
+      const weakKey = `${item.subject ?? 'single'}:${item.question.typeId}`;
+      const existingWeak = weakAgg.get(weakKey);
       if (existingWeak) {
         existingWeak.wrongCount += 1;
       } else {
-        weakAgg.set(item.question.typeId, {
+        weakAgg.set(weakKey, {
+          subject: item.subject,
+          subjectNameBn: item.subjectNameBn,
           typeId: item.question.typeId,
           chapterId: item.chapterId,
           chapterNameBn: item.chapterNameBn,
@@ -285,12 +378,25 @@ export function evaluateMockTest(
     }
 
     chapterAgg.set(chKey, chEntry);
+    if (item.subject && subjEntry) {
+      subjectAgg.set(item.subject, subjEntry);
+    }
   });
 
   const negativePenalty = Number((wrong * 0.25).toFixed(2));
   const netScore = Number((correct - negativePenalty).toFixed(2));
   const attempted = correct + wrong;
   const accuracyPercent = safePercent(correct, attempted);
+
+  const subjectBreakdown: MockSubjectSummary[] = Array.from(subjectAgg.values()).map((s) => {
+    const sNeg = Number((s.wrong * 0.25).toFixed(2));
+    return {
+      ...s,
+      negativePenalty: sNeg,
+      netScore: Number((s.correct - sNeg).toFixed(2)),
+      accuracyPercent: safePercent(s.correct, s.correct + s.wrong),
+    };
+  });
 
   return {
     total: items.length,
@@ -300,6 +406,7 @@ export function evaluateMockTest(
     negativePenalty,
     netScore,
     accuracyPercent,
+    subjectBreakdown,
     chapterBreakdown: Array.from(chapterAgg.values()),
     weakTypes: Array.from(weakAgg.values()).sort((a, b) => b.wrongCount - a.wrongCount),
   };

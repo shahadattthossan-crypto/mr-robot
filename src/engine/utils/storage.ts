@@ -1,4 +1,5 @@
 import type {
+  GeneratedQuestion,
   MasteryMap,
   MistakeRecord,
   SmartProgressMap,
@@ -9,11 +10,14 @@ import type {
 
 export const MAX_MISTAKE_RECORDS = 40;
 export const SHARED_THEME_STORAGE_KEY = 'varsity_study_v1_theme';
+export const LAST_VIEW_STORAGE_KEY = 'varsity_study_v1_last_view';
 
 export interface SubjectStorageKeys {
   mastery: string;
   smartProgress: string;
   mistakes: string;
+  bookmarks: string;
+  lastChapter: string;
   sound: string;
   theme: string;
 }
@@ -23,6 +27,8 @@ export function getSubjectStorageKeys(prefix: string): SubjectStorageKeys {
     mastery: `${prefix}_mastery`,
     smartProgress: `${prefix}_smart`,
     mistakes: `${prefix}_mistakes`,
+    bookmarks: `${prefix}_bookmarks`,
+    lastChapter: `${prefix}_last_chapter`,
     sound: `${prefix}_sound`,
     theme: `${prefix}_theme`,
   };
@@ -197,12 +203,105 @@ export function saveTheme(theme: StudyTheme, keys?: SubjectStorageKeys): void {
   }
 }
 
+export function loadBookmarks(keys: SubjectStorageKeys): number[] {
+  if (!canUseStorage()) return [];
+  try {
+    const raw = window.localStorage.getItem(keys.bookmarks);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(parsed.filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0))
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveBookmarks(keys: SubjectStorageKeys, typeIds: readonly number[]): void {
+  if (!canUseStorage()) return;
+  try {
+    window.localStorage.setItem(keys.bookmarks, JSON.stringify(Array.from(new Set(typeIds))));
+  } catch {
+    // Ignore
+  }
+}
+
+export function toggleBookmarkId(prev: readonly number[], typeId: number): number[] {
+  if (prev.includes(typeId)) {
+    return prev.filter((id) => id !== typeId);
+  }
+  return [...prev, typeId];
+}
+
+export function loadLastView(): 'home' | StudySubjectId | null {
+  if (!canUseStorage()) return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_VIEW_STORAGE_KEY);
+    if (raw === 'home' || raw === 'physics' || raw === 'chemistry' || raw === 'math') {
+      return raw;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastView(view: 'home' | StudySubjectId): void {
+  if (!canUseStorage()) return;
+  try {
+    window.localStorage.setItem(LAST_VIEW_STORAGE_KEY, view);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadLastChapterId(keys: SubjectStorageKeys): string | null {
+  if (!canUseStorage()) return null;
+  try {
+    const raw = window.localStorage.getItem(keys.lastChapter);
+    return raw && raw.trim().length > 0 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastChapterId(keys: SubjectStorageKeys, chapterId: string): void {
+  if (!canUseStorage() || !chapterId) return;
+  try {
+    window.localStorage.setItem(keys.lastChapter, chapterId);
+  } catch {
+    // Ignore
+  }
+}
+
+export function appendMistakesToSubjectStorage(
+  storagePrefix: string,
+  wrongItems: ReadonlyArray<{ question: GeneratedQuestion; selectedIndex: number }>
+): void {
+  if (!canUseStorage() || wrongItems.length === 0) return;
+  const keys = getSubjectStorageKeys(storagePrefix);
+  let current = loadMistakes(keys);
+  const now = Date.now();
+  wrongItems.forEach((item, offset) => {
+    current = upsertMistakeRecord(current, {
+      signature: item.question.signature,
+      typeId: item.question.typeId,
+      question: item.question,
+      selectedIndex: item.selectedIndex,
+      recordedAt: now + offset,
+    });
+  });
+  saveMistakes(keys, current);
+}
+
 export function clearSubjectProgress(keys: SubjectStorageKeys): void {
   if (!canUseStorage()) return;
   try {
     window.localStorage.removeItem(keys.mastery);
     window.localStorage.removeItem(keys.smartProgress);
     window.localStorage.removeItem(keys.mistakes);
+    window.localStorage.removeItem(keys.bookmarks);
   } catch {
     // Ignore
   }
@@ -250,6 +349,7 @@ export function buildSubjectBackupJson(params: {
   mastery: MasteryMap;
   smartProgress?: SmartProgressMap;
   mistakes: MistakeRecord[];
+  bookmarkedTypeIds?: number[];
   soundEnabled: boolean;
   theme: StudyTheme;
 }): string {
@@ -260,6 +360,7 @@ export function buildSubjectBackupJson(params: {
     mastery: params.mastery,
     smartProgress: params.smartProgress ?? {},
     mistakes: params.mistakes.slice(0, MAX_MISTAKE_RECORDS),
+    bookmarkedTypeIds: Array.from(new Set(params.bookmarkedTypeIds ?? [])),
     soundEnabled: params.soundEnabled,
     theme: params.theme,
   };
@@ -337,6 +438,16 @@ export function parseSubjectBackupJson(
       )
       .slice(0, MAX_MISTAKE_RECORDS);
 
+    const cleanBookmarks = Array.isArray(parsed.bookmarkedTypeIds)
+      ? Array.from(
+          new Set(
+            (parsed.bookmarkedTypeIds as unknown[]).filter(
+              (id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0
+            )
+          )
+        )
+      : [];
+
     const parsedSubj: StudySubjectId =
       parsed.subject === 'chemistry' || parsed.subject === 'physics' || parsed.subject === 'math'
         ? parsed.subject
@@ -351,6 +462,7 @@ export function parseSubjectBackupJson(
         mastery: cleanMastery,
         smartProgress: cleanSmart,
         mistakes: cleanMistakes,
+        bookmarkedTypeIds: cleanBookmarks,
         soundEnabled,
         theme,
       },

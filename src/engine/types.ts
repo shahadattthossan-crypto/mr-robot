@@ -162,6 +162,7 @@ export interface SubjectBackupPayload {
   mastery: MasteryMap;
   smartProgress?: SmartProgressMap;
   mistakes: MistakeRecord[];
+  bookmarkedTypeIds?: number[];
   soundEnabled: boolean;
   theme: StudyTheme;
 }

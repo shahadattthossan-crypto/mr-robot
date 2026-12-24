@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Atom,
+  Bookmark,
   BookOpenCheck,
   ChevronsDownUp,
   ChevronsUpDown,
@@ -52,6 +53,8 @@ import {
   buildSubjectBackupJson,
   clearSubjectProgress,
   getSubjectStorageKeys,
+  loadBookmarks,
+  loadLastChapterId,
   loadMastery,
   loadMistakes,
   loadSmartProgress,
@@ -59,15 +62,20 @@ import {
   parseSubjectBackupJson,
   recordMasteryAnswer,
   removeMistakeBySignature,
+  saveBookmarks,
+  saveLastChapterId,
   saveMastery,
   saveMistakes,
   saveSmartProgress,
   saveSound,
+  toggleBookmarkId,
   upsertMistakeRecord,
 } from '../utils/storage';
 import { buildChapterTypeNumberMap, computePriorityTierCounts } from '../utils/questionMeta';
+import { PWAInstallButton } from '../../components/PWAInstallButton';
 import { TypeCard } from './TypeCard';
 import { TypeSidebarToc } from './TypeSidebarToc';
+import { MobileTocDrawer } from './MobileTocDrawer';
 import { PracticeModal } from './PracticeModal';
 import { SmartPracticeModal } from './SmartPracticeModal';
 import { MockTestModal } from './MockTestModal';
@@ -82,6 +90,7 @@ interface SubjectStudyWorkspaceProps {
   chapters: readonly ChapterMeta[];
   types: readonly StudyTypeItem[];
   initialChapterId?: string | null;
+  initialFocusTypeId?: number | null;
   getDeckForType: (typeId: number) => GeneratedQuestion[];
   getUniqueCountForType: (typeId: number) => number;
   getSmartPatternsForType: (typeId: number) => readonly SmartPatternDef[];
@@ -89,6 +98,7 @@ interface SubjectStudyWorkspaceProps {
   onToggleTheme: () => void;
   onSetTheme: (theme: StudyTheme) => void;
   onSwitchSubject: (subject: StudySubjectId) => void;
+  onNavigateToSubjectType?: (subject: StudySubjectId, chapterId: string, typeId: number) => void;
   onOpenHub: () => void;
 }
 
@@ -136,6 +146,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   chapters,
   types,
   initialChapterId,
+  initialFocusTypeId,
   getDeckForType,
   getUniqueCountForType,
   getSmartPatternsForType,
@@ -143,6 +154,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   onToggleTheme,
   onSetTheme,
   onSwitchSubject,
+  onNavigateToSubjectType,
   onOpenHub,
 }) => {
   const storageKeys = useMemo(() => getSubjectStorageKeys(storagePrefix), [storagePrefix]);
@@ -153,16 +165,22 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
     loadSmartProgress(storageKeys)
   );
   const [mistakes, setMistakes] = useState<MistakeRecord[]>(() => loadMistakes(storageKeys));
+  const [bookmarkedIds, setBookmarkedIds] = useState<number[]>(() => loadBookmarks(storageKeys));
 
-  const resolvedInitialChapter =
-    initialChapterId && chapters.some((c) => c.id === initialChapterId)
-      ? initialChapterId
-      : chapters[0]?.id ?? '';
-
-  const [activeChapterId, setActiveChapterId] = useState<string>(resolvedInitialChapter);
+  const [activeChapterId, setActiveChapterId] = useState<string>(() => {
+    if (initialChapterId && chapters.some((c) => c.id === initialChapterId)) {
+      return initialChapterId;
+    }
+    const savedChapter = loadLastChapterId(storageKeys);
+    if (savedChapter && chapters.some((c) => c.id === savedChapter)) {
+      return savedChapter;
+    }
+    return chapters[0]?.id ?? '';
+  });
   const [searchAllChapters, setSearchAllChapters] = useState(false);
   const [varsityFilter, setVarsityFilter] = useState<VarsityFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
+  const [bookmarksOnly, setBookmarksOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Accordion expansion per Type ID (collapsed by default!)
@@ -190,6 +208,33 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   }, [initialChapterId, chapters]);
 
   useEffect(() => {
+    if (initialFocusTypeId == null) return;
+    setSearchAllChapters(false);
+    setVarsityFilter('all');
+    setPriorityFilter('all');
+    setBookmarksOnly(false);
+    setSearchQuery('');
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      next.add(initialFocusTypeId);
+      return next;
+    });
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(`study-type-${subject}-${initialFocusTypeId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [initialFocusTypeId, subject]);
+
+  useEffect(() => {
+    if (activeChapterId) {
+      saveLastChapterId(storageKeys, activeChapterId);
+    }
+  }, [storageKeys, activeChapterId]);
+
+  useEffect(() => {
     saveMastery(storageKeys, masteryMap);
   }, [storageKeys, masteryMap]);
 
@@ -200,6 +245,10 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   useEffect(() => {
     saveMistakes(storageKeys, mistakes);
   }, [storageKeys, mistakes]);
+
+  useEffect(() => {
+    saveBookmarks(storageKeys, bookmarkedIds);
+  }, [storageKeys, bookmarkedIds]);
 
   useEffect(() => {
     saveSound(storageKeys, soundEnabled);
@@ -235,7 +284,13 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
     return searchAllChapters || !activeChapter ? types : chapterTypes;
   }, [types, activeChapter, searchAllChapters, chapterTypes]);
 
-  const passesNonPriorityFilters = useCallback(
+  const bookmarkedSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
+
+  const handleToggleBookmark = useCallback((typeId: number) => {
+    setBookmarkedIds((prev) => toggleBookmarkId(prev, typeId));
+  }, []);
+
+  const passesBaseSearchAndVarsity = useCallback(
     (item: StudyTypeItem) => {
       if (varsityFilter !== 'all' && !item.varsityTags.includes(varsityFilter)) return false;
       const displayNumber = typeNumberById.get(item.id) ?? item.id;
@@ -243,6 +298,15 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
       return true;
     },
     [varsityFilter, normalizedQuery, typeNumberById]
+  );
+
+  const passesNonPriorityFilters = useCallback(
+    (item: StudyTypeItem) => {
+      if (!passesBaseSearchAndVarsity(item)) return false;
+      if (bookmarksOnly && !bookmarkedSet.has(item.id)) return false;
+      return true;
+    },
+    [passesBaseSearchAndVarsity, bookmarksOnly, bookmarkedSet]
   );
 
   const passesFilters = useCallback(
@@ -257,6 +321,14 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   const tierCounts = useMemo(
     () => computePriorityTierCounts(scopeBaseTypes.filter(passesNonPriorityFilters)),
     [scopeBaseTypes, passesNonPriorityFilters]
+  );
+
+  const bookmarkedInScopeCount = useMemo(
+    () =>
+      scopeBaseTypes.filter(
+        (item) => passesBaseSearchAndVarsity(item) && bookmarkedSet.has(item.id)
+      ).length,
+    [scopeBaseTypes, passesBaseSearchAndVarsity, bookmarkedSet]
   );
 
   const visibleTypes = useMemo(
@@ -450,6 +522,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
       setSearchAllChapters(false);
       setVarsityFilter('all');
       setPriorityFilter('all');
+      setBookmarksOnly(false);
       setSearchQuery('');
       setExpandedIds((prev) => {
         const next = new Set(prev);
@@ -467,6 +540,18 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
     [subject]
   );
 
+  const handleJumpFromMock = useCallback(
+    (chapterId: string, typeId: number, targetSubject?: StudySubjectId) => {
+      if (targetSubject && targetSubject !== subject && onNavigateToSubjectType) {
+        setMockOpen(false);
+        onNavigateToSubjectType(targetSubject, chapterId, typeId);
+        return;
+      }
+      handleJumpToTypeCard(chapterId, typeId);
+    },
+    [subject, onNavigateToSubjectType, handleJumpToTypeCard]
+  );
+
   const handleSidebarJumpToType = useCallback(
     (typeId: number) => {
       setActiveTypeId(typeId);
@@ -474,6 +559,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
       if (!isCurrentlyVisible) {
         setPriorityFilter('all');
         setVarsityFilter('all');
+        setBookmarksOnly(false);
         setSearchQuery('');
       }
       window.setTimeout(
@@ -504,10 +590,12 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
     setMasteryMap({});
     setSmartProgressMap({});
     setMistakes([]);
+    setBookmarkedIds([]);
+    setBookmarksOnly(false);
     setConfirmReset(false);
     setBackupNotice({
       kind: 'ok',
-      text: `${SUBJECT_GENITIVE_BN[subject]} সব প্রগ্রেস, স্মার্ট প্র্যাকটিস ও ভুলের খাতা রিসেট হয়েছে।`,
+      text: `${SUBJECT_GENITIVE_BN[subject]} সব প্রগ্রেস, স্মার্ট প্র্যাকটিস, বুকমার্ক ও ভুলের খাতা রিসেট হয়েছে।`,
     });
   };
 
@@ -517,6 +605,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
       mastery: masteryMap,
       smartProgress: smartProgressMap,
       mistakes,
+      bookmarkedTypeIds: bookmarkedIds,
       soundEnabled,
       theme,
     });
@@ -545,6 +634,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         setMasteryMap(parsed.data.mastery);
         setSmartProgressMap(parsed.data.smartProgress ?? {});
         setMistakes(parsed.data.mistakes);
+        setBookmarkedIds(parsed.data.bookmarkedTypeIds ?? []);
         setSoundEnabled(parsed.data.soundEnabled);
         onSetTheme(parsed.data.theme);
         setBackupNotice({ kind: 'ok', text: 'ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!' });
@@ -667,8 +757,9 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             </span>
           </div>
 
-          {/* Zone 3: Sound Toggle + Light/Dark Toggle */}
+          {/* Zone 3: PWA Install + Sound Toggle + Light/Dark Toggle */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <PWAInstallButton />
             <button
               type="button"
               onClick={() => setSoundEnabled((s) => !s)}
@@ -760,7 +851,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             }`}
           >
             <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>মক টেস্ট (১৫ প্রশ্ন)</span>
+            <span>মক টেস্ট (১–৩ বিষয়)</span>
           </button>
 
           <button
@@ -897,38 +988,59 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               })}
             </div>
 
-            {/* Priority Segmented Filter with Live Counts: সব গুরুত্ব (৭) | সর্বোচ্চ (৫) | মাঝারি (২) | কম (০) */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1">
+            {/* Priority Segmented Filter + Revision Bookmark Toggle */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1">
+                <button
+                  type="button"
+                  onClick={() => setPriorityFilter('all')}
+                  aria-pressed={priorityFilter === 'all'}
+                  className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                    priorityFilter === 'all'
+                      ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  সব গুরুত্ব ({toBnDigits(tierCounts.all)})
+                </button>
+                {(['high', 'medium', 'low'] as const).map((tier) => {
+                  const active = priorityFilter === tier;
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => setPriorityFilter(tier)}
+                      aria-pressed={active}
+                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                        active
+                          ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {PRIORITY_LABELS[tier]} ({toBnDigits(tierCounts[tier])})
+                    </button>
+                  );
+                })}
+              </div>
+
               <button
                 type="button"
-                onClick={() => setPriorityFilter('all')}
-                aria-pressed={priorityFilter === 'all'}
-                className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
-                  priorityFilter === 'all'
-                    ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                onClick={() => setBookmarksOnly((v) => !v)}
+                aria-pressed={bookmarksOnly}
+                data-testid="filter-bookmarks-toggle"
+                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                  bookmarksOnly
+                    ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                সব গুরুত্ব ({toBnDigits(tierCounts.all)})
+                <Bookmark
+                  className="h-3.5 w-3.5 shrink-0"
+                  fill={bookmarksOnly ? 'currentColor' : 'none'}
+                  aria-hidden="true"
+                />
+                <span>বুকমার্ক ({toBnDigits(bookmarkedInScopeCount)})</span>
               </button>
-              {(['high', 'medium', 'low'] as const).map((tier) => {
-                const active = priorityFilter === tier;
-                return (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => setPriorityFilter(tier)}
-                    aria-pressed={active}
-                    className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
-                      active
-                        ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {PRIORITY_LABELS[tier]} ({toBnDigits(tierCounts[tier])})
-                  </button>
-                );
-              })}
             </div>
           </div>
 
@@ -1028,6 +1140,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                 priorityFilter={priorityFilter}
                 tierCounts={tierCounts}
                 masteryMap={masteryMap}
+                bookmarkedIds={bookmarkedSet}
                 getUniqueCountForType={getUniqueCountForType}
                 onSelectPriority={setPriorityFilter}
                 onJumpToType={handleSidebarJumpToType}
@@ -1111,6 +1224,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                       onClick={() => {
                         setVarsityFilter('all');
                         setPriorityFilter('all');
+                        setBookmarksOnly(false);
                         setSearchQuery('');
                         setSearchAllChapters(false);
                       }}
@@ -1140,6 +1254,8 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                         masteredCount={prog.masteredCount}
                         smartStatus={smartStatus}
                         isExpanded={expandedIds.has(item.id)}
+                        isBookmarked={bookmarkedSet.has(item.id)}
+                        onToggleBookmark={() => handleToggleBookmark(item.id)}
                         onToggleExpand={() => toggleExpandOne(item.id)}
                         onStartPractice={(picked) => setPracticeType(picked)}
                         onStartSmartPractice={(picked) => setSmartPracticeType(picked)}
@@ -1150,6 +1266,32 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               )}
             </div>
           </div>
+        )}
+
+        {/* Mobile Floating TOC Button + Slide-up Bottom Sheet (visible below lg) */}
+        {!searchAllChapters && activeChapter && chapterTypes.length > 0 && (
+          <MobileTocDrawer
+            chapter={activeChapter}
+            chapterTypes={chapterTypes}
+            typeNumberById={typeNumberById}
+            visibleTypeIds={visibleTypeIds}
+            activeTypeId={activeTypeId}
+            priorityFilter={priorityFilter}
+            tierCounts={tierCounts}
+            masteryMap={masteryMap}
+            bookmarkedIds={bookmarkedSet}
+            bookmarksOnly={bookmarksOnly}
+            getUniqueCountForType={getUniqueCountForType}
+            onSelectPriority={setPriorityFilter}
+            onToggleBookmarksOnly={() => setBookmarksOnly((v) => !v)}
+            onJumpToType={handleSidebarJumpToType}
+            hidden={
+              practiceType !== null ||
+              smartPracticeType !== null ||
+              mockOpen ||
+              mistakesOpen
+            }
+          />
         )}
       </main>
 
@@ -1246,6 +1388,8 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
 
       <MockTestModal
         isOpen={mockOpen}
+        defaultSubjects={[subject]}
+        currentSubject={subject}
         chapters={chapters}
         types={types}
         typeNumberById={typeNumberById}
@@ -1253,7 +1397,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         getDeckForType={getDeckForType}
         soundEnabled={soundEnabled}
         onRecordMockMistakes={handleRecordMockMistakes}
-        onJumpToWeakType={handleJumpToTypeCard}
+        onJumpToWeakType={handleJumpFromMock}
         onClose={() => setMockOpen(false)}
       />
 

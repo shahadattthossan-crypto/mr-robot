@@ -1,24 +1,45 @@
-import React, { useLayoutEffect, useMemo, useState } from 'react';
-import { Atom, FlaskConical, Moon, Sigma, Sun } from 'lucide-react';
-import { ChemistryModule } from './chemistry/ChemistryModule';
-import { CHEMISTRY_TYPES } from './chemistry/data';
-import {
-  CHEMISTRY_SMART_GENERATORS,
-  getChemistryUniqueCountForType,
-} from './chemistry/generators';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
+import { Atom, FlaskConical, Loader2, Moon, Sigma, Sun } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { SubjectHub } from './components/SubjectHub';
+import { MockTestModal } from './engine/components/MockTestModal';
 import type { StudySubjectId, StudyTheme } from './engine/types';
-import { loadTheme, saveTheme } from './engine/utils/storage';
-import { MathModule } from './math/MathModule';
-import { PhysicsModule } from './physics/PhysicsModule';
+import {
+  loadLastView,
+  loadTheme,
+  saveLastView,
+  saveTheme,
+} from './engine/utils/storage';
 
 type AppView = 'home' | StudySubjectId;
 
+const PhysicsModule = lazy(() => import('./physics/PhysicsModule'));
+const ChemistryModule = lazy(() => import('./chemistry/ChemistryModule'));
+const MathModule = lazy(() => import('./math/MathModule'));
+
+const ALL_SUBJECTS: readonly StudySubjectId[] = ['physics', 'chemistry', 'math'] as const;
+
+const ModuleLoadingFallback: React.FC = () => (
+  <div
+    data-study-workspace="true"
+    className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 text-[var(--text-primary)]"
+  >
+    <div className="flex items-center gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-5 py-4 text-sm font-semibold text-[var(--text-secondary)]">
+      <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-sage)]" aria-hidden="true" />
+      <span>অধ্যায় ও প্রশ্ন ব্যাংক লোড হচ্ছে...</span>
+    </div>
+  </div>
+);
+
 export default function App() {
   const [theme, setTheme] = useState<StudyTheme>(() => loadTheme());
-  const [activeView, setActiveView] = useState<AppView>('chemistry');
+  const [activeView, setActiveView] = useState<AppView>(
+    () => loadLastView() ?? 'home'
+  );
   const [pendingChapterId, setPendingChapterId] = useState<string | null>(null);
+  const [pendingFocusTypeId, setPendingFocusTypeId] = useState<number | null>(null);
+  const [hubMockOpen, setHubMockOpen] = useState(false);
 
   // Flash-free Warm Charcoal Dark / Kindle Warm Paper Light sync on <html>
   useLayoutEffect(() => {
@@ -35,18 +56,9 @@ export default function App() {
     saveTheme(theme);
   }, [theme]);
 
-  const chemUniqueCount = useMemo(
-    () =>
-      CHEMISTRY_TYPES.reduce(
-        (sum, t) => sum + getChemistryUniqueCountForType(t.id),
-        0
-      ),
-    []
-  );
-  const chemSmartCount = useMemo(
-    () => Object.keys(CHEMISTRY_SMART_GENERATORS).length,
-    []
-  );
+  useEffect(() => {
+    saveLastView(activeView);
+  }, [activeView]);
 
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -54,17 +66,32 @@ export default function App() {
 
   const handleOpenSubject = (subject: StudySubjectId, chapterId?: string) => {
     setPendingChapterId(chapterId ?? null);
+    setPendingFocusTypeId(null);
     setActiveView(subject);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleSwitchSubject = (subject: StudySubjectId) => {
     setPendingChapterId(null);
+    setPendingFocusTypeId(null);
     setActiveView(subject);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const handleNavigateToSubjectType = (
+    subject: StudySubjectId,
+    chapterId: string,
+    typeId: number
+  ) => {
+    setHubMockOpen(false);
+    setPendingChapterId(chapterId);
+    setPendingFocusTypeId(typeId);
+    setActiveView(subject);
+  };
+
   const handleOpenHub = () => {
+    setPendingChapterId(null);
+    setPendingFocusTypeId(null);
     setActiveView('home');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -72,14 +99,18 @@ export default function App() {
   if (activeView === 'physics') {
     return (
       <>
-        <PhysicsModule
-          initialChapterId={pendingChapterId}
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
-          onSetTheme={setTheme}
-          onSwitchSubject={handleSwitchSubject}
-          onOpenHub={handleOpenHub}
-        />
+        <Suspense fallback={<ModuleLoadingFallback />}>
+          <PhysicsModule
+            initialChapterId={pendingChapterId}
+            initialFocusTypeId={pendingFocusTypeId}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
+            onSetTheme={setTheme}
+            onSwitchSubject={handleSwitchSubject}
+            onNavigateToSubjectType={handleNavigateToSubjectType}
+            onOpenHub={handleOpenHub}
+          />
+        </Suspense>
         <OfflineIndicator />
       </>
     );
@@ -88,14 +119,18 @@ export default function App() {
   if (activeView === 'chemistry') {
     return (
       <>
-        <ChemistryModule
-          initialChapterId={pendingChapterId}
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
-          onSetTheme={setTheme}
-          onSwitchSubject={handleSwitchSubject}
-          onOpenHub={handleOpenHub}
-        />
+        <Suspense fallback={<ModuleLoadingFallback />}>
+          <ChemistryModule
+            initialChapterId={pendingChapterId}
+            initialFocusTypeId={pendingFocusTypeId}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
+            onSetTheme={setTheme}
+            onSwitchSubject={handleSwitchSubject}
+            onNavigateToSubjectType={handleNavigateToSubjectType}
+            onOpenHub={handleOpenHub}
+          />
+        </Suspense>
         <OfflineIndicator />
       </>
     );
@@ -104,14 +139,18 @@ export default function App() {
   if (activeView === 'math') {
     return (
       <>
-        <MathModule
-          initialChapterId={pendingChapterId}
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
-          onSetTheme={setTheme}
-          onSwitchSubject={handleSwitchSubject}
-          onOpenHub={handleOpenHub}
-        />
+        <Suspense fallback={<ModuleLoadingFallback />}>
+          <MathModule
+            initialChapterId={pendingChapterId}
+            initialFocusTypeId={pendingFocusTypeId}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
+            onSetTheme={setTheme}
+            onSwitchSubject={handleSwitchSubject}
+            onNavigateToSubjectType={handleNavigateToSubjectType}
+            onOpenHub={handleOpenHub}
+          />
+        </Suspense>
         <OfflineIndicator />
       </>
     );
@@ -155,36 +194,51 @@ export default function App() {
             </button>
           </nav>
 
-          <button
-            type="button"
-            onClick={handleToggleTheme}
-            aria-label={theme === 'dark' ? 'লাইট মোড চালু করো' : 'ডার্ক মোড চালু করো'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <>
-                <Sun className="h-4 w-4 text-[var(--accent-amber)] shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">লাইট</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-4 w-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">ডার্ক</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <PWAInstallButton />
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label={theme === 'dark' ? 'লাইট মোড চালু করো' : 'ডার্ক মোড চালু করো'}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="h-4 w-4 text-[var(--accent-amber)] shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">লাইট</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">ডার্ক</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
       <SubjectHub
-        chemUniqueCount={chemUniqueCount}
-        chemSmartCount={chemSmartCount}
         onOpenSubject={handleOpenSubject}
+        onOpenCombinedMock={() => setHubMockOpen(true)}
       />
 
       <footer className="border-t border-[var(--border-hairline)] py-6 text-center text-xs text-[var(--text-muted)]">
         ভার্সিটি &apos;A&apos; ইউনিট মাস্টার · পদার্থবিজ্ঞান · রসায়ন · উচ্চতর গণিত · JnU · JU · RU · GST · SUST · CU · ১০০% অফলাইন
       </footer>
+
+      <MockTestModal
+        isOpen={hubMockOpen}
+        defaultSubjects={ALL_SUBJECTS}
+        currentSubject={null}
+        soundEnabled={true}
+        onJumpToWeakType={(chapterId, typeId, targetSubject) => {
+          if (targetSubject) {
+            handleNavigateToSubjectType(targetSubject, chapterId, typeId);
+          }
+        }}
+        onClose={() => setHubMockOpen(false)}
+      />
 
       <OfflineIndicator />
     </div>

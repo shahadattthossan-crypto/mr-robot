@@ -10,19 +10,23 @@ import {
 
 interface MathModuleProps {
   initialChapterId?: string | null;
+  initialFocusTypeId?: number | null;
   theme: StudyTheme;
   onToggleTheme: () => void;
   onSetTheme: (theme: StudyTheme) => void;
   onSwitchSubject: (subject: StudySubjectId) => void;
+  onNavigateToSubjectType?: (subject: StudySubjectId, chapterId: string, typeId: number) => void;
   onOpenHub: () => void;
 }
 
 export const MathModule: React.FC<MathModuleProps> = ({
   initialChapterId,
+  initialFocusTypeId,
   theme,
   onToggleTheme,
   onSetTheme,
   onSwitchSubject,
+  onNavigateToSubjectType,
   onOpenHub,
 }) => {
   return (
@@ -35,6 +39,7 @@ export const MathModule: React.FC<MathModuleProps> = ({
       chapters={MATH_CHAPTERS}
       types={MATH_TYPES}
       initialChapterId={initialChapterId}
+      initialFocusTypeId={initialFocusTypeId}
       getDeckForType={getMathDeckForType}
       getUniqueCountForType={getMathUniqueCountForType}
       getSmartPatternsForType={getMathSmartPatternsForType}
@@ -42,7 +47,10 @@ export const MathModule: React.FC<MathModuleProps> = ({
       onToggleTheme={onToggleTheme}
       onSetTheme={onSetTheme}
       onSwitchSubject={onSwitchSubject}
+      onNavigateToSubjectType={onNavigateToSubjectType}
       onOpenHub={onOpenHub}
     />
   );
 };
+
+export default MathModule;

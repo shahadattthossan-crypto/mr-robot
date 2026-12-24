@@ -15,10 +15,10 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
-          name: 'Remix Chem Master — JU, CU, RU, GST ও Agri রসায়ন',
-          short_name: 'ChemMaster',
+          name: "ভার্সিটি 'A' ইউনিট মাস্টার — পদার্থবিজ্ঞান, রসায়ন ও উচ্চতর গণিত",
+          short_name: 'Varsity A',
           description:
-            'JU, CU, RU, GST, JnU ও কৃষি গুচ্ছ (Agri) ভর্তি পরীক্ষার রসায়ন প্রস্তুতি — CU ও Agri আলাদা সেকশনসহ ১০০% অফলাইন নোট, চিটশিট ও ৩-ধাপের স্মার্ট মাস্টারি প্র্যাকটিস।',
+            "JnU, JU, RU, GST, SUST ও CU ভার্সিটি 'A' ইউনিট ভর্তি পরীক্ষার জন্য ১০০% অফলাইন দ্রুত সলভ নোট, ৩৭.৫s প্র্যাকটিস, ৩-ধাপের স্মার্ট প্র্যাকটিস ও সমন্বিত মক টেস্ট।",
           theme_color: '#181715',
           background_color: '#181715',
           display: 'standalone',
