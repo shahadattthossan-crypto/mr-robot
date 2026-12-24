@@ -94,6 +94,13 @@ import {
   extractQuestionSourceTag,
   splitSourceTagItems,
 } from '../engine/utils/questionMeta';
+import {
+  buildMockExamHistoryRecord,
+  createEmptySeenMap,
+  formatSecondsBn,
+  mergeSeenSignatures,
+  toggleBookmarkedQuestion,
+} from '../engine/utils/mockHistoryStorage';
 
 function makeSeededRng(seed = 42): () => number {
   let s = seed >>> 0;
@@ -1313,4 +1320,135 @@ test('Lightweight SUBJECT_SUMMARY_STATS matches live registries, bookmarks round
     ['math', 'physics']
   );
 });
+
+test('Unseen-first mock prioritization covers 100% of questions before repeating, typeIds filter scopes to chosen types, and exam history + question bookmarks work accurately', () => {
+  // 1. Unseen-first full-cycle exhaustion across Chemistry (170 unique Qs -> 11 exams of 15 + 1 exam of 5 = 170 unique!)
+  const rng = makeSeededRng(2026);
+  const seen = new Set<string>();
+  const firstTenExamsSigs = new Set<string>();
+
+  for (let exam = 0; exam < 10; exam++) {
+    const batch = buildMockTestQuestions({
+      scope: 'all',
+      activeChapterId: null,
+      chapters: CHEMISTRY_CHAPTERS,
+      types: CHEMISTRY_TYPES,
+      getDeckForType: getChemistryDeckForType,
+      seenSignatures: seen,
+      count: 15,
+      rng,
+    });
+    assert.equal(batch.length, 15);
+    for (const item of batch) {
+      assert.equal(
+        seen.has(item.question.signature),
+        false,
+        `Exam ${exam + 1} repeated already-seen question ${item.question.signature} while unseen questions remained!`
+      );
+      seen.add(item.question.signature);
+      firstTenExamsSigs.add(item.question.signature);
+    }
+  }
+  assert.equal(firstTenExamsSigs.size, 150, '10 exams × 15 Qs should cover 150 distinct unseen Qs');
+
+  // After all 170 are marked seen, next exam wraps around cleanly without returning empty
+  for (const t of CHEMISTRY_TYPES) {
+    for (const q of getChemistryDeckForType(t.id)) {
+      seen.add(q.signature);
+    }
+  }
+  const wrapBatch = buildMockTestQuestions({
+    scope: 'all',
+    activeChapterId: null,
+    chapters: CHEMISTRY_CHAPTERS,
+    types: CHEMISTRY_TYPES,
+    getDeckForType: getChemistryDeckForType,
+    seenSignatures: seen,
+    count: 15,
+    rng,
+  });
+  assert.equal(wrapBatch.length, 15, 'Wrap-around exam after 100% seen must still return 15 valid Qs');
+
+  // 2. Type-wise mock test filter inside an active chapter
+  const fnTypes = MATH_TYPES.filter((t) => t.chapterId === 'ch08-functions');
+  const targetTypeId = fnTypes[0].id;
+  const typeScoped = buildMockTestQuestions({
+    scope: 'active',
+    activeChapterId: 'ch08-functions',
+    chapters: MATH_CHAPTERS,
+    types: MATH_TYPES,
+    getDeckForType: getMathDeckForType,
+    typeIds: [targetTypeId],
+    count: 10,
+    rng,
+  });
+  assert.equal(typeScoped.length, 10);
+  assert.ok(
+    typeScoped.every((it) => it.question.typeId === targetTypeId),
+    'Type-scoped mock test must only include questions from selected typeIds'
+  );
+
+  // 3. Seen map merge + Exam History record builder with per-question timing
+  const mergedSeen = mergeSeenSignatures(createEmptySeenMap(), [
+    { subject: 'physics', signature: 'p-1' },
+    { subject: 'physics', signature: 'p-1' },
+    { subject: 'math', signature: 'm-1' },
+  ]);
+  assert.deepEqual(mergedSeen.physics, ['p-1']);
+  assert.deepEqual(mergedSeen.math, ['m-1']);
+
+  const sampleItems = typeScoped.slice(0, 3).map((it) => ({
+    ...it,
+    subject: 'math' as const,
+    subjectNameBn: 'উচ্চতর গণিত',
+  }));
+  const record = buildMockExamHistoryRecord({
+    examNumber: 1,
+    completedAt: 1700000000000,
+    subjects: ['math'],
+    scopeLabel: 'উচ্চতর গণিত · ফাংশন ও ফাংশনের লেখচিত্র (টাইপ ১)',
+    durationLimitSec: 660,
+    totalElapsedSec: 45,
+    items: sampleItems,
+    answers: {
+      0: sampleItems[0].question.correctIndex,
+      1: (sampleItems[1].question.correctIndex + 1) % 4,
+      2: null,
+    },
+    questionTimesMs: { 0: 12400, 1: 18600, 2: 5000 },
+    getDisplayTypeNumber: () => 1,
+  });
+
+  assert.equal(record.examNumber, 1);
+  assert.equal(record.correct, 1);
+  assert.equal(record.wrong, 1);
+  assert.equal(record.skipped, 1);
+  assert.equal(record.netScore, 0.75);
+  assert.equal(record.accuracyPercent, 50);
+  assert.equal(record.items[0].timeSpentSec, 12.4);
+  assert.equal(record.items[1].timeSpentSec, 18.6);
+  assert.equal(record.items[2].timeSpentSec, 5);
+  assert.equal(record.avgTimePerQuestionSec, 12);
+  assert.equal(formatSecondsBn(12.5), '১২.৫ সে.');
+  assert.equal(formatSecondsBn(68), '১ মি. ০৮ সে.');
+
+  // 4. Question-level bookmark toggle (add & remove)
+  const bmRec = {
+    signature: sampleItems[0].question.signature,
+    subject: 'math' as const,
+    subjectNameBn: 'উচ্চতর গণিত',
+    chapterId: sampleItems[0].chapterId,
+    chapterNameBn: sampleItems[0].chapterNameBn,
+    typeId: sampleItems[0].question.typeId,
+    typeDisplayNumber: 1,
+    typeTitle: sampleItems[0].typeTitle,
+    question: sampleItems[0].question,
+    bookmarkedAt: 1700000000000,
+  };
+  const added = toggleBookmarkedQuestion([], bmRec);
+  assert.equal(added.length, 1);
+  const removed = toggleBookmarkedQuestion(added, bmRec);
+  assert.equal(removed.length, 0);
+});
+
 

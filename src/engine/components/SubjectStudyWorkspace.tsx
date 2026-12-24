@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   Download,
   FlaskConical,
+  History,
   LayoutGrid,
   Moon,
   NotebookPen,
@@ -72,6 +73,10 @@ import {
   upsertMistakeRecord,
 } from '../utils/storage';
 import { buildChapterTypeNumberMap, computePriorityTierCounts } from '../utils/questionMeta';
+import {
+  loadMockHistory,
+  MOCK_STORE_UPDATED_EVENT,
+} from '../utils/mockHistoryStorage';
 import { PWAInstallButton } from '../../components/PWAInstallButton';
 import { TypeCard } from './TypeCard';
 import { TypeSidebarToc } from './TypeSidebarToc';
@@ -79,6 +84,7 @@ import { MobileTocDrawer } from './MobileTocDrawer';
 import { PracticeModal } from './PracticeModal';
 import { SmartPracticeModal } from './SmartPracticeModal';
 import { MockTestModal } from './MockTestModal';
+import { MockHistoryModal } from './MockHistoryModal';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
 
 interface SubjectStudyWorkspaceProps {
@@ -194,6 +200,9 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   const [practiceType, setPracticeType] = useState<StudyTypeItem | null>(null);
   const [smartPracticeType, setSmartPracticeType] = useState<StudyTypeItem | null>(null);
   const [mockOpen, setMockOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyInitialExamId, setHistoryInitialExamId] = useState<string | null>(null);
+  const [historyCount, setHistoryCount] = useState<number>(() => loadMockHistory().length);
   const [mistakesOpen, setMistakesOpen] = useState(false);
 
   // JSON Backup feedback
@@ -253,6 +262,12 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   useEffect(() => {
     saveSound(storageKeys, soundEnabled);
   }, [storageKeys, soundEnabled]);
+
+  useEffect(() => {
+    const syncHistory = () => setHistoryCount(loadMockHistory().length);
+    window.addEventListener(MOCK_STORE_UPDATED_EVENT, syncHistory);
+    return () => window.removeEventListener(MOCK_STORE_UPDATED_EVENT, syncHistory);
+  }, []);
 
   const hasChapters = chapters.length > 0;
   const hasPlayableQuestions = useMemo(
@@ -856,6 +871,19 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
 
           <button
             type="button"
+            data-testid="workspace-mock-history-btn"
+            onClick={() => {
+              setHistoryInitialExamId(null);
+              setHistoryOpen(true);
+            }}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+          >
+            <History className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" aria-hidden="true" />
+            <span>হিস্ট্রি ({toBnDigits(historyCount)})</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setMistakesOpen(true)}
             className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               mistakes.length > 0
@@ -1289,6 +1317,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               practiceType !== null ||
               smartPracticeType !== null ||
               mockOpen ||
+              historyOpen ||
               mistakesOpen
             }
           />
@@ -1398,7 +1427,22 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         soundEnabled={soundEnabled}
         onRecordMockMistakes={handleRecordMockMistakes}
         onJumpToWeakType={handleJumpFromMock}
+        onOpenHistory={(examId) => {
+          setMockOpen(false);
+          setHistoryInitialExamId(examId ?? null);
+          setHistoryOpen(true);
+        }}
         onClose={() => setMockOpen(false)}
+      />
+
+      <MockHistoryModal
+        isOpen={historyOpen}
+        initialExamId={historyInitialExamId}
+        onJumpToType={(chapterId, typeId, targetSubject) => {
+          setHistoryOpen(false);
+          handleJumpFromMock(chapterId, typeId, targetSubject);
+        }}
+        onClose={() => setHistoryOpen(false)}
       />
 
       <MistakeNotebookModal

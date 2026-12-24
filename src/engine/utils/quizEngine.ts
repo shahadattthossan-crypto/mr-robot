@@ -137,10 +137,20 @@ export interface MockTestBuildOptions {
   chapters: readonly ChapterMeta[];
   types: readonly StudyTypeItem[];
   getDeckForType: (typeId: number) => GeneratedQuestion[];
+  /** Optional type-level filter when taking a type-specific mock test inside a chapter */
+  typeIds?: readonly number[];
+  /** Previously seen mock-test question signatures (prioritizes unseen questions first!) */
+  seenSignatures?: ReadonlySet<string>;
   count?: number;
   rng?: () => number;
 }
 
+/**
+ * Builds a chapter-balanced Varsity Mock Test.
+ * When `seenSignatures` is provided, runs a 2-pass round-robin across chapters:
+ *   Pass 1: draws ONLY unseen questions evenly across chapters until quota or unseen pool exhausted.
+ *   Pass 2: wraps around to previously seen questions only if unseen pool runs out.
+ */
 export function buildMockTestQuestions(options: MockTestBuildOptions): MockTestQuestionItem[] {
   const {
     scope,
@@ -148,6 +158,8 @@ export function buildMockTestQuestions(options: MockTestBuildOptions): MockTestQ
     chapters,
     types,
     getDeckForType,
+    typeIds,
+    seenSignatures,
     count = MOCK_TEST_QUESTION_COUNT,
     rng = Math.random,
   } = options;
@@ -164,49 +176,73 @@ export function buildMockTestQuestions(options: MockTestBuildOptions): MockTestQ
 
   if (eligibleChapters.length === 0) return [];
 
-  const buckets: MockTestQuestionItem[][] = [];
+  const allowedTypeSet =
+    typeIds && typeIds.length > 0 ? new Set(typeIds) : null;
+
+  const unseenBuckets: MockTestQuestionItem[][] = [];
+  const seenBuckets: MockTestQuestionItem[][] = [];
 
   for (const ch of eligibleChapters) {
-    const chTypes = types.filter((t) => t.chapterId === ch.id);
-    const items: MockTestQuestionItem[] = [];
+    const chTypes = types.filter(
+      (t) => t.chapterId === ch.id && (!allowedTypeSet || allowedTypeSet.has(t.id))
+    );
+    const unseenItems: MockTestQuestionItem[] = [];
+    const seenItems: MockTestQuestionItem[] = [];
     for (const t of chTypes) {
       const deck = getDeckForType(t.id);
       for (const q of deck) {
-        items.push({
+        const entry: MockTestQuestionItem = {
           question: shuffleQuestionOptions(q, rng),
           chapterId: ch.id,
           chapterNameBn: chapterMap.get(ch.id)?.nameBn ?? ch.nameBn,
           typeTitle: t.title,
-        });
-      }
-    }
-    if (items.length > 0) {
-      buckets.push(shuffleArray(items, rng));
-    }
-  }
-
-  if (buckets.length === 0) return [];
-
-  const selected: MockTestQuestionItem[] = [];
-  const usedSignatures = new Set<string>();
-  const cursors = buckets.map(() => 0);
-
-  let progressed = true;
-  while (selected.length < count && progressed) {
-    progressed = false;
-    for (let b = 0; b < buckets.length && selected.length < count; b++) {
-      while (cursors[b] < buckets[b].length) {
-        const candidate = buckets[b][cursors[b]];
-        cursors[b] += 1;
-        if (!usedSignatures.has(candidate.question.signature)) {
-          usedSignatures.add(candidate.question.signature);
-          selected.push(candidate);
-          progressed = true;
-          break;
+        };
+        if (seenSignatures && seenSignatures.has(q.signature)) {
+          seenItems.push(entry);
+        } else {
+          unseenItems.push(entry);
         }
       }
     }
+    if (unseenItems.length > 0) {
+      unseenBuckets.push(shuffleArray(unseenItems, rng));
+    }
+    if (seenItems.length > 0) {
+      seenBuckets.push(shuffleArray(seenItems, rng));
+    }
   }
+
+  if (unseenBuckets.length === 0 && seenBuckets.length === 0) return [];
+
+  const selected: MockTestQuestionItem[] = [];
+  const usedSignatures = new Set<string>();
+
+  const pullRoundRobin = (buckets: MockTestQuestionItem[][]) => {
+    if (buckets.length === 0 || selected.length >= count) return;
+    const orderedBuckets = shuffleArray(buckets, rng);
+    const cursors = orderedBuckets.map(() => 0);
+    let progressed = true;
+    while (selected.length < count && progressed) {
+      progressed = false;
+      for (let b = 0; b < orderedBuckets.length && selected.length < count; b++) {
+        while (cursors[b] < orderedBuckets[b].length) {
+          const candidate = orderedBuckets[b][cursors[b]];
+          cursors[b] += 1;
+          if (!usedSignatures.has(candidate.question.signature)) {
+            usedSignatures.add(candidate.question.signature);
+            selected.push(candidate);
+            progressed = true;
+            break;
+          }
+        }
+      }
+    }
+  };
+
+  // Pass 1: 100% unseen questions first across all chapters
+  pullRoundRobin(unseenBuckets);
+  // Pass 2: Graceful wrap-around only if unseen pool has fewer than `count` questions left
+  pullRoundRobin(seenBuckets);
 
   return shuffleArray(selected, rng);
 }
@@ -219,6 +255,8 @@ export interface MultiSubjectMockSource {
   getDeckForType: (typeId: number) => GeneratedQuestion[];
   scope?: 'all' | 'active';
   activeChapterId?: string | null;
+  typeIds?: readonly number[];
+  seenSignatures?: ReadonlySet<string>;
 }
 
 export interface MultiSubjectMockBuildOptions {
@@ -230,7 +268,7 @@ export interface MultiSubjectMockBuildOptions {
 /**
  * Builds a balanced 1-, 2-, or 3-subject Varsity 'A' Unit Mock Test.
  * Questions are grouped cleanly by subject (Physics -> Chemistry -> Math) just like a real exam paper,
- * with chapter-balanced selection inside each subject and zero cross-subject ID collisions.
+ * with unseen-first chapter-balanced selection inside each subject and zero cross-subject ID collisions.
  */
 export function buildMultiSubjectMockTestQuestions(
   options: MultiSubjectMockBuildOptions
@@ -246,6 +284,8 @@ export function buildMultiSubjectMockTestQuestions(
       chapters: src.chapters,
       types: src.types,
       getDeckForType: src.getDeckForType,
+      typeIds: src.typeIds,
+      seenSignatures: src.seenSignatures,
       count: perSubjectCount,
       rng,
     });

@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FlaskConical,
+  History,
   Sigma,
 } from 'lucide-react';
 import { SUBJECT_DIRECTORY, type SyllabusChapter } from '../data/subjects';
@@ -13,8 +14,10 @@ import type { StudySubjectId } from '../engine/types';
 import { toBnDigits } from '../engine/utils/bn';
 
 interface SubjectHubProps {
+  historyCount: number;
   onOpenSubject: (subject: StudySubjectId, chapterId?: string) => void;
   onOpenCombinedMock: () => void;
+  onOpenHistory: () => void;
 }
 
 const SUBJECT_ICON: Record<StudySubjectId, React.ReactNode> = {
@@ -66,8 +69,10 @@ const MATH_CHAPTER_ROUTE: Record<string, string> = {
 };
 
 export const SubjectHub: React.FC<SubjectHubProps> = ({
+  historyCount,
   onOpenSubject,
   onOpenCombinedMock,
+  onOpenHistory,
 }) => {
   const [previewSubject, setPreviewSubject] = useState<StudySubjectId>('physics');
 
@@ -146,15 +151,27 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenCombinedMock}
-            data-testid="hub-combined-mock-btn"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] whitespace-nowrap cursor-pointer"
-          >
-            <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>মক টেস্ট শুরু করো</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              data-testid="hub-mock-history-btn"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap tabular-nums cursor-pointer"
+            >
+              <History className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" aria-hidden="true" />
+              <span>হিস্ট্রি ({toBnDigits(historyCount)})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenCombinedMock}
+              data-testid="hub-combined-mock-btn"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] whitespace-nowrap cursor-pointer"
+            >
+              <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>মক টেস্ট শুরু করো</span>
+            </button>
+          </div>
         </div>
       </section>
 

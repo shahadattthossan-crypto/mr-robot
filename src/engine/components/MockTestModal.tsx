@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Atom,
+  Bookmark,
   Check,
   CheckCircle2,
   Clock,
@@ -12,10 +13,12 @@ import {
   EyeOff,
   Flag,
   FlaskConical,
+  History,
   Loader2,
   Play,
   RotateCcw,
   Sigma,
+  Sparkles,
   X,
 } from 'lucide-react';
 import {
@@ -36,6 +39,19 @@ import {
   OPTION_LETTERS_BN,
   toBnDigits,
 } from '../utils/bn';
+import {
+  appendMockExamRecord,
+  buildMockExamHistoryRecord,
+  formatSecondsBn,
+  getNextExamNumber,
+  loadBookmarkedQuestions,
+  loadMockSeenMap,
+  markMockQuestionsSeen,
+  resetMockSeenMap,
+  toggleBookmarkedQuestionInStorage,
+  type MockExamHistoryRecord,
+  type MockSeenMap,
+} from '../utils/mockHistoryStorage';
 import {
   buildMockTestQuestions,
   buildMultiSubjectMockTestQuestions,
@@ -74,6 +90,7 @@ interface MockTestModalProps {
     typeId: number,
     targetSubject?: StudySubjectId
   ) => void;
+  onOpenHistory?: (examId?: string) => void;
   onClose: () => void;
 }
 
@@ -183,6 +200,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
   soundEnabled,
   onRecordMockMistakes,
   onJumpToWeakType,
+  onOpenHistory,
   onClose,
 }) => {
   const initialSubjects = useMemo<StudySubjectId[]>(() => {
@@ -195,8 +213,13 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
 
   const [selectedSubjects, setSelectedSubjects] = useState<StudySubjectId[]>(initialSubjects);
   const [scope, setScope] = useState<'all' | 'active'>('all');
+  const [selectedTypeIds, setSelectedTypeIds] = useState<number[]>([]);
   const [selectedPresetId, setSelectedPresetId] = useState<string>(() =>
     defaultPresetForCount(initialSubjects.length)
+  );
+  const [seenMap, setSeenMap] = useState<MockSeenMap>(() => loadMockSeenMap());
+  const [bookmarkedSigs, setBookmarkedSigs] = useState<Set<string>>(
+    () => new Set(loadBookmarkedQuestions().map((r) => r.signature))
   );
   const [phase, setPhase] = useState<MockPhase>('setup');
   const [loadingBundles, setLoadingBundles] = useState(false);
@@ -209,23 +232,36 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
   const [answers, setAnswers] = useState<Record<number, number | null>>({});
   const [remainingSec, setRemainingSec] = useState(MOCK_TEST_DURATION_SECONDS);
   const [showReview, setShowReview] = useState(false);
+  const [savedExamRecord, setSavedExamRecord] = useState<MockExamHistoryRecord | null>(null);
 
   const endTimestampRef = useRef<number>(0);
+  const examStartedAtRef = useRef<number>(0);
+  const examDurationLimitRef = useRef<number>(MOCK_TEST_DURATION_SECONDS);
+  const examScopeLabelRef = useRef<string>('');
+  const questionTimesMsRef = useRef<Record<number, number>>({});
+  const questionEnteredAtRef = useRef<number>(0);
+  const currentIdxRef = useRef<number>(0);
   const submittedRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setSelectedSubjects(initialSubjects);
     setScope('all');
+    setSelectedTypeIds([]);
     setSelectedPresetId(defaultPresetForCount(initialSubjects.length));
+    setSeenMap(loadMockSeenMap());
+    setBookmarkedSigs(new Set(loadBookmarkedQuestions().map((r) => r.signature)));
     setPhase('setup');
     setLoadingBundles(false);
     setLoadError(null);
     setItems([]);
     setCurrentIdx(0);
+    currentIdxRef.current = 0;
     setAnswers({});
     setRemainingSec(MOCK_TEST_DURATION_SECONDS);
     setShowReview(false);
+    setSavedExamRecord(null);
+    questionTimesMsRef.current = {};
     submittedRef.current = false;
   }, [isOpen, initialSubjects]);
 
@@ -237,6 +273,55 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
   const activePreset = useMemo(
     () => presets.find((p) => p.id === selectedPresetId) ?? presets[0],
     [presets, selectedPresetId]
+  );
+
+  const activeChapter = useMemo(
+    () => chapters.find((c) => c.id === activeChapterId) ?? chapters[0] ?? null,
+    [chapters, activeChapterId]
+  );
+
+  const activeChapterTypes = useMemo(() => {
+    if (!activeChapter) return [];
+    return types.filter((t) => t.chapterId === activeChapter.id);
+  }, [types, activeChapter]);
+
+  const canUseActiveChapterScope =
+    selectedSubjects.length === 1 &&
+    currentSubject !== null &&
+    selectedSubjects[0] === currentSubject &&
+    activeChapter !== null;
+
+  const getDisplayTypeNumber = useCallback(
+    (subj: StudySubjectId | undefined, typeId: number): number => {
+      if (subj && typeNumberMaps[subj]) {
+        return typeNumberMaps[subj]!.get(typeId) ?? typeId;
+      }
+      if (typeNumberById) {
+        return typeNumberById.get(typeId) ?? typeId;
+      }
+      return typeId;
+    },
+    [typeNumberMaps, typeNumberById]
+  );
+
+  const flushCurrentQuestionTime = useCallback(() => {
+    const idx = currentIdxRef.current;
+    const enteredAt = questionEnteredAtRef.current;
+    if (enteredAt > 0) {
+      const delta = Math.max(0, Date.now() - enteredAt);
+      questionTimesMsRef.current[idx] = (questionTimesMsRef.current[idx] ?? 0) + delta;
+      questionEnteredAtRef.current = Date.now();
+    }
+  }, []);
+
+  const navigateToQuestion = useCallback(
+    (nextIdx: number) => {
+      if (nextIdx === currentIdxRef.current) return;
+      flushCurrentQuestionTime();
+      currentIdxRef.current = nextIdx;
+      setCurrentIdx(nextIdx);
+    },
+    [flushCurrentQuestionTime]
   );
 
   const handleToggleSubject = (subj: StudySubjectId) => {
@@ -252,15 +337,49 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       setSelectedPresetId(defaultPresetForCount(next.length));
       if (next.length > 1 || next[0] !== currentSubject) {
         setScope('all');
+        setSelectedTypeIds([]);
       }
       return next;
     });
   };
 
+  const handleToggleTypeChip = (typeId: number) => {
+    setSelectedTypeIds((prev) =>
+      prev.includes(typeId) ? prev.filter((id) => id !== typeId) : [...prev, typeId]
+    );
+  };
+
+  const handleToggleQuestionBookmark = useCallback(
+    (item: MockTestQuestionItem) => {
+      const subj: StudySubjectId = item.subject ?? currentSubject ?? 'physics';
+      const updated = toggleBookmarkedQuestionInStorage({
+        signature: item.question.signature,
+        subject: subj,
+        subjectNameBn: item.subjectNameBn ?? SUBJECT_LABELS_BN[subj],
+        chapterId: item.chapterId,
+        chapterNameBn: item.chapterNameBn,
+        typeId: item.question.typeId,
+        typeDisplayNumber: getDisplayTypeNumber(subj, item.question.typeId),
+        typeTitle: item.typeTitle,
+        question: item.question,
+        bookmarkedAt: Date.now(),
+      });
+      setBookmarkedSigs(new Set(updated.map((r) => r.signature)));
+    },
+    [currentSubject, getDisplayTypeNumber]
+  );
+
   const submitExam = useCallback(
     (finalItems: MockTestQuestionItem[], finalAnswers: Record<number, number | null>) => {
       if (submittedRef.current) return;
       submittedRef.current = true;
+      flushCurrentQuestionTime();
+
+      const completedAt = Date.now();
+      const totalElapsedSec = Math.max(
+        1,
+        Math.round((completedAt - examStartedAtRef.current) / 1000)
+      );
 
       const groupedBySubject: Record<
         StudySubjectId,
@@ -271,22 +390,27 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
         math: [],
       };
       const currentSubjWrong: Array<{ question: GeneratedQuestion; selectedIndex: number }> = [];
+      const seenEntries: Array<{ subject: StudySubjectId; signature: string }> = [];
 
       finalItems.forEach((item, idx) => {
+        const targetSubj: StudySubjectId = item.subject ?? currentSubject ?? 'physics';
+        seenEntries.push({ subject: targetSubj, signature: item.question.signature });
+
         const chosen = finalAnswers[idx];
         if (chosen !== null && chosen !== undefined && chosen !== item.question.correctIndex) {
           const rec = { question: item.question, selectedIndex: chosen };
-          const targetSubj = item.subject ?? currentSubject;
-          if (targetSubj) {
-            groupedBySubject[targetSubj].push(rec);
-          }
+          groupedBySubject[targetSubj].push(rec);
           if (!currentSubject || targetSubj === currentSubject) {
             currentSubjWrong.push(rec);
           }
         }
       });
 
-      // Update active workspace state immediately if open
+      // Mark all questions in this completed mock test as seen (for unseen-first prioritization!)
+      const updatedSeen = markMockQuestionsSeen(seenEntries);
+      setSeenMap(updatedSeen);
+
+      // Update active workspace mistake state immediately if open
       if (currentSubjWrong.length > 0 && onRecordMockMistakes) {
         onRecordMockMistakes(currentSubjWrong);
       }
@@ -299,10 +423,38 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
         appendMistakesToSubjectStorage(SUBJECT_STORAGE_PREFIX[subj], list);
       });
 
+      // Save full per-exam history record (with per-question timing, answers, explanations)
+      const examNumber = getNextExamNumber();
+      const examSubjects = ORDERED_SUBJECTS.filter((s) =>
+        finalItems.some((it) => (it.subject ?? currentSubject ?? 'physics') === s)
+      );
+      const record = buildMockExamHistoryRecord({
+        examNumber,
+        completedAt,
+        subjects: examSubjects.length > 0 ? examSubjects : selectedSubjects,
+        scopeLabel: examScopeLabelRef.current,
+        durationLimitSec: examDurationLimitRef.current,
+        totalElapsedSec,
+        items: finalItems,
+        answers: finalAnswers,
+        questionTimesMs: { ...questionTimesMsRef.current },
+        fallbackSubject: currentSubject ?? 'physics',
+        getDisplayTypeNumber,
+      });
+      appendMockExamRecord(record);
+      setSavedExamRecord(record);
+
       playStudyCue('complete', soundEnabled);
       setPhase('results');
     },
-    [currentSubject, onRecordMockMistakes, soundEnabled]
+    [
+      currentSubject,
+      flushCurrentQuestionTime,
+      getDisplayTypeNumber,
+      onRecordMockMistakes,
+      selectedSubjects,
+      soundEnabled,
+    ]
   );
 
   // Drift-free countdown (auto-submits at 00:00)
@@ -330,21 +482,34 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const activeChapter = useMemo(
-    () => chapters.find((c) => c.id === activeChapterId) ?? chapters[0] ?? null,
-    [chapters, activeChapterId]
-  );
-
-  const canUseActiveChapterScope =
-    selectedSubjects.length === 1 &&
-    currentSubject !== null &&
-    selectedSubjects[0] === currentSubject &&
-    activeChapter !== null;
+  const computeScopeLabel = (chosenSubjects: StudySubjectId[]): string => {
+    if (chosenSubjects.length === 1) {
+      const subjLabel = SUBJECT_LABELS_BN[chosenSubjects[0]];
+      if (canUseActiveChapterScope && scope === 'active' && activeChapter) {
+        if (selectedTypeIds.length > 0) {
+          const typeNums = selectedTypeIds
+            .map((id) => toBnDigits(getDisplayTypeNumber(currentSubject!, id)))
+            .join(', ');
+          return `${subjLabel} · ${activeChapter.nameBn} (টাইপ ${typeNums})`;
+        }
+        return `${subjLabel} · ${activeChapter.nameBn}`;
+      }
+      return `${subjLabel} · সব অধ্যায়`;
+    }
+    if (chosenSubjects.length === 2) {
+      return `${SUBJECT_LABELS_BN[chosenSubjects[0]]} + ${SUBJECT_LABELS_BN[chosenSubjects[1]]}`;
+    }
+    return "৩ বিষয় পূর্ণাঙ্গ 'A' ইউনিট";
+  };
 
   const startMockTest = async () => {
     setLoadError(null);
     const chosenSubjects = ORDERED_SUBJECTS.filter((s) => selectedSubjects.includes(s));
     if (chosenSubjects.length === 0) return;
+
+    const latestSeen = loadMockSeenMap();
+    setSeenMap(latestSeen);
+    const label = computeScopeLabel(chosenSubjects);
 
     // Fast synchronous path: single-subject matching current workspace
     if (
@@ -355,21 +520,38 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       chapters.length > 0 &&
       types.length > 0
     ) {
+      const effectiveScope = canUseActiveChapterScope ? scope : 'all';
       const built = buildMockTestQuestions({
-        scope: canUseActiveChapterScope ? scope : 'all',
+        scope: effectiveScope,
         activeChapterId: activeChapter?.id ?? null,
         chapters,
         types,
         getDeckForType,
+        typeIds:
+          effectiveScope === 'active' && selectedTypeIds.length > 0
+            ? selectedTypeIds
+            : undefined,
+        seenSignatures: new Set(latestSeen[currentSubject]),
         count: activePreset.perSubject,
       }).map((item) => ({
         ...item,
         subject: currentSubject,
         subjectNameBn: SUBJECT_LABELS_BN[currentSubject],
       }));
-      if (built.length === 0) return;
+      if (built.length === 0) {
+        setLoadError('নির্বাচিত অংশে কোনো প্রশ্ন পাওয়া যায়নি।');
+        return;
+      }
 
+      const now = Date.now();
       submittedRef.current = false;
+      examStartedAtRef.current = now;
+      examDurationLimitRef.current = activePreset.durationSec;
+      examScopeLabelRef.current = label;
+      questionTimesMsRef.current = {};
+      questionEnteredAtRef.current = now;
+      currentIdxRef.current = 0;
+
       setTypeNumberMaps({
         [currentSubject]: typeNumberById ?? buildChapterTypeNumberMap(types),
       });
@@ -377,8 +559,9 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       setCurrentIdx(0);
       setAnswers({});
       setShowReview(false);
+      setSavedExamRecord(null);
       setRemainingSec(activePreset.durationSec);
-      endTimestampRef.current = Date.now() + activePreset.durationSec * 1000;
+      endTimestampRef.current = now + activePreset.durationSec * 1000;
       setPhase('running');
       return;
     }
@@ -388,6 +571,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
     try {
       const loadedSources: MultiSubjectMockSource[] = await Promise.all(
         chosenSubjects.map(async (subj) => {
+          const seenSet = new Set(latestSeen[subj]);
           if (
             subj === currentSubject &&
             getDeckForType &&
@@ -401,6 +585,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
               types,
               getDeckForType,
               scope: 'all' as const,
+              seenSignatures: seenSet,
             };
           }
           const bundle = await loadSubjectBundle(subj);
@@ -411,6 +596,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
             types: bundle.types,
             getDeckForType: bundle.getDeckForType,
             scope: 'all' as const,
+            seenSignatures: seenSet,
           };
         })
       );
@@ -431,14 +617,23 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
         return;
       }
 
+      const now = Date.now();
       submittedRef.current = false;
+      examStartedAtRef.current = now;
+      examDurationLimitRef.current = activePreset.durationSec;
+      examScopeLabelRef.current = label;
+      questionTimesMsRef.current = {};
+      questionEnteredAtRef.current = now;
+      currentIdxRef.current = 0;
+
       setTypeNumberMaps(maps);
       setItems(built);
       setCurrentIdx(0);
       setAnswers({});
       setShowReview(false);
+      setSavedExamRecord(null);
       setRemainingSec(activePreset.durationSec);
-      endTimestampRef.current = Date.now() + activePreset.durationSec * 1000;
+      endTimestampRef.current = now + activePreset.durationSec * 1000;
       setLoadingBundles(false);
       setPhase('running');
     } catch {
@@ -448,6 +643,22 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
   };
 
   const results = useMemo(() => evaluateMockTest(items, answers), [items, answers]);
+
+  const unseenSummary = useMemo(() => {
+    let totalAvailable = 0;
+    let totalSeen = 0;
+    for (const subj of selectedSubjects) {
+      const total = SUBJECT_SUMMARY_STATS[subj].uniqueQuestions;
+      const seenCount = Math.min(total, seenMap[subj]?.length ?? 0);
+      totalAvailable += total;
+      totalSeen += seenCount;
+    }
+    return {
+      totalAvailable,
+      totalSeen,
+      remainingUnseen: Math.max(0, totalAvailable - totalSeen),
+    };
+  }, [selectedSubjects, seenMap]);
 
   const subjectSections = useMemo(() => {
     const sections: Array<{
@@ -477,21 +688,14 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
     return sections;
   }, [items, answers]);
 
-  const getDisplayTypeNumber = (subj: StudySubjectId | undefined, typeId: number): number => {
-    if (subj && typeNumberMaps[subj]) {
-      return typeNumberMaps[subj]!.get(typeId) ?? typeId;
-    }
-    if (typeNumberById) {
-      return typeNumberById.get(typeId) ?? typeId;
-    }
-    return typeId;
-  };
-
   if (!isOpen) return null;
 
   const currentItem = items[currentIdx];
   const currentParsed = currentItem ? extractQuestionSourceTag(currentItem.question) : null;
   const currentSourceBadges = splitSourceTagItems(currentParsed?.sourceTag ?? null);
+  const currentIsBookmarked = currentItem
+    ? bookmarkedSigs.has(currentItem.question.signature)
+    : false;
   const answeredCount = Object.values(answers).filter((v) => v !== null && v !== undefined).length;
   const isMultiSubjectRunning = subjectSections.length > 1;
   const activeSection = isMultiSubjectRunning
@@ -523,10 +727,12 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
             <h2 id="study-mock-title" className="text-base font-bold text-[var(--text-primary)]">
               {phase === 'setup'
                 ? `মক টেস্ট (${modeBadgeLabel})`
+                : phase === 'results' && savedExamRecord
+                ? `পরীক্ষা #${toBnDigits(savedExamRecord.examNumber)} · ফলাফল`
                 : `মক টেস্ট (${toBnDigits(items.length)} প্রশ্ন)`}
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              সঠিক +১ · ভুল −০.২৫ · স্কিপ ০ (JnU · JU · RU · GST · SUST · CU মানদণ্ড)
+              সঠিক +১ · ভুল −০.২৫ · স্কিপ ০ (নতুন প্রশ্ন অগ্রাধিকার · অটো-সেভ)
             </p>
           </div>
 
@@ -574,12 +780,15 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   {ORDERED_SUBJECTS.map((subj) => {
                     const checked = selectedSubjects.includes(subj);
                     const stats = SUBJECT_SUMMARY_STATS[subj];
+                    const seenCount = Math.min(stats.uniqueQuestions, seenMap[subj]?.length ?? 0);
+                    const unseenLeft = Math.max(0, stats.uniqueQuestions - seenCount);
                     return (
                       <button
                         key={subj}
                         type="button"
                         role="checkbox"
                         aria-checked={checked}
+                        data-testid={`mock-subject-${subj}`}
                         onClick={() => handleToggleSubject(subj)}
                         className={`flex items-start justify-between gap-2.5 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                           checked
@@ -599,7 +808,11 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                             <span className="truncate">{SUBJECT_LABELS_BN[subj]}</span>
                           </div>
                           <div className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                            {toBnDigits(stats.readyChapters)} অধ্যায় · {toBnDigits(stats.uniqueQuestions)} প্রশ্ন
+                            {toBnDigits(stats.readyChapters)} অধ্যায় · নতুন বাকি{' '}
+                            <strong className="text-[var(--text-primary)]">
+                              {toBnDigits(unseenLeft)}
+                            </strong>
+                            /{toBnDigits(stats.uniqueQuestions)}
                           </div>
                         </div>
 
@@ -619,16 +832,19 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 </div>
               </div>
 
-              {/* Optional Scope Selector when single current subject is selected */}
+              {/* Optional Scope Selector (All Chapters vs Active Chapter + Optional Type Selection) */}
               {canUseActiveChapterScope && (
-                <div>
+                <div className="space-y-3">
                   <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                    অধ্যায় পরিসর ({SUBJECT_LABELS_BN[currentSubject!]})
+                    অধ্যায় ও টাইপ পরিসর ({SUBJECT_LABELS_BN[currentSubject!]})
                   </h3>
-                  <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <button
                       type="button"
-                      onClick={() => setScope('all')}
+                      onClick={() => {
+                        setScope('all');
+                        setSelectedTypeIds([]);
+                      }}
                       className={`rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
                         scope === 'all'
                           ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]'
@@ -646,6 +862,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setScope('active')}
+                      data-testid="mock-scope-active-chapter"
                       className={`rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
                         scope === 'active'
                           ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]'
@@ -653,13 +870,59 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                       }`}
                     >
                       <div className="text-sm font-bold text-[var(--text-primary)]">
-                        শুধু বর্তমান অধ্যায়
+                        শুধু বর্তমান অধ্যায় (অথবা নির্দিষ্ট টাইপ)
                       </div>
                       <div className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
                         {activeChapter?.nameBn}
                       </div>
                     </button>
                   </div>
+
+                  {/* Optional Type-wise Picker when active chapter is selected */}
+                  {scope === 'active' && activeChapterTypes.length > 1 && (
+                    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                          টাইপ নির্বাচন (ঐচ্ছিক):{' '}
+                          <strong className="text-[var(--text-primary)]">
+                            {selectedTypeIds.length === 0
+                              ? `সব ${toBnDigits(activeChapterTypes.length)}টি টাইপ`
+                              : `${toBnDigits(selectedTypeIds.length)}টি টাইপ নির্বাচিত`}
+                          </strong>
+                        </span>
+                        {selectedTypeIds.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedTypeIds([])}
+                            className="text-xs font-semibold text-[var(--accent-sage)] hover:underline cursor-pointer"
+                          >
+                            সব টাইপ নাও
+                          </button>
+                        )}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {activeChapterTypes.map((t) => {
+                          const picked = selectedTypeIds.includes(t.id);
+                          const num = getDisplayTypeNumber(currentSubject!, t.id);
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              aria-pressed={picked}
+                              onClick={() => handleToggleTypeChip(t.id)}
+                              className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                                picked
+                                  ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                                  : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                              }`}
+                            >
+                              টাইপ {toBnDigits(num)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -696,6 +959,31 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Unseen-First Priority Info Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)]/70 px-3.5 py-2.5 text-xs">
+                <div className="flex items-center gap-2 text-[var(--text-primary)]">
+                  <Sparkles
+                    className="h-4 w-4 shrink-0 text-[var(--accent-sage)]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    আগে না-আসা প্রশ্ন অগ্রাধিকার চালু আছে · নতুন বাকি{' '}
+                    <strong className="font-mono text-[var(--accent-sage)] tabular-nums">
+                      {toBnDigits(unseenSummary.remainingUnseen)}/{toBnDigits(unseenSummary.totalAvailable)}
+                    </strong>
+                  </span>
+                </div>
+                {unseenSummary.totalSeen > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSeenMap(resetMockSeenMap())}
+                    className="font-semibold text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline cursor-pointer"
+                  >
+                    নতুন সাইকেল রিসেট
+                  </button>
+                )}
               </div>
 
               {/* Exam Summary Strip */}
@@ -736,6 +1024,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 </button>
                 <button
                   type="button"
+                  data-testid="mock-start-btn"
                   disabled={loadingBundles || selectedSubjects.length === 0}
                   onClick={() => void startMockTest()}
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
@@ -777,7 +1066,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                         type="button"
                         role="tab"
                         aria-selected={isSecActive}
-                        onClick={() => setCurrentIdx(sec.startIdx)}
+                        onClick={() => navigateToQuestion(sec.startIdx)}
                         className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition-colors whitespace-nowrap tabular-nums cursor-pointer ${
                           isSecActive
                             ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
@@ -795,23 +1084,24 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 </div>
               )}
 
-              {/* Clickable Question Navigator (scoped to active subject section when multi-subject) */}
+              {/* Clickable Question Navigator */}
               <div
                 className="flex flex-wrap items-center gap-1.5"
                 role="navigation"
                 aria-label="প্রশ্ন নেভিগেটর"
               >
-                {items.slice(navStart, navEnd + 1).map((_, offset) => {
+                {items.slice(navStart, navEnd + 1).map((navItem, offset) => {
                   const idx = navStart + offset;
                   const isCurrent = idx === currentIdx;
                   const isAnswered = answers[idx] !== null && answers[idx] !== undefined;
+                  const isSaved = bookmarkedSigs.has(navItem.question.signature);
                   return (
                     <button
                       key={idx}
                       type="button"
-                      onClick={() => setCurrentIdx(idx)}
+                      onClick={() => navigateToQuestion(idx)}
                       aria-label={`প্রশ্ন ${toBnDigits(idx + 1)}`}
-                      className={`h-8 w-8 rounded-md font-mono text-xs font-bold transition-colors tabular-nums cursor-pointer ${
+                      className={`relative h-8 w-8 rounded-md font-mono text-xs font-bold transition-colors tabular-nums cursor-pointer ${
                         isCurrent
                           ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                           : isAnswered
@@ -820,6 +1110,12 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                       }`}
                     >
                       {toBnDigits(idx + 1)}
+                      {isSaved && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[var(--accent-amber)]"
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -851,9 +1147,30 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                     </span>
                   )}
                 </div>
-                <span className="font-mono tabular-nums">
-                  মোট উত্তর: {toBnDigits(answeredCount)}/{toBnDigits(items.length)}
-                </span>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono tabular-nums">
+                    উত্তর: {toBnDigits(answeredCount)}/{toBnDigits(items.length)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleQuestionBookmark(currentItem)}
+                    aria-pressed={currentIsBookmarked}
+                    data-testid="mock-running-bookmark-btn"
+                    className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      currentIsBookmarked
+                        ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Bookmark
+                      className="h-3.5 w-3.5 shrink-0"
+                      fill={currentIsBookmarked ? 'currentColor' : 'none'}
+                      aria-hidden="true"
+                    />
+                    <span>{currentIsBookmarked ? 'বুকমার্কড' : 'বুকমার্ক'}</span>
+                  </button>
+                </div>
               </div>
 
               <div className="mt-2.5 text-[17px] font-semibold leading-relaxed text-[var(--text-primary)]">
@@ -911,7 +1228,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 <button
                   type="button"
                   disabled={currentIdx === 0}
-                  onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                  onClick={() => navigateToQuestion(Math.max(0, currentIdx - 1))}
                   className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -920,7 +1237,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 <button
                   type="button"
                   disabled={currentIdx + 1 >= items.length}
-                  onClick={() => setCurrentIdx((i) => Math.min(items.length - 1, i + 1))}
+                  onClick={() => navigateToQuestion(Math.min(items.length - 1, currentIdx + 1))}
                   className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
                 >
                   <span>পরেরটি</span>
@@ -930,6 +1247,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
 
               <button
                 type="button"
+                data-testid="mock-submit-btn"
                 onClick={() => submitExam(items, answers)}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
               >
@@ -944,10 +1262,26 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
         {phase === 'results' && (
           <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
             <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-5 text-center">
-              <div className="text-xs font-semibold text-[var(--text-secondary)]">
-                মক টেস্ট ফলাফল
+              <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+                <span>
+                  {savedExamRecord
+                    ? `পরীক্ষা #${toBnDigits(savedExamRecord.examNumber)} · হিস্ট্রিতে সেভ হয়েছে`
+                    : 'মক টেস্ট ফলাফল'}
+                </span>
+                {savedExamRecord && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums text-[var(--accent-sage)]">
+                      মোট সময়: {formatSecondsBn(savedExamRecord.totalElapsedSec)}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">
+                      গড়: {formatSecondsBn(savedExamRecord.avgTimePerQuestionSec)}/প্রশ্ন
+                    </span>
+                  </>
+                )}
               </div>
-              <div className="mt-1 font-mono text-3xl font-bold tabular-nums text-[var(--accent-sage)]">
+              <div className="mt-1.5 font-mono text-3xl font-bold tabular-nums text-[var(--accent-sage)]">
                 {formatBnSignedScore(results.netScore)} / {toBnDigits(results.total)}
               </div>
               <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums">
@@ -1087,7 +1421,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
               </div>
             )}
 
-            {/* Full Review Toggle */}
+            {/* Full Review Toggle (with Time Spent, Bookmark Button, & Full Explanation) */}
             <div>
               <button
                 type="button"
@@ -1102,7 +1436,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 ) : (
                   <>
                     <Eye className="h-4 w-4" aria-hidden="true" />
-                    <span>সব {toBnDigits(items.length)}টি প্রশ্নের রিভিউ দেখো</span>
+                    <span>সব {toBnDigits(items.length)}টি প্রশ্নের উত্তর, সময় ও ব্যাখ্যা দেখো</span>
                   </>
                 )}
               </button>
@@ -1115,10 +1449,13 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                     const isSkipped = picked === null || picked === undefined;
                     const parsed = extractQuestionSourceTag(item.question);
                     const tags = splitSourceTagItems(parsed.sourceTag);
+                    const timeSpentSec = savedExamRecord?.items[idx]?.timeSpentSec ?? 0;
+                    const isSaved = bookmarkedSigs.has(item.question.signature);
+
                     return (
                       <div
                         key={`${item.subject ?? 's'}:${item.question.signature}:${idx}`}
-                        className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-sm"
+                        className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-sm space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                           <div className="flex flex-wrap items-center gap-2">
@@ -1138,22 +1475,49 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                               </span>
                             )}
                           </div>
-                          <span
-                            className={`font-semibold ${
-                              isSkipped
-                                ? 'text-[var(--text-muted)]'
-                                : isCorrect
-                                ? 'text-[var(--accent-sage)]'
-                                : 'text-[var(--accent-terracotta)]'
-                            }`}
-                          >
-                            {isSkipped ? 'স্কিপ (০)' : isCorrect ? 'সঠিক (+১)' : 'ভুল (−০.২৫)'}
-                          </span>
+
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                              <Clock className="h-3 w-3" aria-hidden="true" />
+                              {formatSecondsBn(timeSpentSec)}
+                            </span>
+                            <span
+                              className={`font-semibold ${
+                                isSkipped
+                                  ? 'text-[var(--text-muted)]'
+                                  : isCorrect
+                                  ? 'text-[var(--accent-sage)]'
+                                  : 'text-[var(--accent-terracotta)]'
+                              }`}
+                            >
+                              {isSkipped ? 'স্কিপ (০)' : isCorrect ? 'সঠিক (+১)' : 'ভুল (−০.২৫)'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleQuestionBookmark(item)}
+                              aria-pressed={isSaved}
+                              aria-label={isSaved ? 'বুকমার্ক সরাও' : 'প্রশ্নটি বুকমার্ক করো'}
+                              className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold transition-colors cursor-pointer ${
+                                isSaved
+                                  ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                                  : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                              }`}
+                            >
+                              <Bookmark
+                                className="h-3 w-3"
+                                fill={isSaved ? 'currentColor' : 'none'}
+                                aria-hidden="true"
+                              />
+                              <span>{isSaved ? 'বুকমার্কড' : 'বুকমার্ক'}</span>
+                            </button>
+                          </div>
                         </div>
-                        <p className="mt-1 font-semibold text-[var(--text-primary)]">
+
+                        <p className="font-semibold leading-relaxed text-[var(--text-primary)]">
                           <MathText text={parsed.cleanPrompt} />
                         </p>
-                        <div className="mt-2 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
+
+                        <div className="grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
                           <div className="rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2.5 py-1.5 text-[var(--text-primary)]">
                             <span className="font-semibold text-[var(--accent-sage)]">সঠিক: </span>
                             <MathText text={item.question.options[item.question.correctIndex]} />
@@ -1167,6 +1531,27 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                             </div>
                           )}
                         </div>
+
+                        {/* Explanation Box */}
+                        <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 text-xs leading-relaxed text-[var(--text-secondary)] space-y-1">
+                          <div>
+                            <strong className="text-[var(--text-primary)]">সূত্র: </strong>
+                            <MathText text={item.question.explanation.formulaUsed} />
+                          </div>
+                          <div>
+                            <strong className="text-[var(--text-primary)]">ব্যাখ্যা: </strong>
+                            <MathText text={item.question.explanation.whyThisValue} />
+                          </div>
+                          {item.question.explanation.steps.length > 0 && (
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                              {item.question.explanation.steps.map((st, sIdx) => (
+                                <li key={sIdx}>
+                                  <MathText text={st} />
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -1174,22 +1559,37 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
               )}
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--border-hairline)] pt-4">
-              <button
-                type="button"
-                onClick={() => setPhase('setup')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>নতুন মক টেস্ট</span>
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-[40px] rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
-              >
-                সম্পন্ন
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-4">
+              {onOpenHistory && savedExamRecord ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenHistory(savedExamRecord.id)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-sage)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                >
+                  <History className="h-4 w-4" aria-hidden="true" />
+                  <span>হিস্ট্রিতে দেখো</span>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPhase('setup')}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>নতুন মক টেস্ট</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[40px] rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                >
+                  সম্পন্ন
+                </button>
+              </div>
             </div>
           </div>
         )}

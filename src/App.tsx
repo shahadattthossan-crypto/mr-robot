@@ -3,8 +3,13 @@ import { Atom, FlaskConical, Loader2, Moon, Sigma, Sun } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { SubjectHub } from './components/SubjectHub';
+import { MockHistoryModal } from './engine/components/MockHistoryModal';
 import { MockTestModal } from './engine/components/MockTestModal';
 import type { StudySubjectId, StudyTheme } from './engine/types';
+import {
+  loadMockHistory,
+  MOCK_STORE_UPDATED_EVENT,
+} from './engine/utils/mockHistoryStorage';
 import {
   loadLastView,
   loadTheme,
@@ -40,6 +45,9 @@ export default function App() {
   const [pendingChapterId, setPendingChapterId] = useState<string | null>(null);
   const [pendingFocusTypeId, setPendingFocusTypeId] = useState<number | null>(null);
   const [hubMockOpen, setHubMockOpen] = useState(false);
+  const [hubHistoryOpen, setHubHistoryOpen] = useState(false);
+  const [hubHistoryExamId, setHubHistoryExamId] = useState<string | null>(null);
+  const [historyCount, setHistoryCount] = useState<number>(() => loadMockHistory().length);
 
   // Flash-free Warm Charcoal Dark / Kindle Warm Paper Light sync on <html>
   useLayoutEffect(() => {
@@ -59,6 +67,12 @@ export default function App() {
   useEffect(() => {
     saveLastView(activeView);
   }, [activeView]);
+
+  useEffect(() => {
+    const syncHistory = () => setHistoryCount(loadMockHistory().length);
+    window.addEventListener(MOCK_STORE_UPDATED_EVENT, syncHistory);
+    return () => window.removeEventListener(MOCK_STORE_UPDATED_EVENT, syncHistory);
+  }, []);
 
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -219,8 +233,13 @@ export default function App() {
       </header>
 
       <SubjectHub
+        historyCount={historyCount}
         onOpenSubject={handleOpenSubject}
         onOpenCombinedMock={() => setHubMockOpen(true)}
+        onOpenHistory={() => {
+          setHubHistoryExamId(null);
+          setHubHistoryOpen(true);
+        }}
       />
 
       <footer className="border-t border-[var(--border-hairline)] py-6 text-center text-xs text-[var(--text-muted)]">
@@ -237,7 +256,22 @@ export default function App() {
             handleNavigateToSubjectType(targetSubject, chapterId, typeId);
           }
         }}
+        onOpenHistory={(examId) => {
+          setHubMockOpen(false);
+          setHubHistoryExamId(examId ?? null);
+          setHubHistoryOpen(true);
+        }}
         onClose={() => setHubMockOpen(false)}
+      />
+
+      <MockHistoryModal
+        isOpen={hubHistoryOpen}
+        initialExamId={hubHistoryExamId}
+        onJumpToType={(chapterId, typeId, targetSubject) => {
+          setHubHistoryOpen(false);
+          handleNavigateToSubjectType(targetSubject, chapterId, typeId);
+        }}
+        onClose={() => setHubHistoryOpen(false)}
       />
 
       <OfflineIndicator />
