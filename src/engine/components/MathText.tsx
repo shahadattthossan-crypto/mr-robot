@@ -87,13 +87,18 @@ export const MathDisplayBlock: React.FC<MathDisplayBlockProps> = ({ latex, class
   const outerRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
 
-  const fitFormulaToContainer = useCallback(() => {
+  const lastWidthRef = useRef<number>(-1);
+  const rafIdRef = useRef<number | null>(null);
+
+  const fitFormulaToContainer = useCallback((force = false) => {
     const outer = outerRef.current;
     const inner = innerRef.current;
     if (!outer || !inner) return;
 
     const available = outer.clientWidth;
     if (available <= 0) return;
+    if (!force && Math.abs(available - lastWidthRef.current) < 1) return;
+    lastWidthRef.current = available;
 
     // Reset to natural 100% em scale momentarily to measure true unscaled glyph width
     inner.style.fontSize = '100%';
@@ -111,13 +116,21 @@ export const MathDisplayBlock: React.FC<MathDisplayBlockProps> = ({ latex, class
 
   useLayoutEffect(() => {
     if (!html) return;
-    fitFormulaToContainer();
+    lastWidthRef.current = -1;
+    fitFormulaToContainer(true);
 
     const outer = outerRef.current;
     let observer: ResizeObserver | null = null;
     if (outer && typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(() => {
-        fitFormulaToContainer();
+        if (Math.abs(outer.clientWidth - lastWidthRef.current) < 1) return;
+        if (rafIdRef.current !== null) {
+          cancelAnimationFrame(rafIdRef.current);
+        }
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          fitFormulaToContainer(false);
+        });
       });
       observer.observe(outer);
     }
@@ -125,12 +138,23 @@ export const MathDisplayBlock: React.FC<MathDisplayBlockProps> = ({ latex, class
     let cancelled = false;
     if (typeof document !== 'undefined' && document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        if (!cancelled) fitFormulaToContainer();
+        if (cancelled) return;
+        if (rafIdRef.current !== null) {
+          cancelAnimationFrame(rafIdRef.current);
+        }
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          fitFormulaToContainer(true);
+        });
       });
     }
 
     return () => {
       cancelled = true;
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
       observer?.disconnect();
     };
   }, [html, fitFormulaToContainer]);

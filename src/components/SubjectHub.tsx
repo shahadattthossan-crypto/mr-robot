@@ -39,6 +39,7 @@ const CHEM_CHAPTER_ROUTE: Record<string, string> = {
 };
 
 const PHYSICS_CHAPTER_ROUTE: Record<string, string> = {
+  'phy-1-1': 'p1-ch01-measurement',
   'phy-1-2': 'ch02-vector',
   'phy-1-3': 'ch03-kinematics',
   'phy-1-4': 'ch04-newtonian',
@@ -49,11 +50,13 @@ const PHYSICS_CHAPTER_ROUTE: Record<string, string> = {
   'phy-1-9': 'ch09-waves',
   'phy-1-10': 'ch10-ideal-gas',
   'phy-2-1': 'p2-ch01-thermodynamics',
+  'phy-2-2': 'p2-ch02-electrostatics',
   'phy-2-3': 'p2-ch03-current-electricity',
   'phy-2-6': 'p2-ch06-geometrical-optics',
   'phy-2-8': 'p2-ch08-modern-physics',
   'phy-2-9': 'p2-ch09-nuclear-physics',
   'phy-2-10': 'p2-ch10-semiconductor',
+  'phy-2-11': 'p2-ch11-astronomy',
 };
 
 const MATH_CHAPTER_ROUTE: Record<string, string> = {
@@ -62,6 +65,7 @@ const MATH_CHAPTER_ROUTE: Record<string, string> = {
   'math-1-3': 'ch03-straight-line',
   'math-1-4': 'ch04-circle',
   'math-1-7': 'ch07-trigonometry',
+  'math-1-8': 'ch08-functions',
   'math-1-9': 'ch09-differentiation',
   'math-1-10': 'ch10-integration',
   'math-2-3': 'ch03-complex',
@@ -135,11 +139,11 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
 
         <p className="mt-2 max-w-3xl text-[16px] leading-[1.75] text-[var(--text-secondary)]">
           অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থবিজ্ঞানের{' '}
-          <strong>ভেক্টর থেকে আদর্শ গ্যাস, তাপগতিবিদ্যা, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু ও নিউক্লিয়ার এবং সেমিকন্ডাক্টর ({toBnDigits(PHYSICS_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(phyUniqueCount)}টি প্রশ্ন +{' '}
+          <strong>১ম পত্রের সব ১০টি অধ্যায় + ২য় পত্রের ৮টি অধ্যায় ({toBnDigits(PHYSICS_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(phyUniqueCount)}টি প্রশ্ন +{' '}
           {toBnDigits(phySmartCount)}টি স্মার্ট), রসায়নের{' '}
           <strong>গুণগত ও পর্যায়বৃত্ত ধর্ম</strong> ({toBnDigits(chemUniqueCount)}টি প্রশ্ন +{' '}
           {toBnDigits(chemSmartCount)}টি স্মার্ট) এবং উচ্চতর গণিতের{' '}
-          <strong>ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(MATH_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(mathUniqueCount)}টি প্রশ্ন +{' '}
+          <strong>ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, ফাংশন ও লেখচিত্র, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(MATH_CHAPTERS.length)} অধ্যায়)</strong> ({toBnDigits(mathUniqueCount)}টি প্রশ্ন +{' '}
           {toBnDigits(mathSmartCount)}টি স্মার্ট) প্রস্তুত আছে।
         </p>
       </section>

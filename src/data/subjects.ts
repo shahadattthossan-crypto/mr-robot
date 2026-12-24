@@ -21,7 +21,7 @@ export interface SubjectDirectoryMeta {
 
 export const PHYSICS_SYLLABUS: SyllabusChapter[] = [
   // ১ম পত্র (১০টি অধ্যায়)
-  { id: 'phy-1-1', paper: 1, chapterNumber: 1, paperLabel: '১ম পত্র · অধ্যায় ১', title: 'ভৌত জগৎ ও পরিমাপ', status: 'empty' },
+  { id: 'phy-1-1', paper: 1, chapterNumber: 1, paperLabel: '১ম পত্র · অধ্যায় ১', title: 'ভৌত জগৎ ও পরিমাপ', status: 'ready' },
   { id: 'phy-1-2', paper: 1, chapterNumber: 2, paperLabel: '১ম পত্র · অধ্যায় ২', title: 'ভেক্টর', status: 'ready' },
   { id: 'phy-1-3', paper: 1, chapterNumber: 3, paperLabel: '১ম পত্র · অধ্যায় ৩', title: 'গতিবিদ্যা', status: 'ready' },
   { id: 'phy-1-4', paper: 1, chapterNumber: 4, paperLabel: '১ম পত্র · অধ্যায় ৪', title: 'নিউটনিয়ান বলবিদ্যা', status: 'ready' },
@@ -34,7 +34,7 @@ export const PHYSICS_SYLLABUS: SyllabusChapter[] = [
 
   // ২য় পত্র (১১টি অধ্যায়)
   { id: 'phy-2-1', paper: 2, chapterNumber: 1, paperLabel: '২য় পত্র · অধ্যায় ১', title: 'তাপগতিবিদ্যা', status: 'ready' },
-  { id: 'phy-2-2', paper: 2, chapterNumber: 2, paperLabel: '২য় পত্র · অধ্যায় ২', title: 'স্থির তড়িৎ', status: 'empty' },
+  { id: 'phy-2-2', paper: 2, chapterNumber: 2, paperLabel: '২য় পত্র · অধ্যায় ২', title: 'স্থির তড়িৎ', status: 'ready' },
   { id: 'phy-2-3', paper: 2, chapterNumber: 3, paperLabel: '২য় পত্র · অধ্যায় ৩', title: 'চল তড়িৎ', status: 'ready' },
   { id: 'phy-2-4', paper: 2, chapterNumber: 4, paperLabel: '২য় পত্র · অধ্যায় ৪', title: 'তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব', status: 'empty' },
   { id: 'phy-2-5', paper: 2, chapterNumber: 5, paperLabel: '২য় পত্র · অধ্যায় ৫', title: 'তড়িৎচৌম্বক আবেশ ও পরিবর্তী প্রবাহ', status: 'empty' },
@@ -43,7 +43,7 @@ export const PHYSICS_SYLLABUS: SyllabusChapter[] = [
   { id: 'phy-2-8', paper: 2, chapterNumber: 8, paperLabel: '২য় পত্র · অধ্যায় ৮', title: 'আধুনিক পদার্থবিজ্ঞানের সূচনা', status: 'ready' },
   { id: 'phy-2-9', paper: 2, chapterNumber: 9, paperLabel: '২য় পত্র · অধ্যায় ৯', title: 'পরমাণুর মডেল এবং নিউক্লিয়ার পদার্থবিজ্ঞান', status: 'ready' },
   { id: 'phy-2-10', paper: 2, chapterNumber: 10, paperLabel: '২য় পত্র · অধ্যায় ১০', title: 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স', status: 'ready' },
-  { id: 'phy-2-11', paper: 2, chapterNumber: 11, paperLabel: '২য় পত্র · অধ্যায় ১১', title: 'জ্যোতির্বিজ্ঞান', status: 'empty' },
+  { id: 'phy-2-11', paper: 2, chapterNumber: 11, paperLabel: '২য় পত্র · অধ্যায় ১১', title: 'জ্যোতির্বিজ্ঞান', status: 'ready' },
 ];
 
 export const CHEMISTRY_SYLLABUS: SyllabusChapter[] = [
@@ -71,7 +71,7 @@ export const MATH_SYLLABUS: SyllabusChapter[] = [
   { id: 'math-1-5', paper: 1, chapterNumber: 5, paperLabel: '১ম পত্র · অধ্যায় ৫', title: 'বিন্যাস ও সমাবেশ', status: 'empty' },
   { id: 'math-1-6', paper: 1, chapterNumber: 6, paperLabel: '১ম পত্র · অধ্যায় ৬', title: 'ত্রিকোণমিতিক অনুপাত', status: 'empty' },
   { id: 'math-1-7', paper: 1, chapterNumber: 7, paperLabel: '১ম পত্র · অধ্যায় ৭', title: 'সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত', status: 'ready' },
-  { id: 'math-1-8', paper: 1, chapterNumber: 8, paperLabel: '১ম পত্র · অধ্যায় ৮', title: 'ফাংশন ও ফাংশনের লেখচিত্র', status: 'empty' },
+  { id: 'math-1-8', paper: 1, chapterNumber: 8, paperLabel: '১ম পত্র · অধ্যায় ৮', title: 'ফাংশন ও ফাংশনের লেখচিত্র', status: 'ready' },
   { id: 'math-1-9', paper: 1, chapterNumber: 9, paperLabel: '১ম পত্র · অধ্যায় ৯', title: 'অন্তরীকরণ', status: 'ready' },
   { id: 'math-1-10', paper: 1, chapterNumber: 10, paperLabel: '১ম পত্র · অধ্যায় ১০', title: 'যোগজীকরণ', status: 'ready' },
 
@@ -93,9 +93,9 @@ export const SUBJECT_DIRECTORY: SubjectDirectoryMeta[] = [
     id: 'physics',
     nameBn: 'পদার্থবিজ্ঞান',
     nameEn: 'Physics',
-    tagline: '১৫/২১ অধ্যায় রেডি ✓ · ১ম পত্র ৯টি + তাপগতিবিদ্যা, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু-নিউক্লিয়ার ও সেমিকন্ডাক্টর (২য় পত্র) · ১,৬৩০ ভার্সিটি MCQ + ১১৩ স্মার্ট প্র্যাকটিস',
+    tagline: '১৮/২১ অধ্যায় রেডি ✓ · ১ম পত্র সম্পূর্ণ (১০টি) + তাপগতিবিদ্যা, স্থির তড়িৎ, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু-নিউক্লিয়ার, সেমিকন্ডাক্টর ও জ্যোতির্বিজ্ঞান (২য় পত্র ৮টি) · ১,৮৬৩ ভার্সিটি MCQ + ১২৭ স্মার্ট প্র্যাকটিস',
     description:
-      'ভেক্টর থেকে আদর্শ গ্যাস (১ম পত্র ৯ অধ্যায়) এবং তাপগতিবিদ্যা, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু ও নিউক্লিয়ার পদার্থবিজ্ঞান ও সেমিকন্ডাক্টর (২য় পত্র ৬ অধ্যায়) ১০০% প্রস্তুত (KaTeX সূত্র কার্ড, ১,৬৩০টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৬টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
+      'ভৌত জগৎ ও পরিমাপ থেকে আদর্শ গ্যাস (১ম পত্রের সব ১০টি অধ্যায় সম্পূর্ণ) এবং তাপগতিবিদ্যা, স্থির তড়িৎ, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু ও নিউক্লিয়ার পদার্থবিজ্ঞান, সেমিকন্ডাক্টর ও জ্যোতির্বিজ্ঞান (২য় পত্র ৮ অধ্যায়) ১০০% প্রস্তুত (KaTeX সূত্র কার্ড, ১,৮৬৩টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৩টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
     chapters: PHYSICS_SYLLABUS,
   },
   {
@@ -111,9 +111,9 @@ export const SUBJECT_DIRECTORY: SubjectDirectoryMeta[] = [
     id: 'math',
     nameBn: 'উচ্চতর গণিত',
     nameEn: 'Higher Math',
-    tagline: '১২/২০ অধ্যায় রেডি ✓ · ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি · ১,৩৫৮ ভার্সিটি MCQ + ৮৬ স্মার্ট প্র্যাকটিস',
+    tagline: '১৩/২০ অধ্যায় রেডি ✓ · ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, ফাংশন ও লেখচিত্র, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি · ১,৪৫৩ ভার্সিটি MCQ + ৯৩ স্মার্ট প্র্যাকটিস',
     description:
-      'ম্যাট্রিক্স ও নির্ণায়ক, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ (১ম পত্র) এবং জটিল সংখ্যা, বহুপদী ও বহুপদী সমীকরণ, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি (২য় পত্র) ১০০% প্রস্তুত (৯৯% সূত্র, ক্যালকুলেটর-ছাড়া শর্টকাট, ১,৩৫৮টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৮টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
+      'ম্যাট্রিক্স ও নির্ণায়ক, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, ফাংশন ও ফাংশনের লেখচিত্র, অন্তরীকরণ, যোগজীকরণ (১ম পত্র) এবং জটিল সংখ্যা, বহুপদী ও বহুপদী সমীকরণ, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি (২য় পত্র) ১০০% প্রস্তুত (৯৯% সূত্র, ক্যালকুলেটর-ছাড়া শর্টকাট, ১,৪৫৩টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৭টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
     chapters: MATH_SYLLABUS,
   },
 ];
