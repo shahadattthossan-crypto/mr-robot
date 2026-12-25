@@ -29,6 +29,8 @@ const SUBJECT_ICON: Record<StudySubjectId, React.ReactNode> = {
 const CHEM_CHAPTER_ROUTE: Record<string, string> = {
   qualitative: 'ch02-qualitative',
   periodic: 'ch03-periodic',
+  chem_change: 'ch04-chemical-changes',
+  environmental: 'p2-ch01-environmental',
 };
 
 const PHYSICS_CHAPTER_ROUTE: Record<string, string> = {
@@ -46,6 +48,7 @@ const PHYSICS_CHAPTER_ROUTE: Record<string, string> = {
   'phy-2-2': 'p2-ch02-electrostatics',
   'phy-2-3': 'p2-ch03-current-electricity',
   'phy-2-6': 'p2-ch06-geometrical-optics',
+  'phy-2-7': 'p2-ch07-physical-optics',
   'phy-2-8': 'p2-ch08-modern-physics',
   'phy-2-9': 'p2-ch09-nuclear-physics',
   'phy-2-10': 'p2-ch10-semiconductor',
@@ -122,9 +125,9 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
 
         <p className="mt-2 max-w-3xl text-[16px] leading-[1.75] text-[var(--text-secondary)]">
           অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থবিজ্ঞানের{' '}
-          <strong>১ম পত্রের সব ১০টি অধ্যায় + ২য় পত্রের ৮টি অধ্যায় ({toBnDigits(phyStats.readyChapters)} অধ্যায়)</strong> ({toBnDigits(phyStats.uniqueQuestions)}টি প্রশ্ন +{' '}
+          <strong>১ম পত্রের সব ১০টি অধ্যায় + ২য় পত্রের ৯টি অধ্যায় ({toBnDigits(phyStats.readyChapters)} অধ্যায়)</strong> ({toBnDigits(phyStats.uniqueQuestions)}টি প্রশ্ন +{' '}
           {toBnDigits(phyStats.smartTypes)}টি স্মার্ট), রসায়নের{' '}
-          <strong>গুণগত ও পর্যায়বৃত্ত ধর্ম</strong> ({toBnDigits(chemStats.uniqueQuestions)}টি প্রশ্ন +{' '}
+          <strong>গুণগত, পর্যায়বৃত্ত ধর্ম, রাসায়নিক পরিবর্তন ও পরিবেশ রসায়ন ({toBnDigits(chemStats.readyChapters)} অধ্যায়)</strong> ({toBnDigits(chemStats.uniqueQuestions)}টি প্রশ্ন +{' '}
           {toBnDigits(chemStats.smartTypes)}টি স্মার্ট) এবং উচ্চতর গণিতের{' '}
           <strong>ম্যাট্রিক্স, ভেক্টর, সরলরেখা, বৃত্ত, ত্রিকোণমিতি, ফাংশন ও লেখচিত্র, অন্তরীকরণ, যোগজীকরণ, জটিল সংখ্যা, বহুপদী, দ্বিপদী বিস্তৃতি, কণিক ও বিপরীত ত্রিকোণমিতি ({toBnDigits(mathStats.readyChapters)} অধ্যায়)</strong> ({toBnDigits(mathStats.uniqueQuestions)}টি প্রশ্ন +{' '}
           {toBnDigits(mathStats.smartTypes)}টি স্মার্ট) প্রস্তুত আছে।

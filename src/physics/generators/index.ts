@@ -56,6 +56,10 @@ import {
   CH26_GEOMETRICAL_OPTICS_SMART_GENERATORS,
 } from './ch26_geometrical_optics';
 import {
+  CH27_PHYSICAL_OPTICS_GENERATORS,
+  CH27_PHYSICAL_OPTICS_SMART_GENERATORS,
+} from './ch27_physical_optics';
+import {
   CH28_MODERN_PHYSICS_GENERATORS,
   CH28_MODERN_PHYSICS_SMART_GENERATORS,
 } from './ch28_modern_physics';
@@ -94,6 +98,7 @@ export const PHYSICS_GENERATORS: Record<number, TypeGenerator> = {
   ...CH210_SEMICONDUCTOR_GENERATORS,
   ...CH29_NUCLEAR_PHYSICS_GENERATORS,
   ...CH211_ASTRONOMY_GENERATORS,
+  ...CH27_PHYSICAL_OPTICS_GENERATORS,
 };
 
 /**
@@ -119,6 +124,7 @@ export const PHYSICS_SMART_GENERATORS: Record<number, readonly SmartPatternDef[]
   ...CH210_SEMICONDUCTOR_SMART_GENERATORS,
   ...CH29_NUCLEAR_PHYSICS_SMART_GENERATORS,
   ...CH211_ASTRONOMY_SMART_GENERATORS,
+  ...CH27_PHYSICAL_OPTICS_SMART_GENERATORS,
 };
 
 export function getPhysicsDeckForType(typeId: number): GeneratedQuestion[] {

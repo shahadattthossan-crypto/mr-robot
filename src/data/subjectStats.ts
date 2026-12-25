@@ -14,16 +14,16 @@ export interface SubjectSummaryStat {
  */
 export const SUBJECT_SUMMARY_STATS: Record<StudySubjectId, SubjectSummaryStat> = {
   physics: {
-    readyChapters: 18,
-    totalTypes: 127,
-    uniqueQuestions: 1863,
-    smartTypes: 127,
+    readyChapters: 19,
+    totalTypes: 133,
+    uniqueQuestions: 1965,
+    smartTypes: 133,
   },
   chemistry: {
-    readyChapters: 2,
-    totalTypes: 21,
-    uniqueQuestions: 170,
-    smartTypes: 15,
+    readyChapters: 4,
+    totalTypes: 41,
+    uniqueQuestions: 619,
+    smartTypes: 35,
   },
   math: {
     readyChapters: 13,

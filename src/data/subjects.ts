@@ -39,7 +39,7 @@ export const PHYSICS_SYLLABUS: SyllabusChapter[] = [
   { id: 'phy-2-4', paper: 2, chapterNumber: 4, paperLabel: '২য় পত্র · অধ্যায় ৪', title: 'তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব', status: 'empty' },
   { id: 'phy-2-5', paper: 2, chapterNumber: 5, paperLabel: '২য় পত্র · অধ্যায় ৫', title: 'তড়িৎচৌম্বক আবেশ ও পরিবর্তী প্রবাহ', status: 'empty' },
   { id: 'phy-2-6', paper: 2, chapterNumber: 6, paperLabel: '২য় পত্র · অধ্যায় ৬', title: 'জ্যামিতিক আলোকবিজ্ঞান', status: 'ready' },
-  { id: 'phy-2-7', paper: 2, chapterNumber: 7, paperLabel: '২য় পত্র · অধ্যায় ৭', title: 'ভৌত আলোকবিজ্ঞান', status: 'empty' },
+  { id: 'phy-2-7', paper: 2, chapterNumber: 7, paperLabel: '২য় পত্র · অধ্যায় ৭', title: 'ভৌত আলোকবিজ্ঞান', status: 'ready' },
   { id: 'phy-2-8', paper: 2, chapterNumber: 8, paperLabel: '২য় পত্র · অধ্যায় ৮', title: 'আধুনিক পদার্থবিজ্ঞানের সূচনা', status: 'ready' },
   { id: 'phy-2-9', paper: 2, chapterNumber: 9, paperLabel: '২য় পত্র · অধ্যায় ৯', title: 'পরমাণুর মডেল এবং নিউক্লিয়ার পদার্থবিজ্ঞান', status: 'ready' },
   { id: 'phy-2-10', paper: 2, chapterNumber: 10, paperLabel: '২য় পত্র · অধ্যায় ১০', title: 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স', status: 'ready' },
@@ -51,11 +51,11 @@ export const CHEMISTRY_SYLLABUS: SyllabusChapter[] = [
   { id: 'chem-1-1', chemChapterId: 'lab', paper: 1, chapterNumber: 1, paperLabel: '১ম পত্র · অধ্যায় ১', title: 'ল্যাবরেটরির নিরাপদ ব্যবহার', status: 'empty' },
   { id: 'chem-1-2', chemChapterId: 'qualitative', paper: 1, chapterNumber: 2, paperLabel: '১ম পত্র · অধ্যায় ২', title: 'গুণগত রসায়ন', status: 'ready' },
   { id: 'chem-1-3', chemChapterId: 'periodic', paper: 1, chapterNumber: 3, paperLabel: '১ম পত্র · অধ্যায় ৩', title: 'মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন', status: 'ready' },
-  { id: 'chem-1-4', chemChapterId: 'chem_change', paper: 1, chapterNumber: 4, paperLabel: '১ম পত্র · অধ্যায় ৪', title: 'রাসায়নিক পরিবর্তন', status: 'empty' },
+  { id: 'chem-1-4', chemChapterId: 'chem_change', paper: 1, chapterNumber: 4, paperLabel: '১ম পত্র · অধ্যায় ৪', title: 'রাসায়নিক পরিবর্তন', status: 'ready' },
   { id: 'chem-1-5', chemChapterId: 'vocational', paper: 1, chapterNumber: 5, paperLabel: '১ম পত্র · অধ্যায় ৫', title: 'কর্মমুখী রসায়ন', status: 'empty' },
 
   // ২য় পত্র (৫টি অধ্যায়)
-  { id: 'chem-2-1', chemChapterId: 'environmental', paper: 2, chapterNumber: 1, paperLabel: '২য় পত্র · অধ্যায় ১', title: 'পরিবেশ রসায়ন', status: 'empty' },
+  { id: 'chem-2-1', chemChapterId: 'environmental', paper: 2, chapterNumber: 1, paperLabel: '২য় পত্র · অধ্যায় ১', title: 'পরিবেশ রসায়ন', status: 'ready' },
   { id: 'chem-2-2', chemChapterId: 'organic', paper: 2, chapterNumber: 2, paperLabel: '২য় পত্র · অধ্যায় ২', title: 'জৈব রসায়ন', status: 'empty' },
   { id: 'chem-2-3', chemChapterId: 'quantitative', paper: 2, chapterNumber: 3, paperLabel: '২য় পত্র · অধ্যায় ৩', title: 'পরিমাণগত রসায়ন', status: 'empty' },
   { id: 'chem-2-4', chemChapterId: 'electrochemistry', paper: 2, chapterNumber: 4, paperLabel: '২য় পত্র · অধ্যায় ৪', title: 'তড়িৎ রসায়ন', status: 'empty' },
@@ -93,18 +93,18 @@ export const SUBJECT_DIRECTORY: SubjectDirectoryMeta[] = [
     id: 'physics',
     nameBn: 'পদার্থবিজ্ঞান',
     nameEn: 'Physics',
-    tagline: '১৮/২১ অধ্যায় রেডি ✓ · ১ম পত্র সম্পূর্ণ (১০টি) + তাপগতিবিদ্যা, স্থির তড়িৎ, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু-নিউক্লিয়ার, সেমিকন্ডাক্টর ও জ্যোতির্বিজ্ঞান (২য় পত্র ৮টি) · ১,৮৬৩ ভার্সিটি MCQ + ১২৭ স্মার্ট প্র্যাকটিস',
+    tagline: '১৯/২১ অধ্যায় রেডি ✓ · ১ম পত্র সম্পূর্ণ (১০টি) + তাপগতিবিদ্যা, স্থির তড়িৎ, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, ভৌত আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু-নিউক্লিয়ার, সেমিকন্ডাক্টর ও জ্যোতির্বিজ্ঞান (২য় পত্র ৯টি) · ১,৯৬৫ ভার্সিটি MCQ + ১৩৩ স্মার্ট প্র্যাকটিস',
     description:
-      'ভৌত জগৎ ও পরিমাপ থেকে আদর্শ গ্যাস (১ম পত্রের সব ১০টি অধ্যায় সম্পূর্ণ) এবং তাপগতিবিদ্যা, স্থির তড়িৎ, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু ও নিউক্লিয়ার পদার্থবিজ্ঞান, সেমিকন্ডাক্টর ও জ্যোতির্বিজ্ঞান (২য় পত্র ৮ অধ্যায়) ১০০% প্রস্তুত (KaTeX সূত্র কার্ড, ১,৮৬৩টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৩টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
+      'ভৌত জগৎ ও পরিমাপ থেকে আদর্শ গ্যাস (১ম পত্রের সব ১০টি অধ্যায় সম্পূর্ণ) এবং তাপগতিবিদ্যা, স্থির তড়িৎ, চল তড়িৎ, জ্যামিতিক আলোকবিজ্ঞান, ভৌত আলোকবিজ্ঞান, আধুনিক পদার্থবিজ্ঞান, পরমাণু ও নিউক্লিয়ার পদার্থবিজ্ঞান, সেমিকন্ডাক্টর ও জ্যোতির্বিজ্ঞান (২য় পত্র ৯ অধ্যায়) ১০০% প্রস্তুত (KaTeX সূত্র কার্ড, ১,৯৬৫টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ২টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
     chapters: PHYSICS_SYLLABUS,
   },
   {
     id: 'chemistry',
     nameBn: 'রসায়ন',
     nameEn: 'Chemistry',
-    tagline: '২/১০ অধ্যায় রেডি ✓ · ১৭০ ভার্সিটি MCQ + ১৫ স্মার্ট প্র্যাকটিস',
+    tagline: '৪/১০ অধ্যায় রেডি ✓ · গুণগত রসায়ন, মৌলের পর্যায়বৃত্ত ধর্ম, রাসায়নিক পরিবর্তন ও পরিবেশ রসায়ন · ৬১৯ ভার্সিটি MCQ + ৩৫ স্মার্ট প্র্যাকটিস',
     description:
-      'গুণগত রসায়ন ও মৌলের পর্যায়বৃত্ত ধর্ম ১০০% প্রস্তুত (দ্রুত সলভ কার্ড, ১৭০টি যাচাইকৃত প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৮টি অধ্যায় পরে যুক্ত হবে।',
+      'গুণগত রসায়ন, মৌলের পর্যায়বৃত্ত ধর্ম, রাসায়নিক পরিবর্তন (১ম পত্র) ও পরিবেশ রসায়ন (২য় পত্র) ১০০% প্রস্তুত (দ্রুত সলভ কার্ড, এক ঝলকে রিভিশন ড্রয়ার, ৬১৯টি যাচাইকৃত ভার্সিটি প্রশ্ন, ৩-ধাপের স্মার্ট প্র্যাকটিস ও মক টেস্ট) — বাকি ৬টি অধ্যায় ধাপে ধাপে যুক্ত হবে।',
     chapters: CHEMISTRY_SYLLABUS,
   },
   {

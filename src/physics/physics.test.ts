@@ -211,12 +211,15 @@ test('Higher Math module registers 13 chapters including Functions & Graphs (93 
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-2')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-3')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-6')?.status, 'ready');
+  assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-7')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-8')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-9')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-10')?.status, 'ready');
   assert.equal(PHYSICS_SYLLABUS.find((c) => c.id === 'phy-2-11')?.status, 'ready');
-  assert.equal(PHYSICS_SYLLABUS.filter((c) => c.status === 'ready').length, 18);
-  assert.equal(CHEMISTRY_SYLLABUS.filter((c) => c.status === 'ready').length, 2);
+  assert.equal(PHYSICS_SYLLABUS.filter((c) => c.status === 'ready').length, 19);
+  assert.equal(CHEMISTRY_SYLLABUS.find((c) => c.id === 'chem-1-4')?.status, 'ready');
+  assert.equal(CHEMISTRY_SYLLABUS.find((c) => c.id === 'chem-2-1')?.status, 'ready');
+  assert.equal(CHEMISTRY_SYLLABUS.filter((c) => c.status === 'ready').length, 4);
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-1')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-2')?.status, 'ready');
   assert.equal(MATH_SYLLABUS.find((c) => c.id === 'math-1-3')?.status, 'ready');
@@ -429,8 +432,8 @@ test('Higher Math module registers 13 chapters including Functions & Graphs (93 
   );
 });
 
-test('Physics module registers all 10 Paper 1 chapters + 8 Paper 2 chapters including Measurement & Astronomy (18 chapters, 127 types, 1863 verified Varsity Qs, 762 Smart patterns) adhering strictly to PHYSICS_INSTRUCTION.md', () => {
-  assert.equal(PHYSICS_CHAPTERS.length, 18);
+test('Physics module registers all 10 Paper 1 chapters + 9 Paper 2 chapters including Physical Optics (19 chapters, 133 types, 1965 verified Varsity Qs, 798 Smart patterns) adhering strictly to PHYSICS_INSTRUCTION.md', () => {
+  assert.equal(PHYSICS_CHAPTERS.length, 19);
   assert.deepEqual(
     PHYSICS_CHAPTERS.map((c) => c.id),
     [
@@ -448,15 +451,16 @@ test('Physics module registers all 10 Paper 1 chapters + 8 Paper 2 chapters incl
       'p2-ch02-electrostatics',
       'p2-ch03-current-electricity',
       'p2-ch06-geometrical-optics',
+      'p2-ch07-physical-optics',
       'p2-ch08-modern-physics',
       'p2-ch09-nuclear-physics',
       'p2-ch10-semiconductor',
       'p2-ch11-astronomy',
     ]
   );
-  assert.equal(PHYSICS_TYPES.length, 127);
-  assert.equal(Object.keys(PHYSICS_GENERATORS).length, 127);
-  assert.equal(Object.keys(PHYSICS_SMART_GENERATORS).length, 127);
+  assert.equal(PHYSICS_TYPES.length, 133);
+  assert.equal(Object.keys(PHYSICS_GENERATORS).length, 133);
+  assert.equal(Object.keys(PHYSICS_SMART_GENERATORS).length, 133);
 
   const allowedTags = new Set<string>(VARSITY_TAGS);
   const agriPattern = /\b(agri|bau|sau|cvasu|bsmrau)\b|কৃষি/i;
@@ -596,15 +600,15 @@ test('Physics module registers all 10 Paper 1 chapters + 8 Paper 2 chapters incl
     }
   }
 
-  assert.equal(totalUnique, 1863, 'Physics module should have 1863 verified Varsity MCQs (871 Paper 1 + 992 Paper 2)');
-  assert.equal(totalSmartPatterns, 762, 'Physics module should have 762 Smart Practice patterns (127 types × 6)');
+  assert.equal(totalUnique, 1965, 'Physics module should have 1965 verified Varsity MCQs (871 Paper 1 + 1094 Paper 2)');
+  assert.equal(totalSmartPatterns, 798, 'Physics module should have 798 Smart Practice patterns (133 types × 6)');
 
   const overall = computeOverallStudyStats(PHYSICS_TYPES, getPhysicsUniqueCountForType, {});
   assert.deepEqual(overall, {
     completedTypes: 0,
-    totalTypes: 127,
+    totalTypes: 133,
     masteredUnique: 0,
-    totalUnique: 1863,
+    totalUnique: 1965,
     overallPercent: 0,
   });
 
@@ -636,11 +640,13 @@ test('Physics module registers all 10 Paper 1 chapters + 8 Paper 2 chapters incl
   }
 });
 
-test('Refactored Chemistry module preserves all 21 types, 170 verified Varsity Qs, 15 Smart generators, zero Agri, and concise upfront cards', () => {
-  assert.equal(CHEMISTRY_CHAPTERS.length, 2);
-  assert.equal(CHEMISTRY_TYPES.length, 21);
-  assert.equal(Object.keys(CHEMISTRY_GENERATORS).length, 21);
-  assert.equal(Object.keys(CHEMISTRY_SMART_GENERATORS).length, 15);
+test('Refactored Chemistry module preserves all 41 types (1st Paper Ch 2, 3, 4 & 2nd Paper Ch 1), 619 verified Varsity Qs, 35 Smart generators, zero Agri, and concise upfront cards', () => {
+  assert.equal(CHEMISTRY_CHAPTERS.length, 4);
+  assert.equal(CHEMISTRY_TYPES.length, 41);
+  assert.equal(Object.keys(CHEMISTRY_GENERATORS).length, 41);
+  assert.equal(Object.keys(CHEMISTRY_SMART_GENERATORS).length, 35);
+  assert.ok(CHEMISTRY_CHAPTERS.some((c) => c.id === 'ch04-chemical-changes'));
+  assert.ok(CHEMISTRY_CHAPTERS.some((c) => c.id === 'p2-ch01-environmental'));
 
   const allowedTags = new Set<string>(VARSITY_TAGS);
   const agriPattern = /\b(agri|bau|sau|cvasu|bsmrau)\b|কৃষি/i;
@@ -743,14 +749,14 @@ test('Refactored Chemistry module preserves all 21 types, 170 verified Varsity Q
     }
   }
 
-  assert.equal(totalUnique, 170, 'Refactored Chemistry module must preserve all 170 verified Varsity MCQs');
+  assert.equal(totalUnique, 619, 'Chemistry module must have all 619 verified Varsity MCQs across 1st Paper Ch 2, 3, 4 and 2nd Paper Ch 1');
 
   const overall = computeOverallStudyStats(CHEMISTRY_TYPES, getChemistryUniqueCountForType, {});
   assert.deepEqual(overall, {
     completedTypes: 0,
-    totalTypes: 21,
+    totalTypes: 41,
     masteredUnique: 0,
-    totalUnique: 170,
+    totalUnique: 619,
     overallPercent: 0,
   });
 

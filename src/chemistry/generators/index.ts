@@ -8,6 +8,12 @@ import type {
   SmartStage,
   TypeGenerator,
 } from '../types';
+import { CH04_GENERATORS_PART_A } from './ch04_chemical_changes_a';
+import { CH04_GENERATORS_PART_B } from './ch04_chemical_changes_b';
+import { CH04_CHEMICAL_CHANGES_SMART_GENERATORS } from './ch04_chemical_changes_smart';
+import { P2_CH01_GENERATORS_PART_A } from './p2_ch01_environmental_a';
+import { P2_CH01_GENERATORS_PART_B } from './p2_ch01_environmental_b';
+import { P2_CH01_ENVIRONMENTAL_SMART_GENERATORS } from './p2_ch01_environmental_smart';
 
 interface LegacyTypeBinding {
   numericTypeId: number;
@@ -143,15 +149,24 @@ function buildSmartGenerators(): Record<number, readonly SmartPatternDef[]> {
 }
 
 /**
- * All 170 verified Varsity Chemistry MCQs preserved 100% verbatim across Types 1–21.
+ * All 619 verified Varsity Chemistry MCQs across Types 1–41 (1st Paper Ch 2, 3, 4 & 2nd Paper Ch 1).
  */
-export const CHEMISTRY_GENERATORS: Record<number, TypeGenerator> = buildStaticGenerators();
+export const CHEMISTRY_GENERATORS: Record<number, TypeGenerator> = {
+  ...buildStaticGenerators(),
+  ...CH04_GENERATORS_PART_A,
+  ...CH04_GENERATORS_PART_B,
+  ...P2_CH01_GENERATORS_PART_A,
+  ...P2_CH01_GENERATORS_PART_B,
+};
 
 /**
- * All 15 Chemistry 3-Stage Smart Practice parametric generators (Stage 1 Core -> Stage 2 Mistakes -> Stage 3 Infinite).
+ * All 35 Chemistry 3-Stage Smart Practice parametric generators (Stage 1 Core -> Stage 2 Mistakes -> Stage 3 Infinite).
  */
-export const CHEMISTRY_SMART_GENERATORS: Record<number, readonly SmartPatternDef[]> =
-  buildSmartGenerators();
+export const CHEMISTRY_SMART_GENERATORS: Record<number, readonly SmartPatternDef[]> = {
+  ...buildSmartGenerators(),
+  ...CH04_CHEMICAL_CHANGES_SMART_GENERATORS,
+  ...P2_CH01_ENVIRONMENTAL_SMART_GENERATORS,
+};
 
 export function getChemistryDeckForType(typeId: number): GeneratedQuestion[] {
   const gen = CHEMISTRY_GENERATORS[typeId];
