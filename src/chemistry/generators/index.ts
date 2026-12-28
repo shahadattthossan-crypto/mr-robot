@@ -14,6 +14,7 @@ import { CH04_CHEMICAL_CHANGES_SMART_GENERATORS } from './ch04_chemical_changes_
 import { P2_CH01_GENERATORS_PART_A } from './p2_ch01_environmental_a';
 import { P2_CH01_GENERATORS_PART_B } from './p2_ch01_environmental_b';
 import { P2_CH01_ENVIRONMENTAL_SMART_GENERATORS } from './p2_ch01_environmental_smart';
+import { CH02_CH03_MISSING_SMART_GENERATORS } from './ch02_ch03_missing_smart';
 
 interface LegacyTypeBinding {
   numericTypeId: number;
@@ -160,10 +161,11 @@ export const CHEMISTRY_GENERATORS: Record<number, TypeGenerator> = {
 };
 
 /**
- * All 35 Chemistry 3-Stage Smart Practice parametric generators (Stage 1 Core -> Stage 2 Mistakes -> Stage 3 Infinite).
+ * All 41 Chemistry 3-Stage Smart Practice parametric generators (100% coverage across Types 1–41).
  */
 export const CHEMISTRY_SMART_GENERATORS: Record<number, readonly SmartPatternDef[]> = {
   ...buildSmartGenerators(),
+  ...CH02_CH03_MISSING_SMART_GENERATORS,
   ...CH04_CHEMICAL_CHANGES_SMART_GENERATORS,
   ...P2_CH01_ENVIRONMENTAL_SMART_GENERATORS,
 };

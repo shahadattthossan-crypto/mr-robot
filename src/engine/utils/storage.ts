@@ -1,4 +1,5 @@
 import type {
+  FullAppBackupPayload,
   GeneratedQuestion,
   MasteryMap,
   MistakeRecord,
@@ -6,11 +7,28 @@ import type {
   StudySubjectId,
   StudyTheme,
   SubjectBackupPayload,
+  SubjectBackupSlice,
 } from '../types';
+import {
+  loadBookmarkedQuestions,
+  loadMockHistory,
+  loadMockSeenMap,
+  saveBookmarkedQuestions,
+  saveMockHistory,
+  saveMockSeenMap,
+  type BookmarkedQuestionRecord,
+  type MockExamHistoryRecord,
+} from './mockHistoryStorage';
 
-export const MAX_MISTAKE_RECORDS = 40;
+export const MAX_MISTAKE_RECORDS = 150;
 export const SHARED_THEME_STORAGE_KEY = 'varsity_study_v1_theme';
 export const LAST_VIEW_STORAGE_KEY = 'varsity_study_v1_last_view';
+
+const SUBJECT_PREFIX_MAP: Record<StudySubjectId, string> = {
+  physics: 'varsity_phy_v1',
+  chemistry: 'varsity_chem_v1',
+  math: 'varsity_math_v1',
+};
 
 export interface SubjectStorageKeys {
   mastery: string;
@@ -471,3 +489,208 @@ export function parseSubjectBackupJson(
     return { ok: false, error: 'JSON ফাইলটি পড়া যায়নি বা ফরম্যাট ত্রুটিপূর্ণ।' };
   }
 }
+
+function sanitizeSubjectSlice(raw: unknown): SubjectBackupSlice {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const cleanMastery: MasteryMap = {};
+  if (obj.mastery && typeof obj.mastery === 'object') {
+    for (const [k, v] of Object.entries(obj.mastery as Record<string, unknown>)) {
+      const id = Number(k);
+      if (!Number.isInteger(id) || id <= 0 || !v || typeof v !== 'object') continue;
+      const entry = v as Record<string, unknown>;
+      cleanMastery[id] = {
+        correct: typeof entry.correct === 'number' ? Math.max(0, entry.correct) : 0,
+        total: typeof entry.total === 'number' ? Math.max(0, entry.total) : 0,
+        masteredSignatures: Array.isArray(entry.masteredSignatures)
+          ? Array.from(
+              new Set(entry.masteredSignatures.filter((s): s is string => typeof s === 'string'))
+            )
+          : [],
+      };
+    }
+  }
+
+  const cleanSmart: SmartProgressMap = {};
+  if (obj.smartProgress && typeof obj.smartProgress === 'object') {
+    for (const [k, v] of Object.entries(obj.smartProgress as Record<string, unknown>)) {
+      const id = Number(k);
+      if (!Number.isInteger(id) || id <= 0 || !v || typeof v !== 'object') continue;
+      const entry = v as Record<string, unknown>;
+      cleanSmart[id] = {
+        attemptedPatternIds: Array.isArray(entry.attemptedPatternIds)
+          ? Array.from(
+              new Set(entry.attemptedPatternIds.filter((s): s is string => typeof s === 'string'))
+            )
+          : [],
+        mistakePatternQueue: Array.isArray(entry.mistakePatternQueue)
+          ? Array.from(
+              new Set(entry.mistakePatternQueue.filter((s): s is string => typeof s === 'string'))
+            )
+          : [],
+        topicCovered: Boolean(entry.topicCovered),
+        infiniteRoundsCompleted:
+          typeof entry.infiniteRoundsCompleted === 'number'
+            ? Math.max(0, Math.floor(entry.infiniteRoundsCompleted))
+            : 0,
+      };
+    }
+  }
+
+  const cleanMistakes = Array.isArray(obj.mistakes)
+    ? (obj.mistakes as unknown[])
+        .filter(
+          (m): m is MistakeRecord =>
+            Boolean(m) &&
+            typeof m === 'object' &&
+            typeof (m as MistakeRecord).signature === 'string' &&
+            typeof (m as MistakeRecord).typeId === 'number' &&
+            Boolean((m as MistakeRecord).question)
+        )
+        .slice(0, MAX_MISTAKE_RECORDS)
+    : [];
+
+  const cleanBookmarks = Array.isArray(obj.bookmarkedTypeIds)
+    ? Array.from(
+        new Set(
+          (obj.bookmarkedTypeIds as unknown[]).filter(
+            (id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0
+          )
+        )
+      )
+    : [];
+
+  return {
+    mastery: cleanMastery,
+    smartProgress: cleanSmart,
+    mistakes: cleanMistakes,
+    bookmarkedTypeIds: cleanBookmarks,
+    soundEnabled: typeof obj.soundEnabled === 'boolean' ? obj.soundEnabled : true,
+  };
+}
+
+/**
+ * Builds a complete unified JSON backup covering:
+ * - All 3 subjects (mastery, smartProgress, mistakes, bookmarkedTypeIds, soundEnabled)
+ * - Global Mock Exam History, Bookmarked Questions, Unseen-Question Tracker, and Theme
+ */
+export function buildFullAppBackupJson(overrides?: {
+  theme?: StudyTheme;
+  subjects?: Partial<Record<StudySubjectId, SubjectBackupSlice>>;
+}): string {
+  const loadSlice = (subj: StudySubjectId): SubjectBackupSlice => {
+    if (overrides?.subjects?.[subj]) return overrides.subjects[subj]!;
+    const k = getSubjectStorageKeys(SUBJECT_PREFIX_MAP[subj]);
+    return {
+      mastery: loadMastery(k),
+      smartProgress: loadSmartProgress(k),
+      mistakes: loadMistakes(k),
+      bookmarkedTypeIds: loadBookmarks(k),
+      soundEnabled: loadSound(k),
+    };
+  };
+
+  const subjects: Record<StudySubjectId, SubjectBackupSlice> = {
+    physics: loadSlice('physics'),
+    chemistry: loadSlice('chemistry'),
+    math: loadSlice('math'),
+  };
+
+  const payload: FullAppBackupPayload = {
+    version: 2,
+    kind: 'full-app',
+    exportedAt: new Date().toISOString(),
+    theme: overrides?.theme ?? loadTheme(),
+    subjects,
+    mockHistory: loadMockHistory(),
+    bookmarkedQuestions: loadBookmarkedQuestions(),
+    mockSeenMap: loadMockSeenMap(),
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+export function parseFullAppBackupJson(
+  rawJson: string
+): { ok: true; data: FullAppBackupPayload } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object' || parsed.version !== 2 || parsed.kind !== 'full-app') {
+      return { ok: false, error: 'সঠিক সম্পূর্ণ অ্যাপ ব্যাকআপ ফাইল নয় (version mismatch)।' };
+    }
+    const rawSubjects =
+      parsed.subjects && typeof parsed.subjects === 'object'
+        ? (parsed.subjects as Record<string, unknown>)
+        : {};
+
+    const sanitizeSigs = (val: unknown): string[] =>
+      Array.isArray(val)
+        ? Array.from(new Set(val.filter((s): s is string => typeof s === 'string' && s.length > 0)))
+        : [];
+    const rawSeen =
+      parsed.mockSeenMap && typeof parsed.mockSeenMap === 'object'
+        ? (parsed.mockSeenMap as Record<string, unknown>)
+        : {};
+
+    const mockHistory = Array.isArray(parsed.mockHistory)
+      ? parsed.mockHistory.filter(
+          (r): r is MockExamHistoryRecord =>
+            Boolean(r) &&
+            typeof r === 'object' &&
+            typeof (r as MockExamHistoryRecord).id === 'string' &&
+            Array.isArray((r as MockExamHistoryRecord).items)
+        )
+      : [];
+
+    const bookmarkedQuestions = Array.isArray(parsed.bookmarkedQuestions)
+      ? parsed.bookmarkedQuestions.filter(
+          (r): r is BookmarkedQuestionRecord =>
+            Boolean(r) &&
+            typeof r === 'object' &&
+            typeof (r as BookmarkedQuestionRecord).signature === 'string' &&
+            Boolean((r as BookmarkedQuestionRecord).question)
+        )
+      : [];
+
+    return {
+      ok: true,
+      data: {
+        version: 2,
+        kind: 'full-app',
+        exportedAt:
+          typeof parsed.exportedAt === 'string' ? parsed.exportedAt : new Date().toISOString(),
+        theme: parsed.theme === 'light' ? 'light' : 'dark',
+        subjects: {
+          physics: sanitizeSubjectSlice(rawSubjects.physics),
+          chemistry: sanitizeSubjectSlice(rawSubjects.chemistry),
+          math: sanitizeSubjectSlice(rawSubjects.math),
+        },
+        mockHistory,
+        bookmarkedQuestions,
+        mockSeenMap: {
+          physics: sanitizeSigs(rawSeen.physics),
+          chemistry: sanitizeSigs(rawSeen.chemistry),
+          math: sanitizeSigs(rawSeen.math),
+        },
+      },
+    };
+  } catch {
+    return { ok: false, error: 'JSON ফাইলটি পড়া যায়নি বা ফরম্যাট ত্রুটিপূর্ণ।' };
+  }
+}
+
+export function applyFullAppBackup(payload: FullAppBackupPayload): void {
+  const subjects: StudySubjectId[] = ['physics', 'chemistry', 'math'];
+  for (const subj of subjects) {
+    const keys = getSubjectStorageKeys(SUBJECT_PREFIX_MAP[subj]);
+    const slice = payload.subjects[subj];
+    saveMastery(keys, slice.mastery);
+    saveSmartProgress(keys, slice.smartProgress);
+    saveMistakes(keys, slice.mistakes);
+    saveBookmarks(keys, slice.bookmarkedTypeIds);
+    saveSound(keys, slice.soundEnabled);
+  }
+  saveTheme(payload.theme);
+  saveMockHistory(payload.mockHistory as MockExamHistoryRecord[]);
+  saveBookmarkedQuestions(payload.bookmarkedQuestions as BookmarkedQuestionRecord[]);
+  saveMockSeenMap(payload.mockSeenMap);
+}
+

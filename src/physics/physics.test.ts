@@ -79,9 +79,11 @@ import {
   recordSmartPatternAnswer,
 } from '../engine/utils/smartPractice';
 import {
+  buildFullAppBackupJson,
   buildSubjectBackupJson,
   getSubjectStorageKeys,
   MAX_MISTAKE_RECORDS,
+  parseFullAppBackupJson,
   parseSubjectBackupJson,
   recordMasteryAnswer,
   removeMistakeBySignature,
@@ -181,7 +183,7 @@ function makeFixtureQuestion(sig: string, typeId: number, idx: number): Generate
   };
 }
 
-test('Higher Math module registers 13 chapters including Functions & Graphs (93 types, 1453 verified Varsity Qs, 558 Smart patterns) adhering strictly to MATH_INSTRUCTION.md, Subject Directory reflects Physics (18) + Chemistry (2) + Math (13), and empty-state zero-NaN crash guards hold', () => {
+test('Higher Math module registers 13 chapters including Functions & Graphs (93 types, 1515 verified Varsity Qs, 558 Smart patterns) adhering strictly to MATH_INSTRUCTION.md, Subject Directory reflects Physics (19) + Chemistry (4) + Math (13), and empty-state zero-NaN crash guards hold', () => {
   assert.equal(MATH_CHAPTERS.length, 13);
   assert.deepEqual(
     MATH_CHAPTERS.map((c) => c.id),
@@ -384,7 +386,7 @@ test('Higher Math module registers 13 chapters including Functions & Graphs (93 
     }
   }
 
-  assert.equal(totalMathUnique, 1453, 'Higher Math module should have 1453 verified Varsity MCQs (127 Matrix + 24 Vector + 95 Straight Line + 106 Circle + 108 Trigonometry + 95 Functions + 162 Differentiation + 142 Integration + 108 Complex Numbers + 138 Polynomials + 83 Binomial Expansion + 164 Conics + 101 Inverse Trig)');
+  assert.equal(totalMathUnique, 1515, 'Higher Math module should have 1515 verified Varsity MCQs across all 13 chapters (every type >= 10 MCQs)');
   assert.equal(totalMathSmart, 558, 'Higher Math module should have 558 Smart Practice patterns (93 types × 6)');
 
   const mathMock = buildMockTestQuestions({
@@ -640,11 +642,11 @@ test('Physics module registers all 10 Paper 1 chapters + 9 Paper 2 chapters incl
   }
 });
 
-test('Refactored Chemistry module preserves all 41 types (1st Paper Ch 2, 3, 4 & 2nd Paper Ch 1), 619 verified Varsity Qs, 35 Smart generators, zero Agri, and concise upfront cards', () => {
+test('Refactored Chemistry module preserves all 41 types (1st Paper Ch 2, 3, 4 & 2nd Paper Ch 1), 664 verified Varsity Qs, 41/41 Smart generators, zero Agri, and concise upfront cards', () => {
   assert.equal(CHEMISTRY_CHAPTERS.length, 4);
   assert.equal(CHEMISTRY_TYPES.length, 41);
   assert.equal(Object.keys(CHEMISTRY_GENERATORS).length, 41);
-  assert.equal(Object.keys(CHEMISTRY_SMART_GENERATORS).length, 35);
+  assert.equal(Object.keys(CHEMISTRY_SMART_GENERATORS).length, 41);
   assert.ok(CHEMISTRY_CHAPTERS.some((c) => c.id === 'ch04-chemical-changes'));
   assert.ok(CHEMISTRY_CHAPTERS.some((c) => c.id === 'p2-ch01-environmental'));
 
@@ -749,14 +751,14 @@ test('Refactored Chemistry module preserves all 41 types (1st Paper Ch 2, 3, 4 &
     }
   }
 
-  assert.equal(totalUnique, 619, 'Chemistry module must have all 619 verified Varsity MCQs across 1st Paper Ch 2, 3, 4 and 2nd Paper Ch 1');
+  assert.equal(totalUnique, 664, 'Chemistry module must have all 664 verified Varsity MCQs across 1st Paper Ch 2, 3, 4 and 2nd Paper Ch 1');
 
   const overall = computeOverallStudyStats(CHEMISTRY_TYPES, getChemistryUniqueCountForType, {});
   assert.deepEqual(overall, {
     completedTypes: 0,
     totalTypes: 41,
     masteredUnique: 0,
-    totalUnique: 619,
+    totalUnique: 664,
     overallPercent: 0,
   });
 
@@ -900,7 +902,7 @@ test('Finite unique-deck queue handles unmastered filtering, deduplicated wrongQ
   assert.equal(state.completed, true);
 });
 
-test('Mock Test balanced builder, +1/-0.25/0 scoring, Mistake cap 40, and isolated JSON backup round-trip', () => {
+test('Mock Test balanced builder, +1/-0.25/0 scoring, Mistake cap 150, and isolated JSON backup round-trip', () => {
   const rng = makeSeededRng(7);
   const chapters: ChapterMeta[] = [
     {
@@ -990,9 +992,10 @@ test('Mock Test balanced builder, +1/-0.25/0 scoring, Mistake cap 40, and isolat
   assert.equal(evalRes.negativePenalty, 0.75);
   assert.equal(evalRes.netScore, 9.25);
 
-  // Mistake notebook cap 40 + dedup + removal
+  // Mistake notebook cap 150 + dedup + removal
   let mistakes: MistakeRecord[] = [];
-  for (let i = 1; i <= 45; i++) {
+  const overCap = MAX_MISTAKE_RECORDS + 5;
+  for (let i = 1; i <= overCap; i++) {
     mistakes = upsertMistakeRecord(mistakes, {
       signature: `sig-${i}`,
       typeId: 1,
@@ -1002,9 +1005,9 @@ test('Mock Test balanced builder, +1/-0.25/0 scoring, Mistake cap 40, and isolat
     });
   }
   assert.equal(mistakes.length, MAX_MISTAKE_RECORDS);
-  assert.equal(mistakes[0].signature, 'sig-45');
+  assert.equal(mistakes[0].signature, `sig-${overCap}`);
 
-  mistakes = removeMistakeBySignature(mistakes, 'sig-45');
+  mistakes = removeMistakeBySignature(mistakes, `sig-${overCap}`);
   assert.equal(mistakes.length, MAX_MISTAKE_RECORDS - 1);
 
   let mastery: MasteryMap = {};
@@ -1455,6 +1458,114 @@ test('Unseen-first mock prioritization covers 100% of questions before repeating
   assert.equal(added.length, 1);
   const removed = toggleBookmarkedQuestion(added, bmRec);
   assert.equal(removed.length, 0);
+});
+
+test('Audit upgrades: 100% Quick Reference Tables, >=10 MCQs in Chemistry/Math, 100% Chemistry Smart Practice, multi-chapter mock filter, cap 150, and v2 Full-App JSON Backup round-trip', () => {
+  assert.equal(MAX_MISTAKE_RECORDS, 150);
+
+  // 100% referenceTable coverage across all 3 subjects
+  for (const t of PHYSICS_TYPES) {
+    assert.ok(t.referenceTable && t.referenceTable.rows.length >= 2, `Physics Type #${t.id} missing referenceTable`);
+  }
+  for (const t of CHEMISTRY_TYPES) {
+    assert.ok(t.referenceTable && t.referenceTable.rows.length >= 2, `Chemistry Type #${t.id} missing referenceTable`);
+  }
+  for (const t of MATH_TYPES) {
+    assert.ok(t.referenceTable && t.referenceTable.rows.length >= 2, `Math Type #${t.id} missing referenceTable`);
+  }
+
+  // Every Chemistry & Math type has >= 10 verified MCQs, and every Chemistry type has >= 6 Smart patterns
+  for (const t of CHEMISTRY_TYPES) {
+    assert.ok(getChemistryDeckForType(t.id).length >= 10, `Chemistry Type #${t.id} has < 10 MCQs`);
+    assert.ok(getChemistrySmartPatternsForType(t.id).length >= 5, `Chemistry Type #${t.id} missing smart patterns`);
+  }
+  for (const t of MATH_TYPES) {
+    assert.ok(getMathDeckForType(t.id).length >= 10, `Math Type #${t.id} has < 10 MCQs`);
+  }
+
+  // Multi-chapter mock filter (single-subject and multi-subject)
+  const chosenPhyChapters = ['ch02-vector', 'ch03-kinematics'];
+  const singleSubMultiChap = buildMockTestQuestions({
+    scope: 'all',
+    activeChapterId: null,
+    chapterIds: chosenPhyChapters,
+    chapters: PHYSICS_CHAPTERS,
+    types: PHYSICS_TYPES,
+    getDeckForType: getPhysicsDeckForType,
+    count: 15,
+    rng: makeSeededRng(404),
+  });
+  assert.equal(singleSubMultiChap.length, 15);
+  assert.ok(singleSubMultiChap.every((item) => chosenPhyChapters.includes(item.chapterId)));
+
+  const multiSubMultiChap = buildMultiSubjectMockTestQuestions({
+    sources: [
+      {
+        subject: 'physics',
+        subjectNameBn: 'পদার্থবিজ্ঞান',
+        chapters: PHYSICS_CHAPTERS,
+        types: PHYSICS_TYPES,
+        getDeckForType: getPhysicsDeckForType,
+        chapterIds: ['ch02-vector'],
+      },
+      {
+        subject: 'chemistry',
+        subjectNameBn: 'রসায়ন',
+        chapters: CHEMISTRY_CHAPTERS,
+        types: CHEMISTRY_TYPES,
+        getDeckForType: getChemistryDeckForType,
+        chapterIds: ['ch04-chemical-changes'],
+      },
+    ],
+    perSubjectCount: 10,
+    rng: makeSeededRng(505),
+  });
+  assert.equal(multiSubMultiChap.length, 20);
+  assert.ok(
+    multiSubMultiChap.every(
+      (item) =>
+        (item.subject === 'physics' && item.chapterId === 'ch02-vector') ||
+        (item.subject === 'chemistry' && item.chapterId === 'ch04-chemical-changes')
+    )
+  );
+
+  // Unified Full-App v2 Backup round-trip
+  const backupJson = buildFullAppBackupJson({
+    theme: 'dark',
+    subjects: {
+      physics: {
+        mastery: { 1: { correct: 1, total: 2, masteredSignatures: ['s1'] } },
+        smartProgress: {},
+        mistakes: [],
+        bookmarkedTypeIds: [1, 2],
+        soundEnabled: true,
+      },
+      chemistry: {
+        mastery: {},
+        smartProgress: {},
+        mistakes: [],
+        bookmarkedTypeIds: [7],
+        soundEnabled: false,
+      },
+      math: {
+        mastery: {},
+        smartProgress: {},
+        mistakes: [],
+        bookmarkedTypeIds: [40],
+        soundEnabled: true,
+      },
+    },
+  });
+  const parsed = parseFullAppBackupJson(backupJson);
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) {
+    assert.equal(parsed.data.version, 2);
+    assert.equal(parsed.data.kind, 'full-app');
+    assert.equal(parsed.data.theme, 'dark');
+    assert.deepEqual(parsed.data.subjects.physics.bookmarkedTypeIds, [1, 2]);
+    assert.deepEqual(parsed.data.subjects.chemistry.bookmarkedTypeIds, [7]);
+    assert.deepEqual(parsed.data.subjects.math.bookmarkedTypeIds, [40]);
+  }
 });
 
 

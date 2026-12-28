@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Atom,
   Bookmark,
@@ -51,7 +51,8 @@ import {
   recordSmartPatternAnswer,
 } from '../utils/smartPractice';
 import {
-  buildSubjectBackupJson,
+  applyFullAppBackup,
+  buildFullAppBackupJson,
   clearSubjectProgress,
   getSubjectStorageKeys,
   loadBookmarks,
@@ -60,6 +61,7 @@ import {
   loadMistakes,
   loadSmartProgress,
   loadSound,
+  parseFullAppBackupJson,
   parseSubjectBackupJson,
   recordMasteryAnswer,
   removeMistakeBySignature,
@@ -83,9 +85,14 @@ import { TypeSidebarToc } from './TypeSidebarToc';
 import { MobileTocDrawer } from './MobileTocDrawer';
 import { PracticeModal } from './PracticeModal';
 import { SmartPracticeModal } from './SmartPracticeModal';
-import { MockTestModal } from './MockTestModal';
-import { MockHistoryModal } from './MockHistoryModal';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
+
+const MockTestModal = lazy(() =>
+  import('./MockTestModal').then((m) => ({ default: m.MockTestModal }))
+);
+const MockHistoryModal = lazy(() =>
+  import('./MockHistoryModal').then((m) => ({ default: m.MockHistoryModal }))
+);
 
 interface SubjectStudyWorkspaceProps {
   subject: StudySubjectId;
@@ -615,25 +622,20 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   };
 
   const handleExportJson = () => {
-    const json = buildSubjectBackupJson({
-      subject,
-      mastery: masteryMap,
-      smartProgress: smartProgressMap,
-      mistakes,
-      bookmarkedTypeIds: bookmarkedIds,
-      soundEnabled,
-      theme,
-    });
+    const json = buildFullAppBackupJson({ theme });
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `varsity-${subject}-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `varsity-a-unit-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    setBackupNotice({ kind: 'ok', text: 'JSON ব্যাকআপ ডাউনলোড হয়েছে।' });
+    setBackupNotice({
+      kind: 'ok',
+      text: 'সম্পূর্ণ ব্যাকআপ (৩ বিষয় + মক হিস্ট্রি + বুকমার্ক) ডাউনলোড হয়েছে।',
+    });
   };
 
   const handleImportJsonFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -642,6 +644,23 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
     const reader = new FileReader();
     reader.onload = () => {
       const raw = typeof reader.result === 'string' ? reader.result : '';
+      const fullParsed = parseFullAppBackupJson(raw);
+      if (fullParsed.ok) {
+        applyFullAppBackup(fullParsed.data);
+        const slice = fullParsed.data.subjects[subject];
+        setMasteryMap(slice.mastery);
+        setSmartProgressMap(slice.smartProgress);
+        setMistakes(slice.mistakes);
+        setBookmarkedIds(slice.bookmarkedTypeIds);
+        setSoundEnabled(slice.soundEnabled);
+        onSetTheme(fullParsed.data.theme);
+        setBackupNotice({
+          kind: 'ok',
+          text: 'সম্পূর্ণ ব্যাকআপ (৩ বিষয় + হিস্ট্রি + বুকমার্ক) রিস্টোর হয়েছে!',
+        });
+        return;
+      }
+
       const parsed = parseSubjectBackupJson(raw, subject);
       if (!parsed.ok) {
         setBackupNotice({ kind: 'err', text: parsed.error });
@@ -1141,10 +1160,10 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               </div>
               <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
                 <div className="font-mono text-xs font-bold text-[var(--accent-terracotta)]">
-                  ০৩ · ১৫ প্রশ্ন মক টেস্ট
+                  ০৩ · ১–৩ বিষয় মক টেস্ট
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  ১১ মিনিট টাইমার, +১/−০.২৫ স্কোরিং, দুর্বল টাইপে ১-ক্লিক জাম্প এবং আলাদা ভুলের খাতা।
+                  ১–৩ বিষয় ও অধ্যায় বাছাই, +১/−০.২৫ স্কোরিং, দুর্বল টাইপে ১-ক্লিক জাম্প এবং আলাদা ভুলের খাতা।
                 </p>
               </div>
             </div>
@@ -1324,7 +1343,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         )}
       </main>
 
-      {/* Footer with Isolated Per-Subject JSON Backup Export/Import */}
+      {/* Footer with Unified Full-App JSON Backup Export/Import */}
       <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-card)] py-5">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="text-xs text-[var(--text-secondary)]">
@@ -1350,7 +1369,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>JSON ব্যাকআপ এক্সপোর্ট</span>
+              <span>পূর্ণ অ্যাপ ব্যাকআপ</span>
             </button>
 
             <button
@@ -1359,7 +1378,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>JSON ইমপোর্ট</span>
+              <span>ব্যাকআপ ইমপোর্ট</span>
             </button>
             <input
               ref={fileInputRef}
@@ -1367,7 +1386,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               accept="application/json,.json"
               onChange={handleImportJsonFile}
               className="hidden"
-              aria-label={`${brandLabel} JSON ব্যাকআপ ইমপোর্ট ফাইল`}
+              aria-label="সম্পূর্ণ অ্যাপ JSON ব্যাকআপ ইমপোর্ট ফাইল"
             />
           </div>
         </div>
@@ -1378,6 +1397,11 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         subject={subject}
         isOpen={practiceType !== null}
         typeItem={practiceType}
+        chapterNameBn={
+          practiceType
+            ? (chapters.find((c) => c.id === practiceType.chapterId)?.nameBn ?? '')
+            : ''
+        }
         displayNumber={
           practiceType ? (typeNumberById.get(practiceType.id) ?? practiceType.id) : undefined
         }
@@ -1415,37 +1439,47 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         onClose={() => setSmartPracticeType(null)}
       />
 
-      <MockTestModal
-        isOpen={mockOpen}
-        defaultSubjects={[subject]}
-        currentSubject={subject}
-        chapters={chapters}
-        types={types}
-        typeNumberById={typeNumberById}
-        activeChapterId={activeChapter?.id ?? null}
-        getDeckForType={getDeckForType}
-        soundEnabled={soundEnabled}
-        onRecordMockMistakes={handleRecordMockMistakes}
-        onJumpToWeakType={handleJumpFromMock}
-        onOpenHistory={(examId) => {
-          setMockOpen(false);
-          setHistoryInitialExamId(examId ?? null);
-          setHistoryOpen(true);
-        }}
-        onClose={() => setMockOpen(false)}
-      />
+      {mockOpen && (
+        <Suspense fallback={null}>
+          <MockTestModal
+            isOpen={mockOpen}
+            defaultSubjects={[subject]}
+            currentSubject={subject}
+            chapters={chapters}
+            types={types}
+            typeNumberById={typeNumberById}
+            activeChapterId={activeChapter?.id ?? null}
+            getDeckForType={getDeckForType}
+            soundEnabled={soundEnabled}
+            onRecordMockMistakes={handleRecordMockMistakes}
+            onJumpToWeakType={handleJumpFromMock}
+            onOpenHistory={(examId) => {
+              setMockOpen(false);
+              setHistoryInitialExamId(examId ?? null);
+              setHistoryOpen(true);
+            }}
+            onClose={() => setMockOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <MockHistoryModal
-        isOpen={historyOpen}
-        initialExamId={historyInitialExamId}
-        onJumpToType={(chapterId, typeId, targetSubject) => {
-          setHistoryOpen(false);
-          handleJumpFromMock(chapterId, typeId, targetSubject);
-        }}
-        onClose={() => setHistoryOpen(false)}
-      />
+      {historyOpen && (
+        <Suspense fallback={null}>
+          <MockHistoryModal
+            isOpen={historyOpen}
+            initialExamId={historyInitialExamId}
+            onJumpToType={(chapterId, typeId, targetSubject) => {
+              setHistoryOpen(false);
+              handleJumpFromMock(chapterId, typeId, targetSubject);
+            }}
+            onClose={() => setHistoryOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <MistakeNotebookModal
+        subject={subject}
+        chapters={chapters}
         isOpen={mistakesOpen}
         mistakes={mistakes}
         typesById={typesById}

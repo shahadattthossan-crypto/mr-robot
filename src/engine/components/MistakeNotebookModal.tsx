@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Bookmark,
   CheckCircle2,
   ChevronDown,
   ExternalLink,
@@ -10,8 +11,13 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import type { MistakeRecord, StudyTypeItem } from '../types';
+import { SUBJECT_LABELS_BN } from '../../data/subjectStats';
+import type { ChapterMeta, MistakeRecord, StudySubjectId, StudyTypeItem } from '../types';
 import { OPTION_LETTERS_BN, toBnDigits } from '../utils/bn';
+import {
+  loadBookmarkedQuestions,
+  toggleBookmarkedQuestionInStorage,
+} from '../utils/mockHistoryStorage';
 import {
   extractQuestionSourceTag,
   splitSourceTagItems,
@@ -20,6 +26,8 @@ import { playStudyCue } from '../utils/sound';
 import { MathText } from './MathText';
 
 interface MistakeNotebookModalProps {
+  subject: StudySubjectId;
+  chapters: readonly ChapterMeta[];
   isOpen: boolean;
   mistakes: MistakeRecord[];
   typesById: Map<number, StudyTypeItem>;
@@ -33,6 +41,8 @@ interface MistakeNotebookModalProps {
 }
 
 export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
+  subject,
+  chapters,
   isOpen,
   mistakes,
   typesById,
@@ -46,6 +56,8 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
 }) => {
   const [expandedSig, setExpandedSig] = useState<string | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [chapterFilter, setChapterFilter] = useState<string>('all');
+  const [bookmarkedSigs, setBookmarkedSigs] = useState<Set<string>>(() => new Set());
 
   // Built-in Re-Practice Mode state
   const [repracticeActive, setRepracticeActive] = useState(false);
@@ -54,45 +66,89 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
   const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [clearedInSession, setClearedInSession] = useState(0);
 
+  const chapterNameMap = useMemo(
+    () => new Map(chapters.map((c) => [c.id, c.nameBn])),
+    [chapters]
+  );
+
+  // Chapters that currently have at least 1 mistake
+  const mistakeChapterTabs = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const rec of mistakes) {
+      const chId = typesById.get(rec.typeId)?.chapterId;
+      if (chId) {
+        counts.set(chId, (counts.get(chId) ?? 0) + 1);
+      }
+    }
+    return chapters
+      .filter((c) => (counts.get(c.id) ?? 0) > 0)
+      .map((c) => ({ id: c.id, nameBn: c.nameBn, count: counts.get(c.id) ?? 0 }));
+  }, [mistakes, typesById, chapters]);
+
+  const filteredMistakes = useMemo(() => {
+    if (chapterFilter === 'all') return mistakes;
+    return mistakes.filter((rec) => typesById.get(rec.typeId)?.chapterId === chapterFilter);
+  }, [mistakes, typesById, chapterFilter]);
+
   useEffect(() => {
     if (!isOpen) {
       setConfirmClearAll(false);
       setRepracticeActive(false);
       setPickedIdx(null);
+      setChapterFilter('all');
       return;
     }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+    setBookmarkedSigs(new Set(loadBookmarkedQuestions().map((r) => r.signature)));
+  }, [isOpen]);
 
-  if (!isOpen) return null;
-
-  const startRepractice = () => {
-    if (mistakes.length === 0) return;
-    setRepracticeQueue([...mistakes]);
-    setRepracticeIdx(0);
-    setPickedIdx(null);
-    setClearedInSession(0);
-    setRepracticeActive(true);
-  };
+  // Reset chapterFilter if filtered chapter becomes empty
+  useEffect(() => {
+    if (
+      chapterFilter !== 'all' &&
+      !mistakeChapterTabs.some((t) => t.id === chapterFilter)
+    ) {
+      setChapterFilter('all');
+    }
+  }, [chapterFilter, mistakeChapterTabs]);
 
   const currentRepractice = repracticeQueue[repracticeIdx] ?? null;
 
-  const handleRepracticeAnswer = (optIdx: number) => {
-    if (!currentRepractice || pickedIdx !== null) return;
-    setPickedIdx(optIdx);
-    const isRight = optIdx === currentRepractice.question.correctIndex;
-    playStudyCue(isRight ? 'correct' : 'wrong', soundEnabled);
-    if (isRight) {
-      setClearedInSession((c) => c + 1);
-      onRepracticeCorrect(currentRepractice);
-    }
-  };
+  const handleToggleBookmark = useCallback(
+    (rec: MistakeRecord) => {
+      const typeMeta = typesById.get(rec.typeId);
+      const chId = typeMeta?.chapterId ?? chapters[0]?.id ?? '';
+      const updated = toggleBookmarkedQuestionInStorage({
+        signature: rec.question.signature,
+        subject,
+        subjectNameBn: SUBJECT_LABELS_BN[subject],
+        chapterId: chId,
+        chapterNameBn: chapterNameMap.get(chId) ?? '',
+        typeId: rec.typeId,
+        typeDisplayNumber: typeNumberById?.get(rec.typeId) ?? rec.typeId,
+        typeTitle: typeMeta?.title ?? rec.question.formulaLabel,
+        question: rec.question,
+        bookmarkedAt: Date.now(),
+      });
+      setBookmarkedSigs(new Set(updated.map((r) => r.signature)));
+    },
+    [subject, chapters, chapterNameMap, typesById, typeNumberById]
+  );
 
-  const handleNextRepractice = () => {
+  const handleRepracticeAnswer = useCallback(
+    (optIdx: number) => {
+      if (!currentRepractice || pickedIdx !== null) return;
+      setPickedIdx(optIdx);
+      const isRight = optIdx === currentRepractice.question.correctIndex;
+      playStudyCue(isRight ? 'correct' : 'wrong', soundEnabled);
+      if (isRight) {
+        setClearedInSession((c) => c + 1);
+        onRepracticeCorrect(currentRepractice);
+      }
+    },
+    [currentRepractice, pickedIdx, soundEnabled, onRepracticeCorrect]
+  );
+
+  const handleNextRepractice = useCallback(() => {
     if (repracticeIdx + 1 < repracticeQueue.length) {
       setRepracticeIdx((i) => i + 1);
       setPickedIdx(null);
@@ -101,6 +157,58 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
       setRepracticeActive(false);
       setPickedIdx(null);
     }
+  }, [repracticeIdx, repracticeQueue.length, soundEnabled]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (repracticeActive) {
+          setRepracticeActive(false);
+          setPickedIdx(null);
+        } else {
+          onClose();
+        }
+        return;
+      }
+      if (!repracticeActive || !currentRepractice) return;
+      if (pickedIdx === null && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < currentRepractice.question.options.length) {
+          e.preventDefault();
+          handleRepracticeAnswer(idx);
+        }
+      } else if (e.key === 'Enter' && pickedIdx !== null) {
+        e.preventDefault();
+        handleNextRepractice();
+      } else if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        handleToggleBookmark(currentRepractice);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isOpen,
+    repracticeActive,
+    currentRepractice,
+    pickedIdx,
+    handleRepracticeAnswer,
+    handleNextRepractice,
+    handleToggleBookmark,
+    onClose,
+  ]);
+
+  if (!isOpen) return null;
+
+  const startRepractice = () => {
+    if (filteredMistakes.length === 0) return;
+    setRepracticeQueue([...filteredMistakes]);
+    setRepracticeIdx(0);
+    setPickedIdx(null);
+    setClearedInSession(0);
+    setRepracticeActive(true);
   };
 
   return (
@@ -138,11 +246,36 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
         {/* Built-in Re-Practice Mode */}
         {repracticeActive && currentRepractice ? (
           <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)] font-mono tabular-nums">
-              <span className="font-semibold text-[var(--accent-sage)]">
-                রি-প্র্যাকটিস: {toBnDigits(repracticeIdx + 1)}/{toBnDigits(repracticeQueue.length)}
-              </span>
-              <span>সংশোধিত: {toBnDigits(clearedInSession)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] font-mono tabular-nums">
+              <div className="flex items-center gap-2.5">
+                <span className="font-semibold text-[var(--accent-sage)]">
+                  রি-প্র্যাকটিস: {toBnDigits(repracticeIdx + 1)}/{toBnDigits(repracticeQueue.length)}
+                </span>
+                <span>· সংশোধিত: {toBnDigits(clearedInSession)}</span>
+              </div>
+              {(() => {
+                const isSaved = bookmarkedSigs.has(currentRepractice.question.signature);
+                return (
+                  <button
+                    type="button"
+                    data-testid="mistake-repractice-bookmark-btn"
+                    aria-pressed={isSaved}
+                    onClick={() => handleToggleBookmark(currentRepractice)}
+                    className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2 py-1 font-sans text-xs font-semibold transition-colors cursor-pointer ${
+                      isSaved
+                        ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Bookmark
+                      className="h-3.5 w-3.5 shrink-0"
+                      fill={isSaved ? 'currentColor' : 'none'}
+                      aria-hidden="true"
+                    />
+                    <span>{isSaved ? 'বুকমার্কড' : 'বুকমার্ক'}</span>
+                  </button>
+                );
+              })()}
             </div>
 
             {(() => {
@@ -210,7 +343,10 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
             </div>
 
             {pickedIdx !== null && (
-              <div className="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 text-sm">
+              <div
+                data-testid="mistake-repractice-explanation"
+                className="mt-4 space-y-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-sm leading-relaxed"
+              >
                 <div className="font-semibold">
                   {pickedIdx === currentRepractice.question.correctIndex ? (
                     <span className="text-[var(--accent-sage)]">
@@ -222,21 +358,47 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="mt-2 text-[var(--text-secondary)]">
-                  <span className="font-semibold text-[var(--text-primary)]">সূত্র/নিয়ম: </span>
-                  <MathText text={currentRepractice.question.explanation.formulaUsed} />
+                <div className="space-y-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-[var(--text-secondary)]">
+                  <div>
+                    <span className="font-semibold text-[var(--accent-sage)]">সূত্র/নিয়ম: </span>
+                    <MathText text={currentRepractice.question.explanation.formulaUsed} />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[var(--accent-amber)]">কেন এটি সঠিক: </span>
+                    <MathText text={currentRepractice.question.explanation.whyThisValue} />
+                  </div>
+                  {currentRepractice.question.explanation.steps.length > 0 && (
+                    <div>
+                      <div className="font-semibold text-[var(--text-primary)]">দ্রুত সলভ ধাপ:</div>
+                      <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+                        {currentRepractice.question.explanation.steps.map((step, sIdx) => (
+                          <li key={sIdx}>
+                            <MathText text={step} />
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
 
-            <div className="mt-5 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setRepracticeActive(false)}
-                className="min-h-[40px] rounded-lg border border-[var(--border-hairline)] px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"
-              >
-                তালিকায় ফেরো
-              </button>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRepracticeActive(false);
+                    setPickedIdx(null);
+                  }}
+                  className="min-h-[40px] rounded-lg border border-[var(--border-hairline)] px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                >
+                  তালিকায় ফেরো
+                </button>
+                <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
+                  শর্টকাট: ১–৪ উত্তর · Enter পরবর্তী · B বুকমার্ক
+                </span>
+              </div>
               {pickedIdx !== null && (
                 <button
                   type="button"
@@ -253,46 +415,91 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
           </div>
         ) : (
           <>
-            {/* Action Bar */}
+            {/* Action Bar + Optional Chapter Filter */}
             {mistakes.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
-                <button
-                  type="button"
-                  onClick={startRepractice}
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-1.5 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
-                >
-                  <Play className="h-4 w-4" aria-hidden="true" />
-                  <span>সব ভুল রি-প্র্যাকটিস করো ({toBnDigits(mistakes.length)})</span>
-                </button>
-
-                {!confirmClearAll ? (
+              <div className="space-y-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => setConfirmClearAll(true)}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-terracotta)] hover:opacity-90 cursor-pointer"
+                    data-testid="mistakes-start-repractice-btn"
+                    onClick={startRepractice}
+                    className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-1.5 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>সব মুছো</span>
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {chapterFilter === 'all'
+                        ? `সব ভুল রি-প্র্যাকটিস করো (${toBnDigits(filteredMistakes.length)})`
+                        : `এই অধ্যায়ের ভুল রি-প্র্যাকটিস (${toBnDigits(filteredMistakes.length)})`}
+                    </span>
                   </button>
-                ) : (
-                  <div className="flex items-center gap-1.5">
+
+                  {!confirmClearAll ? (
                     <button
                       type="button"
-                      onClick={() => {
-                        onClearAll();
-                        setConfirmClearAll(false);
-                      }}
-                      className="min-h-[36px] rounded-lg bg-[var(--accent-terracotta)] px-3 py-1.5 text-xs font-semibold text-[#FAF7F0] hover:opacity-90 cursor-pointer"
+                      onClick={() => setConfirmClearAll(true)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-terracotta)] hover:opacity-90 cursor-pointer"
                     >
-                      নিশ্চিত সব মুছবে?
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>সব মুছো</span>
                     </button>
+                  ) : (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClearAll();
+                          setConfirmClearAll(false);
+                        }}
+                        className="min-h-[36px] rounded-lg bg-[var(--accent-terracotta)] px-3 py-1.5 text-xs font-semibold text-[#FAF7F0] hover:opacity-90 cursor-pointer"
+                      >
+                        নিশ্চিত সব মুছবে?
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClearAll(false)}
+                        className="min-h-[36px] rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
+                      >
+                        বাতিল
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {mistakeChapterTabs.length > 1 && (
+                  <div
+                    className="flex flex-wrap items-center gap-1.5"
+                    aria-label="ভুলের অধ্যায় ফিল্টার"
+                  >
                     <button
                       type="button"
-                      onClick={() => setConfirmClearAll(false)}
-                      className="min-h-[36px] rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
+                      aria-pressed={chapterFilter === 'all'}
+                      onClick={() => setChapterFilter('all')}
+                      className={`min-h-[30px] rounded-md border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                        chapterFilter === 'all'
+                          ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
                     >
-                      বাতিল
+                      সব অধ্যায় ({toBnDigits(mistakes.length)})
                     </button>
+                    {mistakeChapterTabs.map((ch) => {
+                      const active = chapterFilter === ch.id;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setChapterFilter(ch.id)}
+                          className={`min-h-[30px] rounded-md border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                            active
+                              ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {ch.nameBn} ({toBnDigits(ch.count)})
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -300,7 +507,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
 
             {/* List */}
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
-              {mistakes.length === 0 ? (
+              {filteredMistakes.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[var(--border-strong)] p-8 text-center">
                   <div className="text-base font-bold text-[var(--text-primary)]">
                     কোনো ভুল জমা নেই
@@ -310,11 +517,13 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                   </p>
                 </div>
               ) : (
-                mistakes.map((rec) => {
+                filteredMistakes.map((rec) => {
                   const typeMeta = typesById.get(rec.typeId);
                   const isOpenExp = expandedSig === rec.signature;
                   const parsed = extractQuestionSourceTag(rec.question);
                   const tags = splitSourceTagItems(parsed.sourceTag);
+                  const isSaved = bookmarkedSigs.has(rec.question.signature);
+                  const chName = typeMeta ? chapterNameMap.get(typeMeta.chapterId) : undefined;
                   return (
                     <article
                       key={rec.signature}
@@ -326,6 +535,11 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                             <span className="rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
                               টাইপ {toBnDigits(typeNumberById?.get(rec.typeId) ?? rec.typeId)}
                             </span>
+                            {chName && (
+                              <span className="font-sans text-[11px] font-medium text-[var(--text-secondary)]">
+                                {chName} ·
+                              </span>
+                            )}
                             <MathText text={rec.question.formulaLabel} />
                           </span>
                           {tags.length > 0 && (
@@ -335,6 +549,23 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                           )}
                         </div>
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-pressed={isSaved}
+                            onClick={() => handleToggleBookmark(rec)}
+                            className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold transition-colors cursor-pointer ${
+                              isSaved
+                                ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                                : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            <Bookmark
+                              className="h-3 w-3"
+                              fill={isSaved ? 'currentColor' : 'none'}
+                              aria-hidden="true"
+                            />
+                            <span>{isSaved ? 'বুকমার্কড' : 'বুকমার্ক'}</span>
+                          </button>
                           {typeMeta && (
                             <button
                               type="button"

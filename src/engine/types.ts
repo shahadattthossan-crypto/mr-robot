@@ -166,3 +166,23 @@ export interface SubjectBackupPayload {
   soundEnabled: boolean;
   theme: StudyTheme;
 }
+
+export interface SubjectBackupSlice {
+  mastery: MasteryMap;
+  smartProgress: SmartProgressMap;
+  mistakes: MistakeRecord[];
+  bookmarkedTypeIds: number[];
+  soundEnabled: boolean;
+}
+
+export interface FullAppBackupPayload {
+  version: 2;
+  kind: 'full-app';
+  exportedAt: string;
+  theme: StudyTheme;
+  subjects: Record<StudySubjectId, SubjectBackupSlice>;
+  mockHistory: unknown[];
+  bookmarkedQuestions: unknown[];
+  mockSeenMap: Record<StudySubjectId, string[]>;
+}
+

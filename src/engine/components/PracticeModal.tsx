@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Bookmark,
   CheckCircle2,
   Clock,
   Gauge,
@@ -13,6 +14,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { SUBJECT_LABELS_BN } from '../../data/subjectStats';
 import type {
   GeneratedQuestion,
   MasteryMap,
@@ -27,6 +29,10 @@ import {
   enqueueWrongQuestion,
   type PracticeDeckState,
 } from '../utils/masteryQueue';
+import {
+  loadBookmarkedQuestions,
+  toggleBookmarkedQuestionInStorage,
+} from '../utils/mockHistoryStorage';
 import {
   createPracticeTimingStats,
   formatPracticeTimerDisplay,
@@ -45,6 +51,7 @@ import { MathText } from './MathText';
 
 interface PracticeModalProps {
   subject: StudySubjectId;
+  chapterNameBn?: string;
   isOpen: boolean;
   typeItem: StudyTypeItem | null;
   displayNumber?: number;
@@ -78,6 +85,7 @@ interface UndoSnapshot {
 
 export const PracticeModal: React.FC<PracticeModalProps> = ({
   subject,
+  chapterNameBn = '',
   isOpen,
   typeItem,
   displayNumber,
@@ -102,6 +110,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
   const [timingStats, setTimingStats] = useState<PracticeTimingStats>(
     createPracticeTimingStats
   );
+  const [bookmarkedSigs, setBookmarkedSigs] = useState<Set<string>>(() => new Set());
 
   const startTimestampRef = useRef<number>(Date.now());
   const timeoutCuePlayedRef = useRef<boolean>(false);
@@ -136,11 +145,29 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
       setDeckState(null);
       return;
     }
+    setBookmarkedSigs(new Set(loadBookmarkedQuestions().map((r) => r.signature)));
     startSession(false);
   }, [isOpen, typeItem?.id, startSession]);
 
   const currentQuestion: GeneratedQuestion | null =
     deckState && !deckState.completed ? deckState.deck[deckState.currentIndex] ?? null : null;
+
+  const handleToggleCurrentBookmark = useCallback(() => {
+    if (!currentQuestion || !typeItem) return;
+    const updated = toggleBookmarkedQuestionInStorage({
+      signature: currentQuestion.signature,
+      subject,
+      subjectNameBn: SUBJECT_LABELS_BN[subject],
+      chapterId: typeItem.chapterId,
+      chapterNameBn,
+      typeId: typeItem.id,
+      typeDisplayNumber: displayNumber ?? typeItem.id,
+      typeTitle: typeItem.title,
+      question: currentQuestion,
+      bookmarkedAt: Date.now(),
+    });
+    setBookmarkedSigs(new Set(updated.map((r) => r.signature)));
+  }, [currentQuestion, typeItem, subject, chapterNameBn, displayNumber]);
 
   // Drift-free 37.5s timer (250ms poll, 0.5s display) — NEVER locks options or auto-reveals
   useEffect(() => {
@@ -277,6 +304,9 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
       } else if (e.key === 'Enter' && selectedIdx !== null) {
         e.preventDefault();
         handleNext();
+      } else if ((e.key === 'b' || e.key === 'B') && currentQuestion) {
+        e.preventDefault();
+        handleToggleCurrentBookmark();
       }
     };
 
@@ -291,6 +321,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
     handleSelectOption,
     handleUndo,
     handleNext,
+    handleToggleCurrentBookmark,
     onClose,
   ]);
 
@@ -502,22 +533,48 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
                 />
               </div>
 
-              {/* Formula / Rule Label + Past-Year University Source Tag */}
+              {/* Formula / Rule Label + Past-Year University Source Tag + Bookmark */}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-semibold text-[var(--accent-sage)]">
                   {isChem ? 'টপিক' : 'সূত্র'} #{toBnDigits(currentQuestion.formulaIndex + 1)} ·{' '}
                   <MathText text={currentQuestion.formulaLabel} />
                 </div>
 
-                {sourceBadges.length > 0 && (
-                  <div
-                    data-testid="question-source-tag"
-                    className="inline-flex flex-wrap items-center gap-1 rounded-md border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-amber)]"
-                  >
-                    <span>বিগত বছর:</span>
-                    <span className="font-mono">{sourceBadges.join(' · ')}</span>
-                  </div>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {sourceBadges.length > 0 && (
+                    <div
+                      data-testid="question-source-tag"
+                      className="inline-flex flex-wrap items-center gap-1 rounded-md border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-amber)]"
+                    >
+                      <span>বিগত বছর:</span>
+                      <span className="font-mono">{sourceBadges.join(' · ')}</span>
+                    </div>
+                  )}
+
+                  {(() => {
+                    const isSaved = bookmarkedSigs.has(currentQuestion.signature);
+                    return (
+                      <button
+                        type="button"
+                        data-testid="practice-bookmark-btn"
+                        aria-pressed={isSaved}
+                        onClick={handleToggleCurrentBookmark}
+                        className={`inline-flex min-h-[28px] items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          isSaved
+                            ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                            : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <Bookmark
+                          className="h-3.5 w-3.5 shrink-0"
+                          fill={isSaved ? 'currentColor' : 'none'}
+                          aria-hidden="true"
+                        />
+                        <span>{isSaved ? 'বুকমার্কড' : 'বুকমার্ক'}</span>
+                      </button>
+                    );
+                  })()}
+                </div>
               </div>
 
               {/* Prompt */}
@@ -646,7 +703,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
             {/* Footer Controls */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
               <div className="hidden text-xs text-[var(--text-muted)] sm:block">
-                শর্টকাট: ১–৪ উত্তর · Z আনডু · Enter পরবর্তী · Esc বন্ধ
+                শর্টকাট: ১–৪ উত্তর · B বুকমার্ক · Z আনডু · Enter পরবর্তী · Esc বন্ধ
               </div>
 
               <div className="ml-auto flex items-center gap-2">

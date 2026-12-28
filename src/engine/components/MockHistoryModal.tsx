@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Atom,
   Bookmark,
   CheckCircle2,
@@ -10,17 +11,22 @@ import {
   EyeOff,
   FlaskConical,
   History,
+  Play,
+  RotateCcw,
   Sigma,
   Trash2,
+  Trophy,
   X,
+  XCircle,
 } from 'lucide-react';
 import { SUBJECT_LABELS_BN } from '../../data/subjectStats';
-import type { StudySubjectId } from '../types';
+import type { GeneratedQuestion, StudySubjectId } from '../types';
 import {
   formatBnSignedScore,
   OPTION_LETTERS_BN,
   toBnDigits,
 } from '../utils/bn';
+import { shuffleArray, shuffleQuestionOptions } from '../utils/masteryQueue';
 import {
   clearMockHistory,
   deleteMockExamRecord,
@@ -73,6 +79,17 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
   const [revealedBookmarkSigs, setRevealedBookmarkSigs] = useState<Set<string>>(() => new Set());
   const [confirmClearAll, setConfirmClearAll] = useState(false);
 
+  // Interactive Bookmark Revision Quiz state
+  const [quizActive, setQuizActive] = useState(false);
+  const [quizDeck, setQuizDeck] = useState<
+    Array<{ record: BookmarkedQuestionRecord; shuffledQuestion: GeneratedQuestion }>
+  >([]);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizPicked, setQuizPicked] = useState<number | null>(null);
+  const [quizCorrectCount, setQuizCorrectCount] = useState(0);
+  const [quizWrongCount, setQuizWrongCount] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
+
   useEffect(() => {
     if (!isOpen) return;
     setExams(loadMockHistory());
@@ -83,16 +100,64 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
     setBookmarkSubjectFilter('all');
     setRevealedBookmarkSigs(new Set());
     setConfirmClearAll(false);
+    setQuizActive(false);
+    setQuizFinished(false);
+    setQuizPicked(null);
   }, [isOpen, initialExamId, initialTab]);
+
+  const currentQuizItem = quizDeck[quizIdx] ?? null;
+
+  const handleQuizSelect = useCallback(
+    (optIdx: number) => {
+      if (!currentQuizItem || quizPicked !== null) return;
+      setQuizPicked(optIdx);
+      if (optIdx === currentQuizItem.shuffledQuestion.correctIndex) {
+        setQuizCorrectCount((c) => c + 1);
+      } else {
+        setQuizWrongCount((w) => w + 1);
+      }
+    },
+    [currentQuizItem, quizPicked]
+  );
+
+  const handleQuizNext = useCallback(() => {
+    if (quizIdx + 1 < quizDeck.length) {
+      setQuizIdx((i) => i + 1);
+      setQuizPicked(null);
+    } else {
+      setQuizFinished(true);
+    }
+  }, [quizIdx, quizDeck.length]);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (quizActive) {
+          setQuizActive(false);
+          setQuizFinished(false);
+          setQuizPicked(null);
+        } else {
+          onClose();
+        }
+        return;
+      }
+      if (!quizActive || quizFinished || !currentQuizItem) return;
+      if (quizPicked === null && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < currentQuizItem.shuffledQuestion.options.length) {
+          e.preventDefault();
+          handleQuizSelect(idx);
+        }
+      } else if (e.key === 'Enter' && quizPicked !== null) {
+        e.preventDefault();
+        handleQuizNext();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, quizActive, quizFinished, currentQuizItem, quizPicked, handleQuizSelect, handleQuizNext, onClose]);
 
   const bookmarkedSigSet = useMemo(
     () => new Set(bookmarkedQuestions.map((b) => b.signature)),
@@ -207,6 +272,21 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
     });
   };
 
+  const startBookmarkQuiz = () => {
+    if (filteredBookmarks.length === 0) return;
+    const shuffled = shuffleArray(filteredBookmarks).map((record) => ({
+      record,
+      shuffledQuestion: shuffleQuestionOptions(record.question),
+    }));
+    setQuizDeck(shuffled);
+    setQuizIdx(0);
+    setQuizPicked(null);
+    setQuizCorrectCount(0);
+    setQuizWrongCount(0);
+    setQuizFinished(false);
+    setQuizActive(true);
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-[2px]"
@@ -250,7 +330,11 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
               role="tab"
               aria-selected={activeTab === 'exams'}
               data-testid="history-tab-exams"
-              onClick={() => setActiveTab('exams')}
+              onClick={() => {
+                setActiveTab('exams');
+                setQuizActive(false);
+                setQuizFinished(false);
+              }}
               className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition-colors tabular-nums cursor-pointer ${
                 activeTab === 'exams'
                   ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
@@ -727,10 +811,229 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
                     কোনো প্রশ্ন এখনো বুকমার্ক করা হয়নি
                   </h3>
                   <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
-                    মক টেস্ট দেওয়ার সময় অথবা পরীক্ষার হিস্ট্রি রিভিউ করার সময় যেকোনো প্রশ্নের{' '}
+                    প্র্যাকটিস, ভুলের খাতা, মক টেস্ট অথবা পরীক্ষার হিস্ট্রি থেকে যেকোনো প্রশ্নের{' '}
                     <strong>বুকমার্ক</strong> বাটনে চাপ দিলে সেটি এখানে সংরক্ষিত হয়ে থাকবে।
                   </p>
                 </div>
+              ) : quizActive ? (
+                /* Interactive Bookmark Revision Quiz */
+                quizFinished ? (
+                  <div className="mx-auto max-w-lg rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-6 text-center space-y-4">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
+                      <Trophy className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-[var(--text-primary)]">
+                        বুকমার্ক কুইজ সম্পন্ন!
+                      </h3>
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        মোট {toBnDigits(quizDeck.length)}টি বুকমার্কড প্রশ্নের অনুশীলন শেষ হয়েছে।
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 font-mono text-xs tabular-nums">
+                      <div className="rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] p-3">
+                        <div className="text-lg font-bold text-[var(--accent-sage)]">
+                          {toBnDigits(quizCorrectCount)}
+                        </div>
+                        <div className="text-[var(--text-secondary)]">সঠিক</div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] p-3">
+                        <div className="text-lg font-bold text-[var(--accent-terracotta)]">
+                          {toBnDigits(quizWrongCount)}
+                        </div>
+                        <div className="text-[var(--text-secondary)]">ভুল</div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3">
+                        <div className="text-lg font-bold text-[var(--text-primary)]">
+                          {toBnDigits(
+                            quizDeck.length > 0
+                              ? Math.round((quizCorrectCount / quizDeck.length) * 100)
+                              : 0
+                          )}
+                          %
+                        </div>
+                        <div className="text-[var(--text-secondary)]">নির্ভুলতা</div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={startBookmarkQuiz}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 text-sm font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                      >
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                        <span>আবার কুইজ দাও</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuizActive(false);
+                          setQuizFinished(false);
+                        }}
+                        className="min-h-[40px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                      >
+                        বুকমার্ক তালিকায় ফেরো
+                      </button>
+                    </div>
+                  </div>
+                ) : currentQuizItem ? (
+                  <div className="space-y-4" data-testid="bookmark-quiz-view">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-2 py-0.5 font-bold text-[var(--accent-amber)]">
+                          বুকমার্ক কুইজ · {toBnDigits(quizIdx + 1)}/{toBnDigits(quizDeck.length)}
+                        </span>
+                        <span className="text-[var(--accent-sage)]">
+                          ✓ {toBnDigits(quizCorrectCount)}
+                        </span>
+                        <span className="text-[var(--accent-terracotta)]">
+                          ✕ {toBnDigits(quizWrongCount)}
+                        </span>
+                      </div>
+                      <span className="font-sans text-[var(--text-secondary)]">
+                        {currentQuizItem.record.subjectNameBn} · {currentQuizItem.record.chapterNameBn} · টাইপ{' '}
+                        {toBnDigits(currentQuizItem.record.typeDisplayNumber)}
+                      </span>
+                    </div>
+
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--accent-amber)] transition-all duration-200"
+                        style={{
+                          width: `${Math.round(
+                            ((quizIdx + (quizPicked !== null ? 1 : 0)) / Math.max(1, quizDeck.length)) * 100
+                          )}%`,
+                        }}
+                      />
+                    </div>
+
+                    {(() => {
+                      const parsed = extractQuestionSourceTag(currentQuizItem.shuffledQuestion);
+                      const tags = splitSourceTagItems(parsed.sourceTag);
+                      return (
+                        <div className="space-y-2">
+                          {tags.length > 0 && (
+                            <div className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-amber)]">
+                              <span>বিগত বছর:</span>
+                              <span className="font-mono">{tags.join(' · ')}</span>
+                            </div>
+                          )}
+                          <div className="text-[17px] font-semibold leading-relaxed text-[var(--text-primary)]">
+                            <MathText text={parsed.cleanPrompt} />
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    <div className="space-y-2.5">
+                      {currentQuizItem.shuffledQuestion.options.map((opt, oIdx) => {
+                        const answered = quizPicked !== null;
+                        const isSelected = quizPicked === oIdx;
+                        const isRight = oIdx === currentQuizItem.shuffledQuestion.correctIndex;
+                        let cls =
+                          'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]';
+                        if (answered) {
+                          if (isRight) {
+                            cls =
+                              'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--text-primary)]';
+                          } else if (isSelected && !isRight) {
+                            cls =
+                              'border-[var(--accent-terracotta)] bg-[var(--accent-terracotta-soft)] text-[var(--text-primary)]';
+                          } else {
+                            cls =
+                              'border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--text-muted)] opacity-75';
+                          }
+                        }
+                        return (
+                          <button
+                            key={oIdx}
+                            type="button"
+                            disabled={answered}
+                            onClick={() => handleQuizSelect(oIdx)}
+                            className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-[15.5px] transition-colors ${
+                              answered ? 'cursor-default' : 'cursor-pointer'
+                            } ${cls}`}
+                          >
+                            <span className="flex items-center gap-3 min-w-0">
+                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 font-mono text-xs font-bold">
+                                {OPTION_LETTERS_BN[oIdx] ?? toBnDigits(oIdx + 1)}
+                              </span>
+                              <MathText text={opt} />
+                            </span>
+                            {answered && isRight && (
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" />
+                            )}
+                            {answered && isSelected && !isRight && (
+                              <XCircle className="h-4 w-4 shrink-0 text-[var(--accent-terracotta)]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {quizPicked !== null && (
+                      <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-xs leading-relaxed text-[var(--text-secondary)] space-y-1.5">
+                        <div className="text-sm font-semibold">
+                          {quizPicked === currentQuizItem.shuffledQuestion.correctIndex ? (
+                            <span className="text-[var(--accent-sage)]">✓ সঠিক উত্তর!</span>
+                          ) : (
+                            <span className="text-[var(--accent-terracotta)]">
+                              ✕ ভুল হয়েছে — নিচের ব্যাখ্যা দেখে নাও।
+                            </span>
+                          )}
+                        </div>
+                        <div className="border-t border-[var(--border-hairline)] pt-2">
+                          <strong className="text-[var(--text-primary)]">সূত্র: </strong>
+                          <MathText text={currentQuizItem.shuffledQuestion.explanation.formulaUsed} />
+                        </div>
+                        <div>
+                          <strong className="text-[var(--text-primary)]">ব্যাখ্যা: </strong>
+                          <MathText text={currentQuizItem.shuffledQuestion.explanation.whyThisValue} />
+                        </div>
+                        {currentQuizItem.shuffledQuestion.explanation.steps.length > 0 && (
+                          <ul className="list-disc space-y-0.5 pl-4">
+                            {currentQuizItem.shuffledQuestion.explanation.steps.map((st, sIdx) => (
+                              <li key={sIdx}>
+                                <MathText text={st} />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuizActive(false);
+                            setQuizPicked(null);
+                          }}
+                          className="min-h-[40px] rounded-lg border border-[var(--border-hairline)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                        >
+                          তালিকায় ফেরো
+                        </button>
+                        <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
+                          শর্টকাট: ১–৪ উত্তর · Enter পরবর্তী
+                        </span>
+                      </div>
+
+                      {quizPicked !== null && (
+                        <button
+                          type="button"
+                          onClick={handleQuizNext}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                        >
+                          <span>
+                            {quizIdx + 1 < quizDeck.length ? 'পরবর্তী প্রশ্ন' : 'কুইজ ফলাফল'}
+                          </span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : null
               ) : (
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -759,23 +1062,37 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
                       })}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={toggleRevealAllBookmarks}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
-                    >
-                      {allBookmarksRevealed ? (
-                        <>
-                          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>সব উত্তর লুকাও</span>
-                        </>
-                      ) : (
-                        <>
-                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>সব উত্তর দেখাও</span>
-                        </>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {filteredBookmarks.length > 0 && (
+                        <button
+                          type="button"
+                          data-testid="start-bookmark-quiz-btn"
+                          onClick={startBookmarkQuiz}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-3.5 py-1 text-xs font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer tabular-nums"
+                        >
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>কুইজ দাও ({toBnDigits(filteredBookmarks.length)})</span>
+                        </button>
                       )}
-                    </button>
+
+                      <button
+                        type="button"
+                        onClick={toggleRevealAllBookmarks}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                      >
+                        {allBookmarksRevealed ? (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>সব উত্তর লুকাও</span>
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>সব উত্তর দেখাও</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   {filteredBookmarks.length === 0 ? (

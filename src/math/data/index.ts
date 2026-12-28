@@ -53,6 +53,7 @@ import {
 } from './p2_ch05_binomial';
 import { MATH_DRAWER_ENRICHMENTS_A } from './drawer_summaries_a';
 import { MATH_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
+import { MATH_EXTRA_REFERENCE_TABLES } from './reference_tables_complete';
 
 /**
  * Plug-and-play Higher Math Chapter Registry.
@@ -99,10 +100,11 @@ const MATH_DRAWER_ENRICHMENTS = {
 
 export const MATH_TYPES: readonly MathTypeItem[] = RAW_MATH_TYPES.map((item) => {
   const extra = MATH_DRAWER_ENRICHMENTS[item.id];
-  if (!extra) return item;
+  const fallbackTable = MATH_EXTRA_REFERENCE_TABLES[item.id];
+  if (!extra && !fallbackTable) return item;
   return {
     ...item,
-    mustKnowSummary: item.mustKnowSummary ?? extra.mustKnowSummary,
-    referenceTable: item.referenceTable ?? extra.referenceTable,
+    mustKnowSummary: item.mustKnowSummary ?? extra?.mustKnowSummary,
+    referenceTable: item.referenceTable ?? extra?.referenceTable ?? fallbackTable,
   };
 });

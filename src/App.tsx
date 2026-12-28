@@ -3,8 +3,6 @@ import { Atom, FlaskConical, Loader2, Moon, Sigma, Sun } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { SubjectHub } from './components/SubjectHub';
-import { MockHistoryModal } from './engine/components/MockHistoryModal';
-import { MockTestModal } from './engine/components/MockTestModal';
 import type { StudySubjectId, StudyTheme } from './engine/types';
 import {
   loadMockHistory,
@@ -22,6 +20,12 @@ type AppView = 'home' | StudySubjectId;
 const PhysicsModule = lazy(() => import('./physics/PhysicsModule'));
 const ChemistryModule = lazy(() => import('./chemistry/ChemistryModule'));
 const MathModule = lazy(() => import('./math/MathModule'));
+const MockTestModal = lazy(() =>
+  import('./engine/components/MockTestModal').then((m) => ({ default: m.MockTestModal }))
+);
+const MockHistoryModal = lazy(() =>
+  import('./engine/components/MockHistoryModal').then((m) => ({ default: m.MockHistoryModal }))
+);
 
 const ALL_SUBJECTS: readonly StudySubjectId[] = ['physics', 'chemistry', 'math'] as const;
 
@@ -233,7 +237,9 @@ export default function App() {
       </header>
 
       <SubjectHub
+        theme={theme}
         historyCount={historyCount}
+        onSetTheme={setTheme}
         onOpenSubject={handleOpenSubject}
         onOpenCombinedMock={() => setHubMockOpen(true)}
         onOpenHistory={() => {
@@ -246,33 +252,41 @@ export default function App() {
         ভার্সিটি &apos;A&apos; ইউনিট মাস্টার · পদার্থবিজ্ঞান · রসায়ন · উচ্চতর গণিত · JnU · JU · RU · GST · SUST · CU · ১০০% অফলাইন
       </footer>
 
-      <MockTestModal
-        isOpen={hubMockOpen}
-        defaultSubjects={ALL_SUBJECTS}
-        currentSubject={null}
-        soundEnabled={true}
-        onJumpToWeakType={(chapterId, typeId, targetSubject) => {
-          if (targetSubject) {
-            handleNavigateToSubjectType(targetSubject, chapterId, typeId);
-          }
-        }}
-        onOpenHistory={(examId) => {
-          setHubMockOpen(false);
-          setHubHistoryExamId(examId ?? null);
-          setHubHistoryOpen(true);
-        }}
-        onClose={() => setHubMockOpen(false)}
-      />
+      {hubMockOpen && (
+        <Suspense fallback={null}>
+          <MockTestModal
+            isOpen={hubMockOpen}
+            defaultSubjects={ALL_SUBJECTS}
+            currentSubject={null}
+            soundEnabled={true}
+            onJumpToWeakType={(chapterId, typeId, targetSubject) => {
+              if (targetSubject) {
+                handleNavigateToSubjectType(targetSubject, chapterId, typeId);
+              }
+            }}
+            onOpenHistory={(examId) => {
+              setHubMockOpen(false);
+              setHubHistoryExamId(examId ?? null);
+              setHubHistoryOpen(true);
+            }}
+            onClose={() => setHubMockOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <MockHistoryModal
-        isOpen={hubHistoryOpen}
-        initialExamId={hubHistoryExamId}
-        onJumpToType={(chapterId, typeId, targetSubject) => {
-          setHubHistoryOpen(false);
-          handleNavigateToSubjectType(targetSubject, chapterId, typeId);
-        }}
-        onClose={() => setHubHistoryOpen(false)}
-      />
+      {hubHistoryOpen && (
+        <Suspense fallback={null}>
+          <MockHistoryModal
+            isOpen={hubHistoryOpen}
+            initialExamId={hubHistoryExamId}
+            onJumpToType={(chapterId, typeId, targetSubject) => {
+              setHubHistoryOpen(false);
+              handleNavigateToSubjectType(targetSubject, chapterId, typeId);
+            }}
+            onClose={() => setHubHistoryOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <OfflineIndicator />
     </div>

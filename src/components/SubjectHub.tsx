@@ -1,20 +1,29 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Atom,
   CheckCircle2,
   ClipboardCheck,
+  Download,
   FlaskConical,
   History,
   Sigma,
+  Upload,
 } from 'lucide-react';
 import { SUBJECT_DIRECTORY, type SyllabusChapter } from '../data/subjects';
 import { SUBJECT_SUMMARY_STATS } from '../data/subjectStats';
-import type { StudySubjectId } from '../engine/types';
+import type { StudySubjectId, StudyTheme } from '../engine/types';
 import { toBnDigits } from '../engine/utils/bn';
+import {
+  applyFullAppBackup,
+  buildFullAppBackupJson,
+  parseFullAppBackupJson,
+} from '../engine/utils/storage';
 
 interface SubjectHubProps {
+  theme: StudyTheme;
   historyCount: number;
+  onSetTheme: (theme: StudyTheme) => void;
   onOpenSubject: (subject: StudySubjectId, chapterId?: string) => void;
   onOpenCombinedMock: () => void;
   onOpenHistory: () => void;
@@ -72,12 +81,18 @@ const MATH_CHAPTER_ROUTE: Record<string, string> = {
 };
 
 export const SubjectHub: React.FC<SubjectHubProps> = ({
+  theme,
   historyCount,
+  onSetTheme,
   onOpenSubject,
   onOpenCombinedMock,
   onOpenHistory,
 }) => {
   const [previewSubject, setPreviewSubject] = useState<StudySubjectId>('physics');
+  const [backupNotice, setBackupNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
+    null
+  );
+  const fullBackupInputRef = useRef<HTMLInputElement | null>(null);
 
   const phyStats = SUBJECT_SUMMARY_STATS.physics;
   const chemStats = SUBJECT_SUMMARY_STATS.chemistry;
@@ -92,6 +107,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
   const paper2 = activeDir.chapters.filter((c) => c.paper === 2);
 
   const handleChapterClick = (subjectId: StudySubjectId, ch: SyllabusChapter) => {
+    if (ch.status !== 'ready') return;
     if (subjectId === 'chemistry' && ch.chemChapterId && CHEM_CHAPTER_ROUTE[ch.chemChapterId]) {
       onOpenSubject('chemistry', CHEM_CHAPTER_ROUTE[ch.chemChapterId]);
       return;
@@ -104,7 +120,48 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
       onOpenSubject('math', MATH_CHAPTER_ROUTE[ch.id]);
       return;
     }
-    onOpenSubject(subjectId);
+  };
+
+  const handleExportFullBackup = () => {
+    const json = buildFullAppBackupJson({ theme });
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `varsity-a-unit-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setBackupNotice({
+      kind: 'ok',
+      text: 'সম্পূর্ণ অ্যাপের ব্যাকআপ (৩ বিষয় + হিস্ট্রি + বুকমার্ক) ডাউনলোড হয়েছে।',
+    });
+  };
+
+  const handleImportFullBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = typeof reader.result === 'string' ? reader.result : '';
+      const parsed = parseFullAppBackupJson(raw);
+      if (!parsed.ok) {
+        setBackupNotice({ kind: 'err', text: parsed.error });
+      } else {
+        applyFullAppBackup(parsed.data);
+        onSetTheme(parsed.data.theme);
+        setBackupNotice({
+          kind: 'ok',
+          text: 'সম্পূর্ণ ব্যাকআপ (৩ বিষয়, মক হিস্ট্রি ও বুকমার্ক) সফলভাবে রিস্টোর হয়েছে!',
+        });
+      }
+    };
+    reader.onerror = () => {
+      setBackupNotice({ kind: 'err', text: 'ব্যাকআপ ফাইলটি পড়া যায়নি।' });
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   return (
@@ -333,11 +390,13 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
                   <button
                     key={ch.id}
                     type="button"
+                    disabled={!isReady}
+                    title={!isReady ? 'এই অধ্যায়টি এখনো যুক্ত হয়নি — শীঘ্রই আসছে' : undefined}
                     onClick={() => handleChapterClick(activeDir.id, ch)}
-                    className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
+                    className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-150 ${
                       isReady
-                        ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] hover:bg-[var(--bg-hover)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 hover:bg-[var(--bg-hover)]'
+                        ? 'cursor-pointer border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] hover:bg-[var(--bg-hover)]'
+                        : 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 opacity-65'
                     }`}
                   >
                     <div className="min-w-0">
@@ -387,11 +446,13 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
                   <button
                     key={ch.id}
                     type="button"
+                    disabled={!isReady}
+                    title={!isReady ? 'এই অধ্যায়টি এখনো যুক্ত হয়নি — শীঘ্রই আসছে' : undefined}
                     onClick={() => handleChapterClick(activeDir.id, ch)}
-                    className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
+                    className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-150 ${
                       isReady
-                        ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] hover:bg-[var(--bg-hover)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 hover:bg-[var(--bg-hover)]'
+                        ? 'cursor-pointer border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] hover:bg-[var(--bg-hover)]'
+                        : 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 opacity-65'
                     }`}
                   >
                     <div className="min-w-0">
@@ -421,6 +482,66 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
                 );
               })}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Complete Unified App Backup / Restore Strip */}
+      <section
+        aria-label="সম্পূর্ণ অ্যাপ ব্যাকআপ ও রিস্টোর"
+        className="mt-8 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:p-5"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">
+              সম্পূর্ণ অ্যাপ ব্যাকআপ ও রিস্টোর (১ ক্লিকে সব ডেটা)
+            </h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              পদার্থবিজ্ঞান, রসায়ন ও উচ্চতর গণিতের সব প্রগ্রেস, ভুলের খাতা, মক টেস্ট হিস্ট্রি ও বুকমার্কড প্রশ্ন এক ফাইলে সংরক্ষণ করো।
+            </p>
+            {backupNotice && (
+              <p
+                data-testid="hub-backup-notice"
+                className={`mt-1.5 text-xs font-semibold ${
+                  backupNotice.kind === 'ok'
+                    ? 'text-[var(--accent-sage)]'
+                    : 'text-[var(--accent-terracotta)]'
+                }`}
+              >
+                {backupNotice.text}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="hub-full-backup-export"
+              onClick={handleExportFullBackup}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-sage)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>সম্পূর্ণ ব্যাকআপ এক্সপোর্ট</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="hub-full-backup-import"
+              onClick={() => fullBackupInputRef.current?.click()}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
+            >
+              <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>ব্যাকআপ রিস্টোর</span>
+            </button>
+
+            <input
+              ref={fullBackupInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImportFullBackup}
+              className="hidden"
+              aria-label="সম্পূর্ণ অ্যাপ ব্যাকআপ JSON ইমপোর্ট"
+            />
           </div>
         </div>
       </section>

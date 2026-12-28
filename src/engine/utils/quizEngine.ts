@@ -134,6 +134,8 @@ export interface MockTestQuestionItem {
 export interface MockTestBuildOptions {
   scope: 'all' | 'active';
   activeChapterId: string | null;
+  /** Optional explicit multi-chapter whitelist (overrides scope/activeChapterId when non-empty) */
+  chapterIds?: readonly string[];
   chapters: readonly ChapterMeta[];
   types: readonly StudyTypeItem[];
   getDeckForType: (typeId: number) => GeneratedQuestion[];
@@ -155,6 +157,7 @@ export function buildMockTestQuestions(options: MockTestBuildOptions): MockTestQ
   const {
     scope,
     activeChapterId,
+    chapterIds,
     chapters,
     types,
     getDeckForType,
@@ -169,10 +172,13 @@ export function buildMockTestQuestions(options: MockTestBuildOptions): MockTestQ
   }
 
   const chapterMap = new Map(chapters.map((c) => [c.id, c]));
-  const eligibleChapters =
-    scope === 'active' && activeChapterId
-      ? chapters.filter((c) => c.id === activeChapterId)
-      : [...chapters];
+  const explicitChapterSet =
+    chapterIds && chapterIds.length > 0 ? new Set(chapterIds) : null;
+  const eligibleChapters = explicitChapterSet
+    ? chapters.filter((c) => explicitChapterSet.has(c.id))
+    : scope === 'active' && activeChapterId
+    ? chapters.filter((c) => c.id === activeChapterId)
+    : [...chapters];
 
   if (eligibleChapters.length === 0) return [];
 
@@ -255,6 +261,7 @@ export interface MultiSubjectMockSource {
   getDeckForType: (typeId: number) => GeneratedQuestion[];
   scope?: 'all' | 'active';
   activeChapterId?: string | null;
+  chapterIds?: readonly string[];
   typeIds?: readonly number[];
   seenSignatures?: ReadonlySet<string>;
 }
@@ -281,6 +288,7 @@ export function buildMultiSubjectMockTestQuestions(
     const items = buildMockTestQuestions({
       scope: src.scope ?? 'all',
       activeChapterId: src.activeChapterId ?? null,
+      chapterIds: src.chapterIds,
       chapters: src.chapters,
       types: src.types,
       getDeckForType: src.getDeckForType,

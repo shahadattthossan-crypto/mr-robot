@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Atom,
   Bookmark,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Eraser,
   ExternalLink,
@@ -23,6 +25,7 @@ import {
 } from 'lucide-react';
 import {
   loadSubjectBundle,
+  READY_CHAPTERS_INDEX,
   SUBJECT_LABELS_BN,
   SUBJECT_STORAGE_PREFIX,
   SUBJECT_SUMMARY_STATS,
@@ -213,6 +216,10 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
 
   const [selectedSubjects, setSelectedSubjects] = useState<StudySubjectId[]>(initialSubjects);
   const [scope, setScope] = useState<'all' | 'active'>('all');
+  const [selectedChaptersBySubject, setSelectedChaptersBySubject] = useState<
+    Record<StudySubjectId, string[]>
+  >({ physics: [], chemistry: [], math: [] });
+  const [chapterPickerOpen, setChapterPickerOpen] = useState(false);
   const [selectedTypeIds, setSelectedTypeIds] = useState<number[]>([]);
   const [selectedPresetId, setSelectedPresetId] = useState<string>(() =>
     defaultPresetForCount(initialSubjects.length)
@@ -233,6 +240,8 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
   const [remainingSec, setRemainingSec] = useState(MOCK_TEST_DURATION_SECONDS);
   const [showReview, setShowReview] = useState(false);
   const [savedExamRecord, setSavedExamRecord] = useState<MockExamHistoryRecord | null>(null);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+  const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
 
   const endTimestampRef = useRef<number>(0);
   const examStartedAtRef = useRef<number>(0);
@@ -247,6 +256,8 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
     if (!isOpen) return;
     setSelectedSubjects(initialSubjects);
     setScope('all');
+    setSelectedChaptersBySubject({ physics: [], chemistry: [], math: [] });
+    setChapterPickerOpen(false);
     setSelectedTypeIds([]);
     setSelectedPresetId(defaultPresetForCount(initialSubjects.length));
     setSeenMap(loadMockSeenMap());
@@ -261,6 +272,8 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
     setRemainingSec(MOCK_TEST_DURATION_SECONDS);
     setShowReview(false);
     setSavedExamRecord(null);
+    setExitConfirmOpen(false);
+    setSubmitConfirmOpen(false);
     questionTimesMsRef.current = {};
     submittedRef.current = false;
   }, [isOpen, initialSubjects]);
@@ -348,6 +361,42 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       prev.includes(typeId) ? prev.filter((id) => id !== typeId) : [...prev, typeId]
     );
   };
+
+  const handleToggleChapterChoice = (subj: StudySubjectId, chapterId: string) => {
+    setSelectedChaptersBySubject((prev) => {
+      const list = prev[subj];
+      const nextList = list.includes(chapterId)
+        ? list.filter((id) => id !== chapterId)
+        : [...list, chapterId];
+      return { ...prev, [subj]: nextList };
+    });
+    if (subj === currentSubject) {
+      setScope('all');
+      setSelectedTypeIds([]);
+    }
+  };
+
+  const handleClearSubjectChapters = (subj: StudySubjectId) => {
+    setSelectedChaptersBySubject((prev) => ({ ...prev, [subj]: [] }));
+  };
+
+  const totalCustomChaptersSelected = useMemo(
+    () =>
+      selectedSubjects.reduce(
+        (sum, subj) => sum + (selectedChaptersBySubject[subj]?.length ?? 0),
+        0
+      ),
+    [selectedSubjects, selectedChaptersBySubject]
+  );
+
+  const requestCloseModal = useCallback(() => {
+    if (phase === 'running') {
+      setSubmitConfirmOpen(false);
+      setExitConfirmOpen(true);
+    } else {
+      onClose();
+    }
+  }, [phase, onClose]);
 
   const handleToggleQuestionBookmark = useCallback(
     (item: MockTestQuestionItem) => {
@@ -445,6 +494,8 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       setSavedExamRecord(record);
 
       playStudyCue('complete', soundEnabled);
+      setExitConfirmOpen(false);
+      setSubmitConfirmOpen(false);
       setPhase('results');
     },
     [
@@ -473,18 +524,86 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
     return () => window.clearInterval(interval);
   }, [isOpen, phase, items, answers, submitExam]);
 
+  // Keyboard shortcuts: safe Esc confirmation + 1-4 answer, ArrowLeft/ArrowRight nav, 0/Backspace skip, B bookmark
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (phase === 'running') {
+          if (exitConfirmOpen) {
+            setExitConfirmOpen(false);
+          } else if (submitConfirmOpen) {
+            setSubmitConfirmOpen(false);
+          } else {
+            setExitConfirmOpen(true);
+          }
+        } else {
+          onClose();
+        }
+        return;
+      }
+
+      if (phase !== 'running' || exitConfirmOpen || submitConfirmOpen) return;
+      const activeItem = items[currentIdx];
+      if (!activeItem) return;
+
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < activeItem.question.options.length) {
+          e.preventDefault();
+          setAnswers((prev) => ({ ...prev, [currentIdx]: idx }));
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (currentIdx > 0) {
+          e.preventDefault();
+          navigateToQuestion(currentIdx - 1);
+        }
+      } else if (e.key === 'ArrowRight') {
+        if (currentIdx + 1 < items.length) {
+          e.preventDefault();
+          navigateToQuestion(currentIdx + 1);
+        }
+      } else if (e.key === '0' || e.key === 'Backspace') {
+        if (answers[currentIdx] !== null && answers[currentIdx] !== undefined) {
+          e.preventDefault();
+          setAnswers((prev) => ({ ...prev, [currentIdx]: null }));
+        }
+      } else if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        handleToggleQuestionBookmark(activeItem);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [
+    isOpen,
+    phase,
+    exitConfirmOpen,
+    submitConfirmOpen,
+    items,
+    currentIdx,
+    answers,
+    navigateToQuestion,
+    handleToggleQuestionBookmark,
+    onClose,
+  ]);
 
   const computeScopeLabel = (chosenSubjects: StudySubjectId[]): string => {
     if (chosenSubjects.length === 1) {
-      const subjLabel = SUBJECT_LABELS_BN[chosenSubjects[0]];
+      const subj = chosenSubjects[0];
+      const subjLabel = SUBJECT_LABELS_BN[subj];
+      const customIds = selectedChaptersBySubject[subj] ?? [];
+      if (customIds.length > 0) {
+        if (customIds.length === 1) {
+          const chName =
+            READY_CHAPTERS_INDEX[subj].find((c) => c.id === customIds[0])?.nameBn ??
+            chapters.find((c) => c.id === customIds[0])?.nameBn ??
+            '১ অধ্যায়';
+          return `${subjLabel} · ${chName}`;
+        }
+        return `${subjLabel} · নির্বাচিত ${toBnDigits(customIds.length)} অধ্যায়`;
+      }
       if (canUseActiveChapterScope && scope === 'active' && activeChapter) {
         if (selectedTypeIds.length > 0) {
           const typeNums = selectedTypeIds
@@ -496,10 +615,15 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       }
       return `${subjLabel} · সব অধ্যায়`;
     }
+    const customTotal = chosenSubjects.reduce(
+      (sum, s) => sum + (selectedChaptersBySubject[s]?.length ?? 0),
+      0
+    );
+    const suffix = customTotal > 0 ? ` (নির্বাচিত ${toBnDigits(customTotal)} অধ্যায়)` : '';
     if (chosenSubjects.length === 2) {
-      return `${SUBJECT_LABELS_BN[chosenSubjects[0]]} + ${SUBJECT_LABELS_BN[chosenSubjects[1]]}`;
+      return `${SUBJECT_LABELS_BN[chosenSubjects[0]]} + ${SUBJECT_LABELS_BN[chosenSubjects[1]]}${suffix}`;
     }
-    return "৩ বিষয় পূর্ণাঙ্গ 'A' ইউনিট";
+    return `৩ বিষয় পূর্ণাঙ্গ 'A' ইউনিট${suffix}`;
   };
 
   const startMockTest = async () => {
@@ -521,14 +645,18 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       types.length > 0
     ) {
       const effectiveScope = canUseActiveChapterScope ? scope : 'all';
+      const customChapterIds = selectedChaptersBySubject[currentSubject] ?? [];
       const built = buildMockTestQuestions({
         scope: effectiveScope,
         activeChapterId: activeChapter?.id ?? null,
+        chapterIds: customChapterIds.length > 0 ? customChapterIds : undefined,
         chapters,
         types,
         getDeckForType,
         typeIds:
-          effectiveScope === 'active' && selectedTypeIds.length > 0
+          customChapterIds.length === 0 &&
+          effectiveScope === 'active' &&
+          selectedTypeIds.length > 0
             ? selectedTypeIds
             : undefined,
         seenSignatures: new Set(latestSeen[currentSubject]),
@@ -572,6 +700,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       const loadedSources: MultiSubjectMockSource[] = await Promise.all(
         chosenSubjects.map(async (subj) => {
           const seenSet = new Set(latestSeen[subj]);
+          const customChapterIds = selectedChaptersBySubject[subj] ?? [];
           if (
             subj === currentSubject &&
             getDeckForType &&
@@ -585,6 +714,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
               types,
               getDeckForType,
               scope: 'all' as const,
+              chapterIds: customChapterIds.length > 0 ? customChapterIds : undefined,
               seenSignatures: seenSet,
             };
           }
@@ -596,6 +726,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
             types: bundle.types,
             getDeckForType: bundle.getDeckForType,
             scope: 'all' as const,
+            chapterIds: customChapterIds.length > 0 ? customChapterIds : undefined,
             seenSignatures: seenSet,
           };
         })
@@ -720,7 +851,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
       aria-modal="true"
       aria-labelledby="study-mock-title"
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
+      <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
           <div className="min-w-0">
@@ -752,7 +883,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestCloseModal}
               aria-label="মক টেস্ট বন্ধ করো"
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
             >
@@ -839,92 +970,196 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                     অধ্যায় ও টাইপ পরিসর ({SUBJECT_LABELS_BN[currentSubject!]})
                   </h3>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setScope('all');
-                        setSelectedTypeIds([]);
-                      }}
-                      className={`rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
-                        scope === 'all'
-                          ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)]'
-                      }`}
-                    >
-                      <div className="text-sm font-bold text-[var(--text-primary)]">
-                        সব অধ্যায় (সুষম বণ্টন)
-                      </div>
-                      <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                        সব {toBnDigits(chapters.length)}টি অধ্যায় থেকে সমানুপাতিক প্রশ্ন
-                      </div>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setScope('all');
+                          setSelectedTypeIds([]);
+                          if (currentSubject) handleClearSubjectChapters(currentSubject);
+                        }}
+                        className={`rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
+                          scope === 'all' &&
+                          (currentSubject
+                            ? (selectedChaptersBySubject[currentSubject]?.length ?? 0) === 0
+                            : true)
+                            ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]'
+                            : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)]'
+                        }`}
+                      >
+                        <div className="text-sm font-bold text-[var(--text-primary)]">
+                          সব অধ্যায় (সুষম বণ্টন)
+                        </div>
+                        <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                          সব {toBnDigits(chapters.length)}টি অধ্যায় থেকে সমানুপাতিক প্রশ্ন
+                        </div>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setScope('active')}
-                      data-testid="mock-scope-active-chapter"
-                      className={`rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
-                        scope === 'active'
-                          ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)]'
-                      }`}
-                    >
-                      <div className="text-sm font-bold text-[var(--text-primary)]">
-                        শুধু বর্তমান অধ্যায় (অথবা নির্দিষ্ট টাইপ)
-                      </div>
-                      <div className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                        {activeChapter?.nameBn}
-                      </div>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setScope('active');
+                          if (currentSubject) handleClearSubjectChapters(currentSubject);
+                        }}
+                        data-testid="mock-scope-active-chapter"
+                        className={`rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
+                          scope === 'active' &&
+                          (currentSubject
+                            ? (selectedChaptersBySubject[currentSubject]?.length ?? 0) === 0
+                            : true)
+                            ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]'
+                            : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)]'
+                        }`}
+                      >
+                        <div className="text-sm font-bold text-[var(--text-primary)]">
+                          শুধু বর্তমান অধ্যায় (অথবা নির্দিষ্ট টাইপ)
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                          {activeChapter?.nameBn}
+                        </div>
+                      </button>
+                    </div>
+
+                    {/* Optional Type-wise Picker when active chapter is selected */}
+                    {scope === 'active' &&
+                      (currentSubject
+                        ? (selectedChaptersBySubject[currentSubject]?.length ?? 0) === 0
+                        : true) &&
+                      activeChapterTypes.length > 1 && (
+                        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                              টাইপ নির্বাচন (ঐচ্ছিক):{' '}
+                              <strong className="text-[var(--text-primary)]">
+                                {selectedTypeIds.length === 0
+                                  ? `সব ${toBnDigits(activeChapterTypes.length)}টি টাইপ`
+                                  : `${toBnDigits(selectedTypeIds.length)}টি টাইপ নির্বাচিত`}
+                              </strong>
+                            </span>
+                            {selectedTypeIds.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedTypeIds([])}
+                                className="text-xs font-semibold text-[var(--accent-sage)] hover:underline cursor-pointer"
+                              >
+                                সব টাইপ নাও
+                              </button>
+                            )}
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {activeChapterTypes.map((t) => {
+                              const picked = selectedTypeIds.includes(t.id);
+                              const num = getDisplayTypeNumber(currentSubject!, t.id);
+                              return (
+                                <button
+                                  key={t.id}
+                                  type="button"
+                                  aria-pressed={picked}
+                                  onClick={() => handleToggleTypeChip(t.id)}
+                                  className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                                    picked
+                                      ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                                      : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                  }`}
+                                >
+                                  টাইপ {toBnDigits(num)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                   </div>
+                )}
 
-                  {/* Optional Type-wise Picker when active chapter is selected */}
-                  {scope === 'active' && activeChapterTypes.length > 1 && (
-                    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                          টাইপ নির্বাচন (ঐচ্ছিক):{' '}
-                          <strong className="text-[var(--text-primary)]">
-                            {selectedTypeIds.length === 0
-                              ? `সব ${toBnDigits(activeChapterTypes.length)}টি টাইপ`
-                              : `${toBnDigits(selectedTypeIds.length)}টি টাইপ নির্বাচিত`}
-                          </strong>
+                {/* Collapsible Multi-Chapter Custom Picker (works for 1, 2, or 3 subjects!) */}
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                  <button
+                    type="button"
+                    data-testid="mock-multi-chapter-toggle"
+                    aria-expanded={chapterPickerOpen}
+                    onClick={() => setChapterPickerOpen((v) => !v)}
+                    className="flex min-h-[42px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] rounded-xl transition-colors cursor-pointer"
+                  >
+                    <span>
+                      নির্দিষ্ট অধ্যায় বাছাই করো (ঐচ্ছিক · একাধিক অধ্যায়)
+                      {totalCustomChaptersSelected > 0 && (
+                        <span className="ml-2 rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
+                          {toBnDigits(totalCustomChaptersSelected)} অধ্যায় নির্বাচিত
                         </span>
-                        {selectedTypeIds.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedTypeIds([])}
-                            className="text-xs font-semibold text-[var(--accent-sage)] hover:underline cursor-pointer"
-                          >
-                            সব টাইপ নাও
-                          </button>
-                        )}
-                      </div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {activeChapterTypes.map((t) => {
-                          const picked = selectedTypeIds.includes(t.id);
-                          const num = getDisplayTypeNumber(currentSubject!, t.id);
-                          return (
-                            <button
-                              key={t.id}
-                              type="button"
-                              aria-pressed={picked}
-                              onClick={() => handleToggleTypeChip(t.id)}
-                              className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                                picked
-                                  ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
-                                  : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                              }`}
-                            >
-                              টাইপ {toBnDigits(num)}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      )}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform ${
+                        chapterPickerOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {chapterPickerOpen && (
+                    <div
+                      data-testid="mock-multi-chapter-panel"
+                      className="space-y-3 border-t border-[var(--border-hairline)] px-3.5 py-3"
+                    >
+                      <p className="text-[11px] text-[var(--text-secondary)]">
+                        কোনো অধ্যায় টিক না দিলে ওই বিষয়ের সব অধ্যায় থেকে প্রশ্ন নেওয়া হবে।
+                      </p>
+                      {selectedSubjects.map((subj) => {
+                        const subjChapters = READY_CHAPTERS_INDEX[subj];
+                        const pickedList = selectedChaptersBySubject[subj] ?? [];
+                        return (
+                          <div key={subj} className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
+                                <span className="text-[var(--accent-sage)]">
+                                  {SUBJECT_ICON[subj]}
+                                </span>
+                                <span>{SUBJECT_LABELS_BN[subj]}</span>
+                                <span className="font-normal text-[var(--text-muted)] tabular-nums">
+                                  (
+                                  {pickedList.length === 0
+                                    ? `সব ${toBnDigits(subjChapters.length)} অধ্যায়`
+                                    : `${toBnDigits(pickedList.length)}/${toBnDigits(subjChapters.length)}`}
+                                  )
+                                </span>
+                              </span>
+                              {pickedList.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleClearSubjectChapters(subj)}
+                                  className="text-[11px] font-semibold text-[var(--accent-sage)] hover:underline cursor-pointer"
+                                >
+                                  সব অধ্যায় নাও
+                                </button>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {subjChapters.map((ch) => {
+                                const isPicked = pickedList.includes(ch.id);
+                                return (
+                                  <button
+                                    key={ch.id}
+                                    type="button"
+                                    aria-pressed={isPicked}
+                                    data-testid={`mock-ch-chip-${subj}-${ch.id}`}
+                                    onClick={() => handleToggleChapterChoice(subj, ch.id)}
+                                    className={`min-h-[30px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                                      isPicked
+                                        ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] font-semibold text-[var(--accent-sage)]'
+                                        : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                    }`}
+                                  >
+                                    {ch.nameBn}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
-              )}
 
               {/* Step 2: Question Count & Duration Preset */}
               <div>
@@ -1243,18 +1478,112 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   <span>পরেরটি</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
+                <span className="hidden text-[11px] text-[var(--text-muted)] md:inline ml-1">
+                  ১–৪ উত্তর · ←/→ নেভিগেট · B বুকমার্ক
+                </span>
               </div>
 
               <button
                 type="button"
                 data-testid="mock-submit-btn"
-                onClick={() => submitExam(items, answers)}
+                onClick={() => {
+                  setExitConfirmOpen(false);
+                  setSubmitConfirmOpen(true);
+                }}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
               >
                 <Flag className="h-4 w-4" aria-hidden="true" />
                 <span>সাবমিট করো</span>
               </button>
             </div>
+
+            {/* Safe Inline Exit Confirmation Overlay (prevents accidental Esc/X exam loss) */}
+            {exitConfirmOpen && (
+              <div
+                data-testid="mock-exit-confirm"
+                className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[1px]"
+              >
+                <div className="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-5 shadow-2xl space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]">
+                      <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-[var(--text-primary)]">
+                        চলমান মক টেস্ট বন্ধ করতে চাও?
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        এখন বন্ধ করলে তোমার দেওয়া {toBnDigits(answeredCount)}টি উত্তর সেভ হবে না এবং পরীক্ষাটি বাতিল হয়ে যাবে।
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      data-testid="mock-exit-cancel-btn"
+                      onClick={() => setExitConfirmOpen(false)}
+                      className="min-h-[38px] rounded-lg bg-[var(--btn-primary-bg)] px-4 py-1.5 text-xs font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                    >
+                      পরীক্ষা চালিয়ে যাও
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="mock-exit-confirm-btn"
+                      onClick={onClose}
+                      className="min-h-[38px] rounded-lg border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-terracotta)] hover:opacity-90 cursor-pointer"
+                    >
+                      হ্যাঁ, বন্ধ করো
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Safe Inline Submit Confirmation Overlay */}
+            {submitConfirmOpen && (
+              <div
+                data-testid="mock-submit-confirm"
+                className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[1px]"
+              >
+                <div className="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-5 shadow-2xl space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
+                      <Flag className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-[var(--text-primary)]">
+                        পরীক্ষাটি কি সাবমিট করবে?
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] font-mono tabular-nums">
+                        উত্তর দিয়েছ: <strong className="text-[var(--accent-sage)]">{toBnDigits(answeredCount)}টি</strong> · স্কিপ বাকি:{' '}
+                        <strong className="text-[var(--text-primary)]">
+                          {toBnDigits(Math.max(0, items.length - answeredCount))}টি
+                        </strong>{' '}
+                        · সময় বাকি: {formatCountdownMmSs(remainingSec)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      data-testid="mock-submit-cancel-btn"
+                      onClick={() => setSubmitConfirmOpen(false)}
+                      className="min-h-[38px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                    >
+                      ফিরে যাও
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="mock-submit-confirm-btn"
+                      onClick={() => submitExam(items, answers)}
+                      className="min-h-[38px] rounded-lg bg-[var(--btn-primary-bg)] px-4 py-1.5 text-xs font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                    >
+                      নিশ্চিত সাবমিট করো
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         )}
 

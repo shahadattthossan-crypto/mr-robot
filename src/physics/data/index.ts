@@ -62,6 +62,7 @@ import {
 } from './ch211_astronomy';
 import { PHYSICS_DRAWER_ENRICHMENTS_A } from './drawer_summaries_a';
 import { PHYSICS_DRAWER_ENRICHMENTS_B } from './drawer_summaries_b';
+import { PHYSICS_EXTRA_REFERENCE_TABLES } from './reference_tables_complete';
 
 /**
  * Plug-and-play Physics Chapter Registry.
@@ -120,10 +121,11 @@ const PHYSICS_DRAWER_ENRICHMENTS = {
 
 export const PHYSICS_TYPES: readonly PhysicsTypeItem[] = RAW_PHYSICS_TYPES.map((item) => {
   const extra = PHYSICS_DRAWER_ENRICHMENTS[item.id];
-  if (!extra) return item;
+  const fallbackTable = PHYSICS_EXTRA_REFERENCE_TABLES[item.id];
+  if (!extra && !fallbackTable) return item;
   return {
     ...item,
-    mustKnowSummary: item.mustKnowSummary ?? extra.mustKnowSummary,
-    referenceTable: item.referenceTable ?? extra.referenceTable,
+    mustKnowSummary: item.mustKnowSummary ?? extra?.mustKnowSummary,
+    referenceTable: item.referenceTable ?? extra?.referenceTable ?? fallbackTable,
   };
 });

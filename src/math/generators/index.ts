@@ -51,11 +51,12 @@ import {
   P2_CH05_BINOMIAL_GENERATORS,
   P2_CH05_BINOMIAL_SMART_GENERATORS,
 } from './p2_ch05_binomial';
+import { MATH_EXPANDED_LOW_DECK_ADDITIONS } from './expanded_low_deck_additions';
 
 /**
  * Plug-and-play Higher Math Real Varsity Question Deck Registry (Type ID -> generator).
  */
-export const MATH_GENERATORS: Record<number, TypeGenerator> = {
+const BASE_MATH_GENERATORS: Record<number, TypeGenerator> = {
   ...CH01_MATRIX_GENERATORS,
   ...CH02_VECTOR_GENERATORS,
   ...CH03_STRAIGHT_LINE_GENERATORS,
@@ -70,6 +71,28 @@ export const MATH_GENERATORS: Record<number, TypeGenerator> = {
   ...CH06_CONICS_GENERATORS,
   ...CH07_INVERSE_TRIG_GENERATORS,
 };
+
+function mergeExpandedAdditions(
+  base: Record<number, TypeGenerator>
+): Record<number, TypeGenerator> {
+  const merged: Record<number, TypeGenerator> = {};
+  for (const [idStr, gen] of Object.entries(base)) {
+    const id = Number(idStr);
+    const extras = MATH_EXPANDED_LOW_DECK_ADDITIONS[id];
+    if (extras && extras.length > 0) {
+      merged[id] = () => [
+        ...gen(),
+        ...extras.map((item) => ({ ...item, options: [...item.options] })),
+      ];
+    } else {
+      merged[id] = gen;
+    }
+  }
+  return merged;
+}
+
+export const MATH_GENERATORS: Record<number, TypeGenerator> =
+  mergeExpandedAdditions(BASE_MATH_GENERATORS);
 
 /**
  * Plug-and-play Higher Math 3-Stage Smart Practice Registry (Type ID -> SmartPatternDef[]).
