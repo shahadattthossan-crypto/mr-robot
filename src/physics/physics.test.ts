@@ -20,6 +20,18 @@ import {
   PHYSICS_GENERATORS,
   PHYSICS_SMART_GENERATORS,
 } from './generators';
+import {
+  getPhysicsFullBankChaptersByPaper,
+  PHYSICS_FULL_BANK_REGISTRY,
+} from './fullBank/registry';
+import {
+  buildFullTypeExamItems,
+  buildVarsityExamItems,
+  computeChapterVarsityCounts,
+  evaluateFullTypeExam,
+  extractTargetVarsitiesFromQuestion,
+  formatStopwatchBn,
+} from '../engine/utils/fullTypeExamEngine';
 import { MATH_CHAPTERS, MATH_TYPES } from '../math/data';
 import {
   getMathDeckForType,
@@ -1567,5 +1579,148 @@ test('Audit upgrades: 100% Quick Reference Tables, >=10 MCQs in Chemistry/Math, 
     assert.deepEqual(parsed.data.subjects.math.bookmarkedTypeIds, [40]);
   }
 });
+
+test('Physics Full-MD Question Bank & Stopwatch Type/Varsity Exam engine', async () => {
+  const p1 = getPhysicsFullBankChaptersByPaper(1);
+  const p2 = getPhysicsFullBankChaptersByPaper(2);
+  assert.equal(p1.length, 10);
+  assert.equal(p2.length, 11);
+  assert.equal(PHYSICS_FULL_BANK_REGISTRY.length, 21);
+
+  // All 10 Paper 1 chapters + all 11 Paper 2 chapters = 21/21 full-md chapters (100%)
+  assert.equal(p1.every((c) => c.sourceKind === 'full-md'), true);
+  assert.equal(p2.every((c) => c.sourceKind === 'full-md'), true);
+  const fullMdChapters = PHYSICS_FULL_BANK_REGISTRY.filter((c) => c.sourceKind === 'full-md');
+  assert.equal(fullMdChapters.length, 21);
+
+  const pureAgriCheck = /\b(AGRI(?:\s*GST)?|BAU|SAU|CVASU|BSMRAU|SYLAU|PSTU|KAU|HAU|GAU|BSFMSTU)\b|কৃষি/i;
+  let totalFullMdMcqs = 0;
+
+  for (const meta of fullMdChapters) {
+    const chData = await meta.loadChapter();
+    assert.equal(chData.sourceKind, 'full-md');
+    assert.equal(chData.totalMcqCount, meta.mcqCount, `${meta.chapterId} mcqCount mismatch`);
+    assert.equal(chData.types.length, meta.typeCount, `${meta.chapterId} typeCount mismatch`);
+    totalFullMdMcqs += chData.totalMcqCount;
+
+    const seenChapterSigs = new Set<string>();
+    for (const sec of chData.types) {
+      assert.ok(sec.questions.length >= 1, `${chData.chapterId} empty section ${sec.typeKey}`);
+      for (const q of sec.questions) {
+        assert.ok(!seenChapterSigs.has(q.signature), `Duplicate signature ${q.signature}`);
+        seenChapterSigs.add(q.signature);
+        assert.equal(q.options.length, 4, `${chData.chapterId} ${q.signature} must have 4 options`);
+        assert.ok(q.correctIndex >= 0 && q.correctIndex <= 3, `Invalid correctIndex in ${q.signature}`);
+        assert.ok(q.explanation.whyThisValue.trim().length > 0, `Missing explanation in ${q.signature}`);
+        if (q.sourceTag) {
+          assert.equal(
+            pureAgriCheck.test(q.sourceTag),
+            false,
+            `${chData.chapterId} ${q.signature} leaked Agri tag: ${q.sourceTag}`
+          );
+        }
+        assertValidLatexInText(`${q.signature}.prompt`, q.prompt);
+        q.options.forEach((opt, oi) => assertValidLatexInText(`${q.signature}.opt${oi}`, opt));
+        assertValidLatexInText(`${q.signature}.why`, q.explanation.whyThisValue);
+        q.explanation.steps.forEach((st, si) => assertValidLatexInText(`${q.signature}.step${si}`, st));
+      }
+    }
+
+    // Single-type exam preserves exact count and sequential order
+    const firstType = chData.types[0];
+    const singleItems = buildFullTypeExamItems(chData, [firstType.typeKey], {
+      shuffleQuestions: false,
+    });
+    assert.equal(singleItems.length, firstType.questions.length);
+    assert.equal(singleItems[0].question.signature, firstType.questions[0].signature);
+  }
+  assert.equal(totalFullMdMcqs, 3103);
+
+  // Target Varsity extraction rules (AGRI GST must NEVER match general GST)
+  assert.deepEqual(
+    extractTargetVarsitiesFromQuestion({ prompt: 'Q1', sourceTag: 'AGRI GST 22-23' }),
+    []
+  );
+  assert.deepEqual(
+    extractTargetVarsitiesFromQuestion({ prompt: 'Q2', sourceTag: 'GST A 21-22, JU A 19-20' }),
+    ['JU', 'GST']
+  );
+  assert.deepEqual(
+    extractTargetVarsitiesFromQuestion({ prompt: 'Q3', sourceTag: 'JnU A 17-18, CU-A 20-21, RU C 22-23' }),
+    ['JnU', 'RU', 'CU']
+  );
+
+  // Varsity-Wise exam builder on Paper 1 Vector chapter (ch02-vector)
+  const vectorData = await PHYSICS_FULL_BANK_REGISTRY.find(
+    (c) => c.chapterId === 'ch02-vector'
+  )!.loadChapter();
+  const vectorVarsityCounts = computeChapterVarsityCounts(vectorData);
+  assert.ok(vectorVarsityCounts.JU >= 50, `Expected JU >= 50 in Vector, got ${vectorVarsityCounts.JU}`);
+  assert.ok(vectorVarsityCounts.RU >= 60, `Expected RU >= 60 in Vector, got ${vectorVarsityCounts.RU}`);
+  assert.ok(vectorVarsityCounts.CU >= 20, `Expected CU >= 20 in Vector, got ${vectorVarsityCounts.CU}`);
+  assert.ok(vectorVarsityCounts.JnU >= 5, `Expected JnU >= 5 in Vector, got ${vectorVarsityCounts.JnU}`);
+  assert.ok(vectorVarsityCounts.GST >= 4, `Expected GST >= 4 in Vector, got ${vectorVarsityCounts.GST}`);
+
+  const juVectorItems = buildVarsityExamItems(vectorData, ['JU']);
+  assert.equal(juVectorItems.length, vectorVarsityCounts.JU);
+  assert.ok(
+    juVectorItems.every((it) => extractTargetVarsitiesFromQuestion(it.question).includes('JU'))
+  );
+
+  // Varsity-Wise exam builder on Paper 2 Current Electricity (p2-ch03-current-electricity) + new Ch 4 & Ch 5
+  const currentElecData = await PHYSICS_FULL_BANK_REGISTRY.find(
+    (c) => c.chapterId === 'p2-ch03-current-electricity'
+  )!.loadChapter();
+  const ceVarsityCounts = computeChapterVarsityCounts(currentElecData);
+  assert.ok(ceVarsityCounts.JU >= 40, `Expected JU >= 40 in Current Electricity, got ${ceVarsityCounts.JU}`);
+  assert.ok(ceVarsityCounts.RU >= 30, `Expected RU >= 30 in Current Electricity, got ${ceVarsityCounts.RU}`);
+  assert.ok(ceVarsityCounts.CU >= 10, `Expected CU >= 10 in Current Electricity, got ${ceVarsityCounts.CU}`);
+  assert.ok(ceVarsityCounts.GST >= 5, `Expected GST >= 5 in Current Electricity, got ${ceVarsityCounts.GST}`);
+
+  const magData = await PHYSICS_FULL_BANK_REGISTRY.find(
+    (c) => c.chapterId === 'p2-ch04-magnetism'
+  )!.loadChapter();
+  assert.equal(magData.totalMcqCount, 80);
+  const emiData = await PHYSICS_FULL_BANK_REGISTRY.find(
+    (c) => c.chapterId === 'p2-ch05-em-induction'
+  )!.loadChapter();
+  assert.equal(emiData.totalMcqCount, 76);
+
+  // Multi-varsity selection deduplicates shared questions cleanly
+  const multiVarsityItems = buildVarsityExamItems(vectorData, ['JU', 'RU']);
+  assert.equal(
+    new Set(multiVarsityItems.map((it) => it.question.signature)).size,
+    multiVarsityItems.length
+  );
+  assert.ok(multiVarsityItems.length <= vectorVarsityCounts.JU + vectorVarsityCounts.RU);
+  assert.ok(multiVarsityItems.length >= Math.max(vectorVarsityCounts.JU, vectorVarsityCounts.RU));
+
+  // Stopwatch scoring & formatting (no countdown)
+  const electroData = await PHYSICS_FULL_BANK_REGISTRY.find(
+    (c) => c.chapterId === 'p2-ch02-electrostatics'
+  )!.loadChapter();
+  const t1Items = buildFullTypeExamItems(electroData, [electroData.types[0].typeKey]);
+  assert.ok(t1Items.length >= 10);
+
+  const answers: Record<number, number | null> = {
+    0: t1Items[0].question.correctIndex,
+    1: (t1Items[1].question.correctIndex + 1) % 4,
+    2: null,
+  };
+  const timesMs: Record<number, number> = { 0: 12000, 1: 18000, 2: 5000 };
+  const summary = evaluateFullTypeExam(t1Items, answers, timesMs, 65);
+  assert.equal(summary.total, t1Items.length);
+  assert.equal(summary.correct, 1);
+  assert.equal(summary.wrong, 1);
+  assert.equal(summary.skipped, t1Items.length - 2);
+  assert.equal(summary.netScore, 0.75);
+  assert.equal(summary.totalTimeSec, 65);
+  assert.equal(summary.typeBreakdown.length, 1);
+
+  assert.equal(formatStopwatchBn(0), '০০:০০');
+  assert.equal(formatStopwatchBn(65), '০১:০৫');
+  assert.equal(formatStopwatchBn(3661), '০১:০১:০১');
+});
+
 
 

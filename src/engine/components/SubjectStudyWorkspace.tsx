@@ -17,6 +17,7 @@ import {
   Shuffle,
   Sigma,
   Sun,
+  Timer,
   Upload,
   Volume2,
   VolumeX,
@@ -92,6 +93,9 @@ const MockTestModal = lazy(() =>
 );
 const MockHistoryModal = lazy(() =>
   import('./MockHistoryModal').then((m) => ({ default: m.MockHistoryModal }))
+);
+const FullTypeExamModal = lazy(() =>
+  import('./FullTypeExamModal').then((m) => ({ default: m.FullTypeExamModal }))
 );
 
 interface SubjectStudyWorkspaceProps {
@@ -207,6 +211,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   const [practiceType, setPracticeType] = useState<StudyTypeItem | null>(null);
   const [smartPracticeType, setSmartPracticeType] = useState<StudyTypeItem | null>(null);
   const [mockOpen, setMockOpen] = useState(false);
+  const [fullTypeExamOpen, setFullTypeExamOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyInitialExamId, setHistoryInitialExamId] = useState<string | null>(null);
   const [historyCount, setHistoryCount] = useState<number>(() => loadMockHistory().length);
@@ -888,6 +893,18 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             <span>মক টেস্ট (১–৩ বিষয়)</span>
           </button>
 
+          {subject === 'physics' && (
+            <button
+              type="button"
+              data-testid="workspace-full-type-exam-btn"
+              onClick={() => setFullTypeExamOpen(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-amber)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>টাইপ ও ভার্সিটি টেস্ট</span>
+            </button>
+          )}
+
           <button
             type="button"
             data-testid="workspace-mock-history-btn"
@@ -1459,6 +1476,22 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               setHistoryOpen(true);
             }}
             onClose={() => setMockOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {subject === 'physics' && fullTypeExamOpen && (
+        <Suspense fallback={null}>
+          <FullTypeExamModal
+            isOpen={fullTypeExamOpen}
+            initialChapterId={activeChapter?.id ?? null}
+            soundEnabled={soundEnabled}
+            onOpenHistory={(examId) => {
+              setFullTypeExamOpen(false);
+              setHistoryInitialExamId(examId ?? null);
+              setHistoryOpen(true);
+            }}
+            onClose={() => setFullTypeExamOpen(false)}
           />
         </Suspense>
       )}
