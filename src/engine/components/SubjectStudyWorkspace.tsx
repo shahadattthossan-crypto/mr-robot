@@ -80,6 +80,7 @@ import {
   loadMockHistory,
   MOCK_STORE_UPDATED_EVENT,
 } from '../utils/mockHistoryStorage';
+import { hasFullBankForSubject } from '../../data/fullBankRegistry';
 import { PWAInstallButton } from '../../components/PWAInstallButton';
 import { TypeCard } from './TypeCard';
 import { TypeSidebarToc } from './TypeSidebarToc';
@@ -893,7 +894,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             <span>মক টেস্ট (১–৩ বিষয়)</span>
           </button>
 
-          {subject === 'physics' && (
+          {hasFullBankForSubject(subject) && (
             <button
               type="button"
               data-testid="workspace-full-type-exam-btn"
@@ -1480,10 +1481,11 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         </Suspense>
       )}
 
-      {subject === 'physics' && fullTypeExamOpen && (
+      {hasFullBankForSubject(subject) && fullTypeExamOpen && (
         <Suspense fallback={null}>
           <FullTypeExamModal
             isOpen={fullTypeExamOpen}
+            subject={subject}
             initialChapterId={activeChapter?.id ?? null}
             soundEnabled={soundEnabled}
             onOpenHistory={(examId) => {

@@ -25,6 +25,19 @@ import {
   PHYSICS_FULL_BANK_REGISTRY,
 } from './fullBank/registry';
 import {
+  getMathFullBankChaptersByPaper,
+  MATH_FULL_BANK_REGISTRY,
+} from '../math/fullBank/registry';
+import {
+  getChemistryFullBankChaptersByPaper,
+  CHEMISTRY_FULL_BANK_REGISTRY,
+} from '../chemistry/fullBank/registry';
+import {
+  getFullBankChaptersByPaper,
+  getFullBankMetaByChapterId,
+  hasFullBankForSubject,
+} from '../data/fullBankRegistry';
+import {
   buildFullTypeExamItems,
   buildVarsityExamItems,
   computeChapterVarsityCounts,
@@ -1721,6 +1734,251 @@ test('Physics Full-MD Question Bank & Stopwatch Type/Varsity Exam engine', async
   assert.equal(formatStopwatchBn(65), '০১:০৫');
   assert.equal(formatStopwatchBn(3661), '০১:০১:০১');
 });
+
+test('Higher Math Full-MD Question Bank (10 Paper 1 + 10 Paper 2 = 20/20 full-md, 2361 MCQs) & subject router', async () => {
+  assert.equal(hasFullBankForSubject('physics'), true);
+  assert.equal(hasFullBankForSubject('math'), true);
+  assert.equal(hasFullBankForSubject('chemistry'), true);
+
+  const p1 = getMathFullBankChaptersByPaper(1);
+  const p2 = getMathFullBankChaptersByPaper(2);
+  assert.equal(p1.length, 10);
+  assert.equal(p2.length, 10);
+  assert.equal(MATH_FULL_BANK_REGISTRY.length, 20);
+  assert.equal(getFullBankChaptersByPaper('math', 1).length, 10);
+  assert.equal(getFullBankChaptersByPaper('math', 2).length, 10);
+  assert.equal(getFullBankMetaByChapterId('math', 'ch01-matrix')?.chapterNameBn, 'ম্যাট্রিক্স ও নির্ণায়ক');
+  assert.equal(getFullBankMetaByChapterId('math', 'math-p1-ch05-permutation')?.chapterNameBn, 'বিন্যাস ও সমাবেশ');
+  assert.equal(getFullBankMetaByChapterId('math', 'math-p2-ch01-real-numbers')?.chapterNameBn, 'বাস্তব সংখ্যা ও অসমতা');
+  assert.equal(getFullBankMetaByChapterId('math', 'math-p2-ch02-linear-programming')?.chapterNameBn, 'যোগাশ্রয়ী প্রোগ্রাম');
+  assert.equal(getFullBankMetaByChapterId('math', 'math-p2-ch08-statics')?.chapterNameBn, 'স্থিতিবিদ্যা');
+  assert.equal(getFullBankMetaByChapterId('math', 'math-p2-ch09-motion-in-plane')?.chapterNameBn, 'সমতলে বস্তুকণার গতি');
+  assert.equal(getFullBankMetaByChapterId('math', 'math-p2-ch10-dispersion-probability')?.chapterNameBn, 'বিস্তার পরিমাপ ও সম্ভাবনা');
+
+  assert.equal(p1.every((c) => c.sourceKind === 'full-md'), true);
+  assert.equal(p2.every((c) => c.sourceKind === 'full-md'), true);
+
+  const pureAgriCheck = /\b(AGRI(?:\s*GST)?|BAU|SAU|CVASU|BSMRAU|SYLAU|PSTU|KAU|HAU|GAU|BSFMSTU)\b|কৃষি/i;
+  let totalMathP1Mcqs = 0;
+  let totalMathP1Types = 0;
+  let totalMathP2Mcqs = 0;
+  let totalMathP2Types = 0;
+  const allMathSigs = new Set<string>();
+
+  for (const meta of MATH_FULL_BANK_REGISTRY) {
+    const chData = await meta.loadChapter();
+    assert.equal(chData.subject, 'math');
+    assert.equal(chData.paper, meta.paper);
+    assert.equal(chData.sourceKind, 'full-md');
+    assert.equal(chData.totalMcqCount, meta.mcqCount, `${meta.chapterId} mcqCount mismatch`);
+    assert.equal(chData.types.length, meta.typeCount, `${meta.chapterId} typeCount mismatch`);
+
+    if (meta.paper === 1) {
+      totalMathP1Mcqs += chData.totalMcqCount;
+      totalMathP1Types += chData.types.length;
+    } else {
+      totalMathP2Mcqs += chData.totalMcqCount;
+      totalMathP2Types += chData.types.length;
+    }
+
+    for (const sec of chData.types) {
+      assert.ok(sec.questions.length >= 1, `${chData.chapterId} empty section ${sec.typeKey}`);
+      for (const q of sec.questions) {
+        assert.ok(q.signature.startsWith('fullmd:math:'), `Math signature must be namespaced: ${q.signature}`);
+        assert.ok(!allMathSigs.has(q.signature), `Duplicate math signature ${q.signature}`);
+        allMathSigs.add(q.signature);
+        assert.equal(q.options.length, 4, `${chData.chapterId} ${q.signature} must have 4 options`);
+        assert.ok(q.correctIndex >= 0 && q.correctIndex <= 3, `Invalid correctIndex in ${q.signature}`);
+        assert.ok(q.explanation.whyThisValue.trim().length > 0, `Missing explanation in ${q.signature}`);
+        if (q.sourceTag) {
+          assert.equal(
+            pureAgriCheck.test(q.sourceTag),
+            false,
+            `${chData.chapterId} ${q.signature} leaked Agri tag: ${q.sourceTag}`
+          );
+        }
+        assertValidLatexInText(`${q.signature}.prompt`, q.prompt);
+        q.options.forEach((opt, oi) => assertValidLatexInText(`${q.signature}.opt${oi}`, opt));
+        assertValidLatexInText(`${q.signature}.why`, q.explanation.whyThisValue);
+        q.explanation.steps.forEach((st, si) => assertValidLatexInText(`${q.signature}.step${si}`, st));
+      }
+    }
+  }
+  assert.equal(totalMathP1Mcqs, 1331);
+  assert.equal(totalMathP1Types, 74);
+  assert.equal(totalMathP2Mcqs, 1030);
+  assert.equal(totalMathP2Types, 61);
+  assert.equal(totalMathP1Mcqs + totalMathP2Mcqs, 2361);
+
+  // Paper 2 Ch 2 Linear Programming chapter-level grouping (typeNumber: 0)
+  const lpData = await getFullBankMetaByChapterId('math', 'math-p2-ch02-linear-programming')!.loadChapter();
+  assert.equal(lpData.types.length, 1);
+  assert.equal(lpData.types[0].typeNumber, 0);
+  assert.equal(lpData.types[0].questions.length, 20);
+  const lpItems = buildFullTypeExamItems(lpData, [lpData.types[0].typeKey]);
+  assert.equal(lpItems.length, 20);
+  assert.ok(lpItems.every((it) => it.subject === 'math' && it.typeNumber === 0));
+
+  // Varsity-Wise exam checks on Paper 1 (Differentiation & Integration) + Paper 2 (Conics, Polynomial, Complex)
+  const diffData = await getFullBankMetaByChapterId('math', 'ch09-differentiation')!.loadChapter();
+  const diffVarsities = computeChapterVarsityCounts(diffData);
+  assert.ok(diffVarsities.JU >= 30, `Expected JU >= 30 in Differentiation, got ${diffVarsities.JU}`);
+  assert.ok(diffVarsities.RU >= 40, `Expected RU >= 40 in Differentiation, got ${diffVarsities.RU}`);
+  assert.ok(diffVarsities.CU >= 15, `Expected CU >= 15 in Differentiation, got ${diffVarsities.CU}`);
+  assert.ok(diffVarsities.GST >= 5, `Expected GST >= 5 in Differentiation, got ${diffVarsities.GST}`);
+
+  const intData = await getFullBankMetaByChapterId('math', 'ch10-integration')!.loadChapter();
+  const intVarsityItems = buildVarsityExamItems(intData, ['JU', 'RU']);
+  assert.ok(intVarsityItems.length >= 30, `Expected >= 30 JU/RU items in Integration, got ${intVarsityItems.length}`);
+  assert.equal(
+    new Set(intVarsityItems.map((it) => it.question.signature)).size,
+    intVarsityItems.length
+  );
+  assert.ok(intVarsityItems.every((it) => it.subject === 'math'));
+
+  const conicsData = await getFullBankMetaByChapterId('math', 'ch06-conics')!.loadChapter();
+  const conicsVarsities = computeChapterVarsityCounts(conicsData);
+  assert.ok(conicsVarsities.JU >= 20, `Expected JU >= 20 in Conics, got ${conicsVarsities.JU}`);
+  assert.ok(conicsVarsities.RU >= 30, `Expected RU >= 30 in Conics, got ${conicsVarsities.RU}`);
+  assert.ok(conicsVarsities.CU >= 10, `Expected CU >= 10 in Conics, got ${conicsVarsities.CU}`);
+
+  const polyData = await getFullBankMetaByChapterId('math', 'p2-ch04-polynomial')!.loadChapter();
+  const polyVarsityItems = buildVarsityExamItems(polyData, ['JU', 'RU', 'CU']);
+  assert.ok(polyVarsityItems.length >= 40, `Expected >= 40 JU/RU/CU items in Polynomial, got ${polyVarsityItems.length}`);
+  assert.equal(
+    new Set(polyVarsityItems.map((it) => it.question.signature)).size,
+    polyVarsityItems.length
+  );
+
+  const complexData = await getFullBankMetaByChapterId('math', 'ch03-complex')!.loadChapter();
+  const complexVarsityItems = buildVarsityExamItems(complexData, ['JU', 'GST']);
+  assert.ok(complexVarsityItems.length >= 15, `Expected >= 15 JU/GST items in Complex Numbers, got ${complexVarsityItems.length}`);
+  assert.ok(complexVarsityItems.every((it) => it.subject === 'math'));
+});
+
+test('Chemistry Full-MD Question Bank (5/5 Paper 1 full-md = 1695 MCQs + Paper 2 Ch 1 curated = 214 MCQs)', async () => {
+  assert.equal(hasFullBankForSubject('chemistry'), true);
+
+  const p1 = getChemistryFullBankChaptersByPaper(1);
+  const p2 = getChemistryFullBankChaptersByPaper(2);
+  assert.equal(p1.length, 5);
+  assert.equal(p2.length, 1);
+  assert.equal(CHEMISTRY_FULL_BANK_REGISTRY.length, 6);
+  assert.equal(getFullBankChaptersByPaper('chemistry', 1).length, 5);
+  assert.equal(getFullBankChaptersByPaper('chemistry', 2).length, 1);
+
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'chem-p1-ch01-lab-safety')?.chapterNameBn,
+    'ল্যাবরেটরির নিরাপদ ব্যবহার'
+  );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'ch02-qualitative')?.chapterNameBn,
+    'গুণগত রসায়ন'
+  );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'ch03-periodic')?.chapterNameBn,
+    'মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন'
+  );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'ch04-chemical-changes')?.chapterNameBn,
+    'রাসায়নিক পরিবর্তন'
+  );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'chem-p1-ch05-vocational')?.chapterNameBn,
+    'কর্মমুখী রসায়ন'
+  );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'p2-ch01-environmental')?.chapterNameBn,
+    'পরিবেশ রসায়ন'
+  );
+
+  assert.equal(p1.every((c) => c.sourceKind === 'full-md'), true);
+  assert.equal(p2.every((c) => c.sourceKind === 'curated'), true);
+
+  const pureAgriCheck = /\b(AGRI(?:\s*\.?\s*GST)?|Agr\.?\s*GST|BAU|SAU|CVASU|BSMRAU|SYLAU|PSTU|KAU|HAU|GAU|BSFMSTU)\b|কৃষি/i;
+  let totalChemP1Mcqs = 0;
+  let totalChemP1Types = 0;
+  let totalChemP2Mcqs = 0;
+  let totalChemP2Types = 0;
+  const allChemSigs = new Set<string>();
+
+  for (const meta of CHEMISTRY_FULL_BANK_REGISTRY) {
+    const chData = await meta.loadChapter();
+    assert.equal(chData.subject, 'chemistry');
+    assert.equal(chData.paper, meta.paper);
+    assert.equal(chData.sourceKind, meta.sourceKind);
+    assert.equal(chData.totalMcqCount, meta.mcqCount, `${meta.chapterId} mcqCount mismatch`);
+    assert.equal(chData.types.length, meta.typeCount, `${meta.chapterId} typeCount mismatch`);
+
+    if (meta.paper === 1) {
+      totalChemP1Mcqs += chData.totalMcqCount;
+      totalChemP1Types += chData.types.length;
+    } else {
+      totalChemP2Mcqs += chData.totalMcqCount;
+      totalChemP2Types += chData.types.length;
+    }
+
+    for (const sec of chData.types) {
+      assert.ok(sec.questions.length >= 1, `${chData.chapterId} empty section ${sec.typeKey}`);
+      for (const q of sec.questions) {
+        if (meta.sourceKind === 'full-md') {
+          assert.ok(
+            q.signature.startsWith('fullmd:chemistry:'),
+            `Chem full-md signature must be namespaced: ${q.signature}`
+          );
+          if (q.sourceTag) {
+            assert.equal(
+              pureAgriCheck.test(q.sourceTag),
+              false,
+              `${chData.chapterId} ${q.signature} leaked Agri tag: ${q.sourceTag}`
+            );
+          }
+        }
+        assert.ok(!allChemSigs.has(q.signature), `Duplicate chem signature ${q.signature}`);
+        allChemSigs.add(q.signature);
+        assert.equal(q.options.length, 4, `${chData.chapterId} ${q.signature} must have 4 options`);
+        assert.ok(q.correctIndex >= 0 && q.correctIndex <= 3, `Invalid correctIndex in ${q.signature}`);
+        assert.ok(q.explanation.whyThisValue.trim().length > 0, `Missing explanation in ${q.signature}`);
+        assert.equal(/https?:\/\//i.test(q.prompt), false, `URL leaked in prompt ${q.signature}`);
+        q.options.forEach((opt, oi) => {
+          assert.equal(/https?:\/\//i.test(opt), false, `URL leaked in opt${oi} ${q.signature}`);
+          assertValidLatexInText(`${q.signature}.opt${oi}`, opt);
+        });
+        assertValidLatexInText(`${q.signature}.prompt`, q.prompt);
+        assertValidLatexInText(`${q.signature}.why`, q.explanation.whyThisValue);
+        q.explanation.steps.forEach((st, si) => assertValidLatexInText(`${q.signature}.step${si}`, st));
+      }
+    }
+  }
+
+  assert.equal(totalChemP1Mcqs, 1695);
+  assert.equal(totalChemP1Types, 76);
+  assert.equal(totalChemP2Mcqs, 214);
+  assert.equal(totalChemP2Types, 10);
+
+  // Varsity-Wise & Type-Wise exam checks across Chemistry 1st Paper chapters
+  const ch2Data = await getFullBankMetaByChapterId('chemistry', 'ch02-qualitative')!.loadChapter();
+  const ch2Varsities = computeChapterVarsityCounts(ch2Data);
+  assert.ok(ch2Varsities.JU >= 30, `Expected JU >= 30 in Ch2 Qualitative, got ${ch2Varsities.JU}`);
+  assert.ok(ch2Varsities.RU >= 30, `Expected RU >= 30 in Ch2 Qualitative, got ${ch2Varsities.RU}`);
+  assert.ok(ch2Varsities.CU >= 15, `Expected CU >= 15 in Ch2 Qualitative, got ${ch2Varsities.CU}`);
+
+  const ch3Data = await getFullBankMetaByChapterId('chemistry', 'ch03-periodic')!.loadChapter();
+  const ch3VarsityItems = buildVarsityExamItems(ch3Data, ['JU', 'RU', 'CU']);
+  assert.ok(ch3VarsityItems.length >= 80, `Expected >= 80 JU/RU/CU items in Ch3 Periodic, got ${ch3VarsityItems.length}`);
+  assert.equal(
+    new Set(ch3VarsityItems.map((it) => it.question.signature)).size,
+    ch3VarsityItems.length
+  );
+  assert.ok(ch3VarsityItems.every((it) => it.subject === 'chemistry'));
+
+  const ch4Data = await getFullBankMetaByChapterId('chemistry', 'ch04-chemical-changes')!.loadChapter();
+  const ch4TypeItems = buildFullTypeExamItems(ch4Data, [ch4Data.types[12].typeKey]); // pH & pH Scale
+  assert.ok(ch4TypeItems.length >= 50, `Expected >= 50 pH MCQs in Ch4, got ${ch4TypeItems.length}`);
+  assert.ok(ch4TypeItems.every((it) => it.subject === 'chemistry'));
+});
+
+
 
 
 

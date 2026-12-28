@@ -20,12 +20,12 @@ import {
 } from 'lucide-react';
 import { SUBJECT_LABELS_BN } from '../../data/subjectStats';
 import {
-  getPhysicsFullBankChaptersByPaper,
-  getPhysicsFullBankMetaByChapterId,
-  PHYSICS_FULL_BANK_REGISTRY,
-} from '../../physics/fullBank/registry';
+  getFullBankChaptersByPaper,
+  getFullBankMetaByChapterId,
+  getFullBankRegistryForSubject,
+} from '../../data/fullBankRegistry';
 import type { FullBankChapterData, FullBankChapterMeta } from '../../physics/fullBank/types';
-import { VARSITY_TAGS, type VarsityTag } from '../types';
+import { VARSITY_TAGS, type StudySubjectId, type VarsityTag } from '../types';
 import { formatBnSignedScore, OPTION_LETTERS_BN, toBnDigits } from '../utils/bn';
 import {
   buildFullTypeExamItems,
@@ -52,6 +52,7 @@ import { MathText } from './MathText';
 
 interface FullTypeExamModalProps {
   isOpen: boolean;
+  subject?: StudySubjectId;
   initialChapterId?: string | null;
   soundEnabled: boolean;
   onOpenHistory?: (examId?: string) => void;
@@ -64,18 +65,22 @@ type ReviewFilter = 'all' | 'wrong' | 'correct' | 'skipped' | 'bookmarked';
 
 export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
   isOpen,
+  subject = 'physics',
   initialChapterId = null,
   soundEnabled,
   onOpenHistory,
   onClose,
 }) => {
+  const subjectRegistry = useMemo(() => getFullBankRegistryForSubject(subject), [subject]);
+  const subjectNameBn = SUBJECT_LABELS_BN[subject];
+
   const initialMeta = useMemo<FullBankChapterMeta>(() => {
     return (
-      getPhysicsFullBankMetaByChapterId(initialChapterId) ??
-      PHYSICS_FULL_BANK_REGISTRY.find((c) => c.sourceKind === 'full-md') ??
-      PHYSICS_FULL_BANK_REGISTRY[0]
+      getFullBankMetaByChapterId(subject, initialChapterId) ??
+      subjectRegistry.find((c) => c.sourceKind === 'full-md') ??
+      subjectRegistry[0]
     );
-  }, [initialChapterId]);
+  }, [subject, initialChapterId, subjectRegistry]);
 
   const [selectedPaper, setSelectedPaper] = useState<1 | 2>(initialMeta.paper);
   const [selectedChapterId, setSelectedChapterId] = useState<string>(initialMeta.chapterId);
@@ -131,13 +136,13 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
   }, [isOpen, initialMeta]);
 
   const paperChapters = useMemo(
-    () => getPhysicsFullBankChaptersByPaper(selectedPaper),
-    [selectedPaper]
+    () => getFullBankChaptersByPaper(subject, selectedPaper),
+    [subject, selectedPaper]
   );
 
   const activeChapterMeta = useMemo(
-    () => getPhysicsFullBankMetaByChapterId(selectedChapterId) ?? paperChapters[0] ?? null,
-    [selectedChapterId, paperChapters]
+    () => getFullBankMetaByChapterId(subject, selectedChapterId) ?? paperChapters[0] ?? null,
+    [subject, selectedChapterId, paperChapters]
   );
 
   // Lazy-load the selected chapter's full bank whenever selection changes in setup
@@ -321,7 +326,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
   const handlePaperChange = (paper: 1 | 2) => {
     if (paper === selectedPaper) return;
     setSelectedPaper(paper);
-    const list = getPhysicsFullBankChaptersByPaper(paper);
+    const list = getFullBankChaptersByPaper(subject, paper);
     const preferred = list.find((c) => c.sourceKind === 'full-md') ?? list[0];
     if (preferred) {
       setSelectedChapterId(preferred.chapterId);
@@ -444,14 +449,14 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
       const record = buildMockExamHistoryRecord({
         examNumber,
         completedAt,
-        subjects: ['physics'],
+        subjects: [subject],
         scopeLabel,
         durationLimitSec: 0,
         totalElapsedSec: elapsedSec,
         items: mockItems,
         answers,
         questionTimesMs: snapshotTimes,
-        fallbackSubject: 'physics',
+        fallbackSubject: subject,
         getDisplayTypeNumber: (_subj, typeId) => typeDisplayMap.get(typeId) ?? 1,
       });
       appendMockExamRecord(record);
@@ -490,7 +495,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
     ? bookmarkedSigs.has(currentItem.question.signature)
     : false;
   const answeredCount = Object.values(answers).filter((v) => v !== null && v !== undefined).length;
-  const fullMdCount = PHYSICS_FULL_BANK_REGISTRY.filter((c) => c.sourceKind === 'full-md').length;
+  const fullMdCount = subjectRegistry.filter((c) => c.sourceKind === 'full-md').length;
 
   const requestClose = () => {
     if (phase === 'running') {
@@ -522,7 +527,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                 className="truncate text-base font-bold text-[var(--text-primary)]"
               >
                 {phase === 'setup'
-                  ? 'পদার্থবিজ্ঞান — টাইপ ও ভার্সিটি-ভিত্তিক পরীক্ষা (Stopwatch)'
+                  ? `${subjectNameBn} — টাইপ ও ভার্সিটি-ভিত্তিক পরীক্ষা (Stopwatch)`
                   : phase === 'running'
                   ? `${loadedChapter?.chapterNameBn ?? ''} · প্রশ্ন ${toBnDigits(currentIdx + 1)}/${toBnDigits(items.length)}`
                   : `পরীক্ষার ফলাফল ও ব্যাখ্যা — ${loadedChapter?.chapterNameBn ?? ''}`}
@@ -571,10 +576,10 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                    ১. পত্র নির্বাচন (পদার্থবিজ্ঞান)
+                    ১. পত্র নির্বাচন ({subjectNameBn})
                   </span>
                   <span className="text-[11px] text-[var(--text-muted)]">
-                    {fullMdCount === PHYSICS_FULL_BANK_REGISTRY.length
+                    {fullMdCount === subjectRegistry.length
                       ? `সব ${toBnDigits(fullMdCount)}টি অধ্যায়েই সম্পূর্ণ MD ব্যাংক যুক্ত ✓`
                       : `সম্পূর্ণ MD ব্যাংক যুক্ত: ${toBnDigits(fullMdCount)}টি অধ্যায় · বাকিগুলো বাছাইকৃত`}
                   </span>
@@ -582,10 +587,9 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   {([1, 2] as const).map((paper) => {
                     const active = selectedPaper === paper;
-                    const count = getPhysicsFullBankChaptersByPaper(paper).length;
-                    const mdCount = getPhysicsFullBankChaptersByPaper(paper).filter(
-                      (c) => c.sourceKind === 'full-md'
-                    ).length;
+                    const paperList = getFullBankChaptersByPaper(subject, paper);
+                    const count = paperList.length;
+                    const mdCount = paperList.filter((c) => c.sourceKind === 'full-md').length;
                     return (
                       <button
                         key={paper}
@@ -601,7 +605,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                       >
                         <div>
                           <div className="text-sm font-bold text-[var(--text-primary)]">
-                            পদার্থবিজ্ঞান {paper === 1 ? '১ম পত্র' : '২য় পত্র'}
+                            {subjectNameBn} {paper === 1 ? '১ম পত্র' : '২য় পত্র'}
                           </div>
                           <div className="text-[11px] text-[var(--text-secondary)] tabular-nums">
                             {toBnDigits(count)} অধ্যায় · সম্পূর্ণ MD: {toBnDigits(mdCount)}টি
