@@ -181,23 +181,24 @@ export default function App() {
       className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-2.5 sm:px-6">
           <nav
             aria-label="বিষয় পরিবর্তন"
-            className="inline-flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1"
+            className="inline-flex min-w-0 items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1"
           >
             <button
               type="button"
               onClick={() => handleSwitchSubject('physics')}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-8 sm:h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Atom className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>পদার্থবিজ্ঞান</span>
+              <span className="sm:hidden">পদার্থ</span>
+              <span className="hidden sm:inline">পদার্থবিজ্ঞান</span>
             </button>
             <button
               type="button"
               onClick={() => handleSwitchSubject('chemistry')}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-8 sm:h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>রসায়ন</span>
@@ -205,10 +206,11 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleSwitchSubject('math')}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-8 sm:h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>উচ্চতর গণিত</span>
+              <span className="sm:hidden">গণিত</span>
+              <span className="hidden sm:inline">উচ্চতর গণিত</span>
             </button>
           </nav>
 
@@ -218,7 +220,7 @@ export default function App() {
               type="button"
               onClick={handleToggleTheme}
               aria-label={theme === 'dark' ? 'লাইট মোড চালু করো' : 'ডার্ক মোড চালু করো'}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-9 min-w-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 sm:px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {theme === 'dark' ? (
                 <>
@@ -248,7 +250,7 @@ export default function App() {
         }}
       />
 
-      <footer className="border-t border-[var(--border-hairline)] py-6 text-center text-xs text-[var(--text-muted)]">
+      <footer className="border-t border-[var(--border-hairline)] px-4 py-6 text-center text-xs leading-relaxed text-[var(--text-muted)]">
         ভার্সিটি &apos;A&apos; ইউনিট মাস্টার · পদার্থবিজ্ঞান · রসায়ন · উচ্চতর গণিত · JnU · JU · RU · GST · SUST · CU · ১০০% অফলাইন
       </footer>
 

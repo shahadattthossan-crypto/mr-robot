@@ -508,45 +508,45 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center bg-black/65 p-0 sm:p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="full-type-exam-title"
       data-testid="full-type-exam-modal"
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
+      <div className="relative flex h-[100dvh] sm:h-auto sm:max-h-[92vh] w-full sm:max-w-4xl flex-col overflow-hidden rounded-none sm:rounded-xl border-0 sm:border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
               <Timer className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="full-type-exam-title"
-                className="truncate text-base font-bold text-[var(--text-primary)]"
+                className="truncate text-[14.5px] sm:text-base font-bold text-[var(--text-primary)]"
               >
                 {phase === 'setup'
-                  ? `${subjectNameBn} — টাইপ ও ভার্সিটি-ভিত্তিক পরীক্ষা (Stopwatch)`
+                  ? `${subjectNameBn} — টাইপ ও ভার্সিটি পরীক্ষা`
                   : phase === 'running'
-                  ? `${loadedChapter?.chapterNameBn ?? ''} · প্রশ্ন ${toBnDigits(currentIdx + 1)}/${toBnDigits(items.length)}`
-                  : `পরীক্ষার ফলাফল ও ব্যাখ্যা — ${loadedChapter?.chapterNameBn ?? ''}`}
+                  ? `${loadedChapter?.chapterNameBn ?? ''} · ${toBnDigits(currentIdx + 1)}/${toBnDigits(items.length)}`
+                  : `ফলাফল ও ব্যাখ্যা — ${loadedChapter?.chapterNameBn ?? ''}`}
               </h2>
-              <p className="truncate text-xs text-[var(--text-secondary)]">
+              <p className="truncate text-[11px] sm:text-xs text-[var(--text-secondary)]">
                 {phase === 'setup'
-                  ? 'পত্র → অধ্যায় → টাইপ অথবা ভার্সিটি বাছাই করো · কোনো কাউন্টডাউন নেই · শুধু ব্যয়িত সময় গণনা হবে'
+                  ? 'পত্র → অধ্যায় → টাইপ বা ভার্সিটি বাছাই · কাউন্টডাউন ছাড়া Stopwatch'
                   : phase === 'running'
-                  ? 'কাউন্টডাউন নেই — নিশ্চিন্তে সলভ করো, প্রতি প্রশ্নে কত সেকেন্ড লাগছে তা হিসাব হচ্ছে'
+                  ? 'কাউন্টডাউন নেই — প্রতি প্রশ্নে ব্যয়িত সময় গণনা হচ্ছে'
                   : `মোট সময়: ${formatStopwatchBn(summary.totalTimeSec)} · গড়: ${formatSecondsBn(summary.avgTimePerQuestionSec)}/প্রশ্ন`}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {phase === 'running' && (
               <div
                 data-testid="full-type-stopwatch"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 py-1.5 font-mono text-xs font-bold text-[var(--accent-sage)] tabular-nums"
+                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2.5 sm:px-3 py-1.5 font-mono text-xs font-bold text-[var(--accent-sage)] tabular-nums"
                 title="মোট ব্যয়িত সময় (Stopwatch)"
               >
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -561,7 +561,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
               type="button"
               onClick={requestClose}
               aria-label="পূর্ণাঙ্গ টাইপ পরীক্ষা বন্ধ করো"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -571,7 +571,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
         {/* ==================== PHASE 1: SETUP ==================== */}
         {phase === 'setup' && (
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+            <div className="flex-1 overflow-y-auto px-3.5 py-3.5 sm:px-5 sm:py-4 space-y-4 sm:space-y-5">
               {/* Step 1: Paper Selector */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -597,18 +597,18 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                         data-testid={`full-type-paper-${paper}`}
                         aria-pressed={active}
                         onClick={() => handlePaperChange(paper)}
-                        className={`flex min-h-[48px] items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-left transition-colors cursor-pointer ${
+                        className={`flex min-h-[48px] items-center justify-between gap-1.5 sm:gap-2 rounded-xl border px-3 sm:px-4 py-2.5 text-left transition-colors cursor-pointer ${
                           active
                             ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--text-primary)]'
                             : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                         }`}
                       >
-                        <div>
-                          <div className="text-sm font-bold text-[var(--text-primary)]">
-                            {subjectNameBn} {paper === 1 ? '১ম পত্র' : '২য় পত্র'}
+                        <div className="min-w-0">
+                          <div className="text-[13px] sm:text-sm font-bold text-[var(--text-primary)] truncate">
+                            {paper === 1 ? '১ম পত্র' : '২য় পত্র'}
                           </div>
                           <div className="text-[11px] text-[var(--text-secondary)] tabular-nums">
-                            {toBnDigits(count)} অধ্যায় · সম্পূর্ণ MD: {toBnDigits(mdCount)}টি
+                            {toBnDigits(count)} অধ্যায় · MD: {toBnDigits(mdCount)}
                           </div>
                         </div>
                         {active && (
@@ -934,7 +934,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
             </div>
 
             {/* Setup Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3.5">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-3 pb-safe sm:px-5 sm:py-3.5">
               <div className="text-xs text-[var(--text-secondary)] tabular-nums">
                 নির্বাচিত:{' '}
                 <strong className="text-[var(--text-primary)]">
@@ -942,14 +942,14 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                     ? `${toBnDigits(selectedVarsities.length)}টি ভার্সিটি · মোট ${toBnDigits(selectedQuestionCount)}টি প্রশ্ন`
                     : `${toBnDigits(selectedTypeKeys.length)}টি টাইপ · মোট ${toBnDigits(selectedQuestionCount)}টি প্রশ্ন`}
                 </strong>{' '}
-                · কাউন্টডাউন ছাড়া (Stopwatch)
+                · Stopwatch
               </div>
               <button
                 type="button"
                 data-testid="full-type-start-btn"
                 disabled={loadingChapter || selectedQuestionCount === 0}
                 onClick={handleStartExam}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] disabled:opacity-45 cursor-pointer tabular-nums"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] disabled:opacity-45 cursor-pointer tabular-nums"
               >
                 <Timer className="h-4 w-4" aria-hidden="true" />
                 <span>পরীক্ষা শুরু করো ({toBnDigits(selectedQuestionCount)} প্রশ্ন)</span>
@@ -962,10 +962,10 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
         {phase === 'running' && currentItem && currentParsed && (
           <>
             {/* Question Number Grid */}
-            <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-2.5">
+            <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5 sm:px-5">
               <div className="flex items-center justify-between gap-2 mb-2 text-[11px] text-[var(--text-secondary)] tabular-nums">
-                <span>
-                  উত্তর দেওয়া হয়েছে:{' '}
+                <span className="shrink-0">
+                  উত্তর:{' '}
                   <strong className="text-[var(--accent-sage)]">{toBnDigits(answeredCount)}</strong> /{' '}
                   {toBnDigits(items.length)}
                 </span>
@@ -975,7 +975,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                     : currentItem.typeTitle}
                 </span>
               </div>
-              <div className="flex max-h-[76px] flex-wrap gap-1.5 overflow-y-auto pr-1">
+              <div className="flex max-h-[68px] flex-wrap gap-1.5 overflow-y-auto pr-1">
                 {items.map((_, idx) => {
                   const isCurrent = idx === currentIdx;
                   const isAnswered = answers[idx] !== null && answers[idx] !== undefined;
@@ -1001,7 +1001,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
             </div>
 
             {/* Active Question Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-5">
+            <div className="flex-1 overflow-y-auto px-3.5 py-4 sm:px-5 sm:py-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--text-primary)] tabular-nums">
@@ -1037,7 +1037,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                 </button>
               </div>
 
-              <div className="mb-4 text-[16px] font-semibold leading-relaxed text-[var(--text-primary)]">
+              <div className="mb-4 text-[15.5px] sm:text-[16.5px] font-semibold leading-relaxed text-[var(--text-primary)]">
                 <MathText text={currentParsed.cleanPrompt} />
               </div>
 
@@ -1049,7 +1049,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setAnswers((prev) => ({ ...prev, [currentIdx]: idx }))}
-                      className={`flex min-h-[48px] w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-[15px] transition-colors cursor-pointer ${
+                      className={`flex min-h-[48px] w-full items-center gap-3 rounded-lg border px-3.5 sm:px-4 py-3 text-left text-[15px] transition-colors cursor-pointer ${
                         isPicked
                           ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--text-primary)]'
                           : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
@@ -1064,7 +1064,9 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                       >
                         {OPTION_LETTERS_BN[idx] ?? toBnDigits(idx + 1)}
                       </span>
-                      <MathText text={opt} />
+                      <span className="min-w-0 flex-1">
+                        <MathText text={opt} />
+                      </span>
                     </button>
                   );
                 })}
@@ -1075,7 +1077,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setAnswers((prev) => ({ ...prev, [currentIdx]: null }))}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)] cursor-pointer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)] cursor-pointer"
                   >
                     <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>উত্তর মুছে স্কিপ করো</span>
@@ -1085,13 +1087,13 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
             </div>
 
             {/* Running Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5 pb-safe sm:px-5 sm:py-3">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   disabled={currentIdx === 0}
                   onClick={() => navigateToQuestion(Math.max(0, currentIdx - 1))}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>আগেরটি</span>
@@ -1100,7 +1102,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                   type="button"
                   disabled={currentIdx + 1 >= items.length}
                   onClick={() => navigateToQuestion(Math.min(items.length - 1, currentIdx + 1))}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
                 >
                   <span>পরেরটি</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1117,7 +1119,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                   setExitConfirmOpen(false);
                   setSubmitConfirmOpen(true);
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                className="inline-flex min-h-[42px] sm:min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
               >
                 <Flag className="h-4 w-4" aria-hidden="true" />
                 <span>সাবমিট করো</span>
@@ -1222,7 +1224,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
         {/* ==================== PHASE 3: RESULTS & FULL EXPLANATIONS ==================== */}
         {phase === 'results' && (
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <div className="flex-1 overflow-y-auto px-3.5 py-3.5 sm:px-5 sm:py-4 space-y-4">
               {/* Summary Stat Grid */}
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 font-mono tabular-nums">
                 <div className="rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] p-3 text-center">
@@ -1430,15 +1432,15 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
             </div>
 
             {/* Results Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-3 pb-safe sm:px-5">
               {onOpenHistory && savedExamRecord ? (
                 <button
                   type="button"
                   onClick={() => onOpenHistory(savedExamRecord.id)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-sage)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                  className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-sage)] hover:bg-[var(--bg-hover)] cursor-pointer"
                 >
                   <History className="h-4 w-4" aria-hidden="true" />
-                  <span>হিস্ট্রিতে দেখো</span>
+                  <span>হিস্ট্রি</span>
                 </button>
               ) : (
                 <div />
@@ -1448,15 +1450,15 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setPhase('setup')}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                  className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 sm:px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>অন্য টাইপ / ভার্সিটি · আবার দাও</span>
+                  <span>আবার দাও</span>
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[38px] rounded-lg bg-[var(--btn-primary-bg)] px-5 py-1.5 text-xs font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[38px] rounded-lg bg-[var(--btn-primary-bg)] px-4 sm:px-5 py-1.5 text-xs font-semibold text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] cursor-pointer"
                 >
                   সম্পন্ন
                 </button>

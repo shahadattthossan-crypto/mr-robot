@@ -1856,16 +1856,16 @@ test('Higher Math Full-MD Question Bank (10 Paper 1 + 10 Paper 2 = 20/20 full-md
   assert.ok(complexVarsityItems.every((it) => it.subject === 'math'));
 });
 
-test('Chemistry Full-MD Question Bank (5/5 Paper 1 full-md = 1695 MCQs + Paper 2 Ch 1 curated = 214 MCQs)', async () => {
+test('Chemistry Full-MD Question Bank (5/5 Paper 1 = 1695 MCQs + 4 Paper 2 = 1026 MCQs => 2721 MCQs, 132 types)', async () => {
   assert.equal(hasFullBankForSubject('chemistry'), true);
 
   const p1 = getChemistryFullBankChaptersByPaper(1);
   const p2 = getChemistryFullBankChaptersByPaper(2);
   assert.equal(p1.length, 5);
-  assert.equal(p2.length, 1);
-  assert.equal(CHEMISTRY_FULL_BANK_REGISTRY.length, 6);
+  assert.equal(p2.length, 4);
+  assert.equal(CHEMISTRY_FULL_BANK_REGISTRY.length, 9);
   assert.equal(getFullBankChaptersByPaper('chemistry', 1).length, 5);
-  assert.equal(getFullBankChaptersByPaper('chemistry', 2).length, 1);
+  assert.equal(getFullBankChaptersByPaper('chemistry', 2).length, 4);
 
   assert.equal(
     getFullBankMetaByChapterId('chemistry', 'chem-p1-ch01-lab-safety')?.chapterNameBn,
@@ -1891,9 +1891,21 @@ test('Chemistry Full-MD Question Bank (5/5 Paper 1 full-md = 1695 MCQs + Paper 2
     getFullBankMetaByChapterId('chemistry', 'p2-ch01-environmental')?.chapterNameBn,
     'পরিবেশ রসায়ন'
   );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'chem-p2-ch03-quantitative')?.chapterNameBn,
+    'পরিমাণগত রসায়ন'
+  );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'chem-p2-ch04-electrochemistry')?.chapterNameBn,
+    'তড়িৎ রসায়ন'
+  );
+  assert.equal(
+    getFullBankMetaByChapterId('chemistry', 'chem-p2-ch05-economic')?.chapterNameBn,
+    'অর্থনৈতিক রসায়ন'
+  );
 
   assert.equal(p1.every((c) => c.sourceKind === 'full-md'), true);
-  assert.equal(p2.every((c) => c.sourceKind === 'curated'), true);
+  assert.equal(p2.every((c) => c.sourceKind === 'full-md'), true);
 
   const pureAgriCheck = /\b(AGRI(?:\s*\.?\s*GST)?|Agr\.?\s*GST|BAU|SAU|CVASU|BSMRAU|SYLAU|PSTU|KAU|HAU|GAU|BSFMSTU)\b|কৃষি/i;
   let totalChemP1Mcqs = 0;
@@ -1906,7 +1918,7 @@ test('Chemistry Full-MD Question Bank (5/5 Paper 1 full-md = 1695 MCQs + Paper 2
     const chData = await meta.loadChapter();
     assert.equal(chData.subject, 'chemistry');
     assert.equal(chData.paper, meta.paper);
-    assert.equal(chData.sourceKind, meta.sourceKind);
+    assert.equal(chData.sourceKind, 'full-md');
     assert.equal(chData.totalMcqCount, meta.mcqCount, `${meta.chapterId} mcqCount mismatch`);
     assert.equal(chData.types.length, meta.typeCount, `${meta.chapterId} typeCount mismatch`);
 
@@ -1921,18 +1933,16 @@ test('Chemistry Full-MD Question Bank (5/5 Paper 1 full-md = 1695 MCQs + Paper 2
     for (const sec of chData.types) {
       assert.ok(sec.questions.length >= 1, `${chData.chapterId} empty section ${sec.typeKey}`);
       for (const q of sec.questions) {
-        if (meta.sourceKind === 'full-md') {
-          assert.ok(
-            q.signature.startsWith('fullmd:chemistry:'),
-            `Chem full-md signature must be namespaced: ${q.signature}`
+        assert.ok(
+          q.signature.startsWith('fullmd:chemistry:'),
+          `Chem full-md signature must be namespaced: ${q.signature}`
+        );
+        if (q.sourceTag) {
+          assert.equal(
+            pureAgriCheck.test(q.sourceTag),
+            false,
+            `${chData.chapterId} ${q.signature} leaked Agri tag: ${q.sourceTag}`
           );
-          if (q.sourceTag) {
-            assert.equal(
-              pureAgriCheck.test(q.sourceTag),
-              false,
-              `${chData.chapterId} ${q.signature} leaked Agri tag: ${q.sourceTag}`
-            );
-          }
         }
         assert.ok(!allChemSigs.has(q.signature), `Duplicate chem signature ${q.signature}`);
         allChemSigs.add(q.signature);
@@ -1953,10 +1963,11 @@ test('Chemistry Full-MD Question Bank (5/5 Paper 1 full-md = 1695 MCQs + Paper 2
 
   assert.equal(totalChemP1Mcqs, 1695);
   assert.equal(totalChemP1Types, 76);
-  assert.equal(totalChemP2Mcqs, 214);
-  assert.equal(totalChemP2Types, 10);
+  assert.equal(totalChemP2Mcqs, 1026);
+  assert.equal(totalChemP2Types, 56);
+  assert.equal(totalChemP1Mcqs + totalChemP2Mcqs, 2721);
 
-  // Varsity-Wise & Type-Wise exam checks across Chemistry 1st Paper chapters
+  // Varsity-Wise & Type-Wise exam checks across Chemistry 1st & 2nd Paper chapters
   const ch2Data = await getFullBankMetaByChapterId('chemistry', 'ch02-qualitative')!.loadChapter();
   const ch2Varsities = computeChapterVarsityCounts(ch2Data);
   assert.ok(ch2Varsities.JU >= 30, `Expected JU >= 30 in Ch2 Qualitative, got ${ch2Varsities.JU}`);
@@ -1976,6 +1987,25 @@ test('Chemistry Full-MD Question Bank (5/5 Paper 1 full-md = 1695 MCQs + Paper 2
   const ch4TypeItems = buildFullTypeExamItems(ch4Data, [ch4Data.types[12].typeKey]); // pH & pH Scale
   assert.ok(ch4TypeItems.length >= 50, `Expected >= 50 pH MCQs in Ch4, got ${ch4TypeItems.length}`);
   assert.ok(ch4TypeItems.every((it) => it.subject === 'chemistry'));
+
+  // Chemistry 2nd Paper Varsity & Type-Wise checks
+  const p2EnvData = await getFullBankMetaByChapterId('chemistry', 'p2-ch01-environmental')!.loadChapter();
+  const p2EnvVarsities = computeChapterVarsityCounts(p2EnvData);
+  assert.ok(p2EnvVarsities.JU >= 20, `Expected JU >= 20 in P2 Ch1 Environmental, got ${p2EnvVarsities.JU}`);
+  assert.ok(p2EnvVarsities.RU >= 20, `Expected RU >= 20 in P2 Ch1 Environmental, got ${p2EnvVarsities.RU}`);
+
+  const p2QuantData = await getFullBankMetaByChapterId('chemistry', 'chem-p2-ch03-quantitative')!.loadChapter();
+  const p2QuantItems = buildVarsityExamItems(p2QuantData, ['JU', 'RU', 'CU']);
+  assert.ok(p2QuantItems.length >= 50, `Expected >= 50 JU/RU/CU items in P2 Ch3 Quantitative, got ${p2QuantItems.length}`);
+  assert.equal(
+    new Set(p2QuantItems.map((it) => it.question.signature)).size,
+    p2QuantItems.length
+  );
+  assert.ok(p2QuantItems.every((it) => it.subject === 'chemistry' && it.paper === 2));
+
+  const p2ElectroData = await getFullBankMetaByChapterId('chemistry', 'chem-p2-ch04-electrochemistry')!.loadChapter();
+  const p2ElectroFaraday = buildFullTypeExamItems(p2ElectroData, [p2ElectroData.types[2].typeKey]);
+  assert.ok(p2ElectroFaraday.length >= 30, `Expected >= 30 Faraday MCQs in P2 Ch4 Electrochemistry, got ${p2ElectroFaraday.length}`);
 });
 
 

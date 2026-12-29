@@ -249,7 +249,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
         />
       </div>
 
-      <div className="p-5 sm:p-6">
+      <div className="p-3.5 sm:p-6">
         {/* 1. Quiet Metadata Eyebrow Row (low visual weight so formulas stay the hero) */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
           <div className="flex flex-wrap items-center gap-1.5 text-[var(--text-muted)]">
@@ -350,7 +350,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
 
         {/* 3. Open-Canvas Hero Formula & Rule Showcase Grid (Adaptive span, zero clipping) */}
         {item.solvingCards.length > 0 && (
-          <div className={`mt-4 sm:mt-5 grid gap-3.5 sm:gap-4 ${gridClass}`}>
+          <div className={`mt-3.5 sm:mt-5 grid gap-3 sm:gap-4 ${gridClass}`}>
             {item.solvingCards.map((card, idx) => {
               const spanClass = itemSpanClasses[idx] ?? '';
               const ruleClauses = card.rule ? splitRuleClauses(card.rule) : [];
@@ -358,7 +358,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
               return (
                 <div
                   key={card.id}
-                  className={`flex min-w-0 flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 dark:bg-[var(--bg-subtle)]/85 px-4 py-3.5 sm:px-5 sm:py-4 transition-colors hover:border-[var(--accent-indigo-border)] ${spanClass}`}
+                  className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 dark:bg-[var(--bg-subtle)]/85 px-3 py-3 sm:px-5 sm:py-4 transition-colors hover:border-[var(--accent-indigo-border)] ${spanClass}`}
                 >
                   {/* Subtle Eyebrow Label (untruncated, whisper-weight) */}
                   <div className="flex items-center gap-2">
@@ -371,15 +371,15 @@ export const TypeCard: React.FC<TypeCardProps> = ({
                   </div>
 
                   {/* HERO FORMULA / RULE STAGE */}
-                  <div className="my-3 sm:my-3.5 flex min-w-0 flex-1 items-center justify-center text-[var(--text-primary)]">
+                  <div className="my-2.5 sm:my-3.5 flex min-w-0 flex-1 items-center justify-center text-[var(--text-primary)]">
                     {card.latex ? (
                       <MathDisplayBlock
                         latex={card.latex}
-                        className="text-[16px] sm:text-[17.5px] text-[var(--text-primary)]"
+                        className="text-[15.5px] sm:text-[17.5px] text-[var(--text-primary)]"
                       />
                     ) : card.rule ? (
                       ruleClauses.length > 1 ? (
-                        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 py-0.5 text-center text-[15px] sm:text-[16px] font-bold leading-relaxed tracking-tight text-[var(--text-primary)]">
+                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 py-0.5 text-center text-[14.5px] sm:text-[16px] font-bold leading-relaxed tracking-tight text-[var(--text-primary)]">
                           {ruleClauses.map((seg, sIdx) => (
                             <React.Fragment key={sIdx}>
                               <span className="max-w-full">
@@ -397,7 +397,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <div className="py-0.5 text-center text-[15.5px] sm:text-[16.5px] font-bold leading-relaxed tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+                        <div className="py-0.5 text-center text-[15px] sm:text-[16.5px] font-bold leading-relaxed tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
                           <MathText text={card.rule} />
                         </div>
                       )
@@ -417,26 +417,28 @@ export const TypeCard: React.FC<TypeCardProps> = ({
         )}
 
         {/* 4. Hero 10-Second Solve Shortcut Banner */}
-        <div className="mt-4 rounded-xl border border-[var(--accent-amber-border)] border-l-4 border-l-[var(--accent-amber)] bg-[var(--accent-amber-soft)] px-4 py-3 sm:px-5 sm:py-3.5 text-[var(--text-primary)]">
+        <div className="mt-3.5 sm:mt-4 rounded-xl border border-[var(--accent-amber-border)] border-l-4 border-l-[var(--accent-amber)] bg-[var(--accent-amber-soft)] px-3.5 py-3 sm:px-5 sm:py-3.5 text-[var(--text-primary)]">
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-2.5">
             <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-[var(--accent-amber-border)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-amber)]">
               <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{isChem ? '১০-সেকেন্ড শর্টকাট' : '১০-সেকেন্ড ক্যালকুলেটর-ছাড়া শর্টকাট'}</span>
             </span>
-            <div className="min-w-0 text-[15px] sm:text-[16px] font-semibold leading-relaxed text-[var(--text-primary)]">
+            <div className="min-w-0 text-[14.5px] sm:text-[16px] font-semibold leading-relaxed text-[var(--text-primary)]">
               <MathText text={item.speedShortcut} />
             </div>
           </div>
         </div>
 
-        {/* 5. Primary & Secondary Actions */}
-        <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5">
+        {/* 5. Primary & Secondary Actions (Thumb-friendly 2-col grid on mobile, inline row on sm+) */}
+        <div className="mt-3.5 sm:mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
           <button
             type="button"
             disabled={uniqueTotal === 0}
             onClick={() => onStartPractice(item)}
             title={uniqueTotal === 0 ? 'প্রশ্ন জেনারেটর যুক্ত হলে চালু হবে' : undefined}
-            className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-3 sm:px-4 py-2 text-[13.5px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 ${
+              !hasSmart ? 'col-span-1' : ''
+            } ${
               uniqueTotal === 0
                 ? 'cursor-not-allowed bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                 : 'cursor-pointer bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
@@ -459,7 +461,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
             <button
               type="button"
               onClick={() => onStartSmartPractice(item)}
-              className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 isSmartCovered
                   ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)] hover:bg-[var(--bg-hover)]'
                   : 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)] hover:bg-[var(--bg-hover)]'
@@ -470,10 +472,10 @@ export const TypeCard: React.FC<TypeCardProps> = ({
               ) : (
                 <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
-              <span>
+              <span className="truncate">
                 {isSmartCovered
-                  ? 'আনলিমিটেড স্মার্ট প্র্যাকটিস'
-                  : `স্মার্ট প্র্যাকটিস (${toBnDigits(smartStatus.attemptedCount)}/${toBnDigits(
+                  ? 'আনলিমিটেড স্মার্ট'
+                  : `স্মার্ট (${toBnDigits(smartStatus.attemptedCount)}/${toBnDigits(
                       smartStatus.totalPatterns
                     )})`}
               </span>
@@ -484,7 +486,9 @@ export const TypeCard: React.FC<TypeCardProps> = ({
             type="button"
             onClick={onToggleExpand}
             aria-expanded={isExpanded}
-            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer sm:ml-auto ${
+            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-[13.5px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer sm:ml-auto ${
+              hasSmart ? 'col-span-2 sm:col-span-1' : 'col-span-1'
+            } ${
               isExpanded
                 ? 'border-[var(--accent-indigo-border)] bg-[var(--accent-indigo-soft)] text-[var(--accent-indigo)]'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -504,7 +508,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
 
       {/* Collapsible বিস্তারিত জানুন Drawer (Color-coded sections for effortless scanning) */}
       {isExpanded && (
-        <div className="space-y-4 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-5 sm:p-6">
+        <div className="space-y-3.5 sm:space-y-4 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 sm:p-6">
           {/* 0. কনফিউশন-মুক্ত কুইক সামারি (Point-by-point must-know summary at top of drawer) */}
           {item.mustKnowSummary && item.mustKnowSummary.length > 0 && (
             <section
@@ -590,16 +594,27 @@ export const TypeCard: React.FC<TypeCardProps> = ({
 
           {/* Optional Compact Quick-Reference Table */}
           {item.referenceTable && item.referenceTable.rows.length > 0 && (
-            <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
-              <h3 className="text-sm font-bold text-[var(--accent-indigo)]">
-                <MathText text={item.referenceTable.title} />
-              </h3>
+            <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 sm:p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[var(--accent-indigo)]">
+                  <MathText text={item.referenceTable.title} />
+                </h3>
+                {item.referenceTable.headers.length >= 4 && (
+                  <span className="sm:hidden shrink-0 text-[10.5px] font-medium text-[var(--text-muted)]">
+                    ডানে স্ক্রল →
+                  </span>
+                )}
+              </div>
               <div className="mt-2.5 overflow-x-auto rounded-lg border border-[var(--border-hairline)]">
-                <table className="w-full min-w-[460px] border-collapse text-left text-xs sm:text-sm">
+                <table
+                  className={`w-full border-collapse text-left text-xs sm:text-sm ${
+                    item.referenceTable.headers.length >= 4 ? 'min-w-[420px]' : 'min-w-0'
+                  }`}
+                >
                   <thead>
                     <tr className="border-b border-[var(--border-hairline)] bg-[var(--accent-indigo-soft)] text-[var(--text-primary)]">
                       {item.referenceTable.headers.map((h, i) => (
-                        <th key={i} className="px-3.5 py-2.5 font-bold">
+                        <th key={i} className="px-2.5 py-2 sm:px-3.5 sm:py-2.5 font-bold">
                           <MathText text={h} />
                         </th>
                       ))}
@@ -609,8 +624,8 @@ export const TypeCard: React.FC<TypeCardProps> = ({
                     {item.referenceTable.rows.map((row, rIdx) => (
                       <tr key={rIdx} className="text-[var(--text-secondary)]">
                         {row.cells.map((cell, cIdx) => (
-                          <td key={cIdx} className="px-3.5 py-2.5">
-                            <span className="inline-flex items-center gap-2">
+                          <td key={cIdx} className="px-2.5 py-2 sm:px-3.5 sm:py-2.5 align-top">
+                            <span className="inline-flex items-center gap-1.5 sm:gap-2">
                               {cIdx === 1 && row.swatchColor && (
                                 <span
                                   className="inline-block h-3 w-3 shrink-0 rounded-sm border border-black/20"

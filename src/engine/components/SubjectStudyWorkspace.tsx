@@ -3,6 +3,8 @@ import {
   Atom,
   Bookmark,
   BookOpenCheck,
+  CheckCircle2,
+  ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
   ClipboardCheck,
@@ -10,12 +12,14 @@ import {
   FlaskConical,
   History,
   LayoutGrid,
+  List,
   Moon,
   NotebookPen,
   RotateCcw,
   Search,
   Shuffle,
   Sigma,
+  SlidersHorizontal,
   Sun,
   Timer,
   Upload,
@@ -205,8 +209,10 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set());
   const [activeTypeId, setActiveTypeId] = useState<number | null>(null);
 
-  // Inline 2-step reset confirmation
+  // Inline 2-step reset confirmation & mobile ergonomics drawers
   const [confirmReset, setConfirmReset] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [mobileChapterSheetOpen, setMobileChapterSheetOpen] = useState(false);
 
   // Modals
   const [practiceType, setPracticeType] = useState<StudyTypeItem | null>(null);
@@ -221,6 +227,8 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
   // JSON Backup feedback
   const [backupNotice, setBackupNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const activeMobileFilterCount =
+    (varsityFilter !== 'all' ? 1 : 0) + (priorityFilter !== 'all' ? 1 : 0);
 
   useEffect(() => {
     if (initialChapterId && chapters.some((c) => c.id === initialChapterId)) {
@@ -716,7 +724,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
     >
       {/* Compact Sticky Header with 3-Subject Switcher + Live Mastery + Sound + Theme */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-6 lg:px-8">
           {/* Zone 1: Subject Hub trigger + 3-Subject Switcher (পদার্থবিজ্ঞান | রসায়ন | উচ্চতর গণিত) */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
@@ -732,26 +740,27 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
 
             <nav
               aria-label="বিষয় পরিবর্তন"
-              className="inline-flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1"
+              className="inline-flex min-w-0 items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1"
             >
               <button
                 type="button"
                 onClick={() => onSwitchSubject('physics')}
                 aria-current={subject === 'physics' ? 'page' : undefined}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   subject === 'physics'
                     ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Atom className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>পদার্থবিজ্ঞান</span>
+                <span className="sm:hidden">পদার্থ</span>
+                <span className="hidden sm:inline">পদার্থবিজ্ঞান</span>
               </button>
               <button
                 type="button"
                 onClick={() => onSwitchSubject('chemistry')}
                 aria-current={subject === 'chemistry' ? 'page' : undefined}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   subject === 'chemistry'
                     ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -764,7 +773,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                 type="button"
                 onClick={() => onSwitchSubject('math')}
                 aria-current={subject === 'math' ? 'page' : undefined}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   subject === 'math'
                     ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -798,14 +807,14 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
           </div>
 
           {/* Zone 3: PWA Install + Sound Toggle + Light/Dark Toggle */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <PWAInstallButton />
             <button
               type="button"
               onClick={() => setSoundEnabled((s) => !s)}
               aria-pressed={soundEnabled}
               aria-label={soundEnabled ? 'সাউন্ড মিউট করো' : 'সাউন্ড চালু করো'}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
+              className="inline-flex h-9 w-9 md:w-auto items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] md:px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
             >
               {soundEnabled ? (
                 <>
@@ -824,7 +833,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               type="button"
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'লাইট মোড চালু করো' : 'ডার্ক মোড চালু করো'}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
+              className="inline-flex h-9 w-9 md:w-auto items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] md:px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
             >
               {theme === 'dark' ? (
                 <>
@@ -842,41 +851,43 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-8 space-y-5">
+      <main className="mx-auto max-w-[1440px] px-3 pb-24 pt-3.5 sm:px-6 sm:pt-6 lg:px-8 lg:pb-16 space-y-3.5 sm:space-y-5">
         {/* Compact Mastery Readout on Tablet & Mobile */}
-        <div className="flex items-center justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-mono tabular-nums lg:hidden">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-2 text-[11.5px] sm:text-xs font-mono tabular-nums lg:hidden">
           <span className="text-[var(--text-secondary)]">
-            কমপ্লিট টাইপ:{' '}
+            কমপ্লিট:{' '}
             <strong className="text-[var(--text-primary)]">
               {toBnDigits(overallStats.completedTypes)}/{toBnDigits(overallStats.totalTypes)}
-            </strong>
+            </strong>{' '}
+            টাইপ
           </span>
           <span className="text-[var(--text-secondary)]">
-            ইউনিক প্রশ্ন:{' '}
+            প্রশ্ন:{' '}
             <strong className="text-[var(--accent-sage)]">
               {toBnDigits(overallStats.masteredUnique)}/{toBnDigits(overallStats.totalUnique)}
             </strong>
           </span>
         </div>
 
-        {/* Quick Action Bar */}
+        {/* Quick Action Bar — Crisp 2-col thumb grid on mobile, inline flex bar on sm+ */}
         <section
           aria-label="দ্রুত প্র্যাকটিস ও মক টেস্ট বার"
-          className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3"
+          className="grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-2.5 sm:flex sm:flex-wrap sm:items-center sm:p-3"
         >
           <button
             type="button"
             disabled={!hasChapters || !hasPlayableQuestions}
             title={!hasChapters || !hasPlayableQuestions ? 'অধ্যায় যুক্ত করলে চালু হবে' : undefined}
             onClick={handleRandomPractice}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
               !hasChapters || !hasPlayableQuestions
                 ? 'cursor-not-allowed bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                 : 'cursor-pointer bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
             }`}
           >
             <Shuffle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>র‍্যান্ডম ৩৭.৫s প্র্যাকটিস</span>
+            <span className="sm:hidden">প্র্যাকটিস (৩৭.৫s)</span>
+            <span className="hidden sm:inline">র‍্যান্ডম ৩৭.৫s প্র্যাকটিস</span>
           </button>
 
           <button
@@ -884,14 +895,15 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             disabled={!hasChapters || !hasPlayableQuestions}
             title={!hasChapters || !hasPlayableQuestions ? 'অধ্যায় যুক্ত করলে চালু হবে' : undefined}
             onClick={() => setMockOpen(true)}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
               !hasChapters || !hasPlayableQuestions
                 ? 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                 : 'cursor-pointer border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)] hover:bg-[var(--bg-hover)]'
             }`}
           >
             <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>মক টেস্ট (১–৩ বিষয়)</span>
+            <span className="sm:hidden">মক টেস্ট</span>
+            <span className="hidden sm:inline">মক টেস্ট (১–৩ বিষয়)</span>
           </button>
 
           {hasFullBankForSubject(subject) && (
@@ -899,7 +911,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               type="button"
               data-testid="workspace-full-type-exam-btn"
               onClick={() => setFullTypeExamOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-amber)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-[var(--accent-amber)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>টাইপ ও ভার্সিটি টেস্ট</span>
@@ -913,7 +925,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               setHistoryInitialExamId(null);
               setHistoryOpen(true);
             }}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+            className="inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
           >
             <History className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" aria-hidden="true" />
             <span>হিস্ট্রি ({toBnDigits(historyCount)})</span>
@@ -922,7 +934,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
           <button
             type="button"
             onClick={() => setMistakesOpen(true)}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+            className={`inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               mistakes.length > 0
                 ? 'border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)] hover:bg-[var(--bg-hover)]'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -933,29 +945,33 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
           </button>
 
           {/* 2-step Inline Confirmed Reset */}
-          <div className="ml-auto flex items-center gap-1.5">
+          <div
+            className={`flex items-center justify-center sm:ml-auto sm:justify-end gap-1.5 ${
+              confirmReset ? 'col-span-2 sm:col-span-1' : ''
+            }`}
+          >
             {!confirmReset ? (
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta-border)] hover:text-[var(--accent-terracotta)] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[42px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta-border)] hover:text-[var(--accent-terracotta)] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>রিসেট</span>
               </button>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <div className="flex w-full sm:w-auto items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleConfirmReset}
-                  className="min-h-[38px] rounded-lg bg-[var(--accent-terracotta)] px-3 py-1.5 text-xs font-semibold text-[#FAF7F0] hover:opacity-90 whitespace-nowrap cursor-pointer"
+                  className="min-h-[40px] flex-1 sm:flex-none rounded-lg bg-[var(--accent-terracotta)] px-3 py-1.5 text-xs font-semibold text-[#FAF7F0] hover:opacity-90 whitespace-nowrap cursor-pointer"
                 >
                   নিশ্চিত রিসেট?
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="min-h-[38px] rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
+                  className="min-h-[40px] flex-1 sm:flex-none rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
                 >
                   বাতিল
                 </button>
@@ -964,68 +980,160 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
           </div>
         </section>
 
-        {/* Multi-Row Wrapping Chapter Tab Bar */}
+        {/* Chapter Selector: Single-row swipeable rail + Bottom-sheet picker on Mobile, Multi-row wrapping tabs on Desktop (lg+) */}
         {hasChapters && (
-          <section aria-label="অধ্যায়সমূহ">
-            <div
-              className="flex flex-wrap items-center gap-2"
-              role="tablist"
-              aria-label="অধ্যায় ট্যাব"
-            >
-              {chapters.map((ch) => {
-                const isSelected = !searchAllChapters && ch.id === activeChapter?.id;
-                const chStats = computeChapterStats(
-                  ch.id,
-                  types,
-                  getUniqueCountForType,
-                  masteryMap
-                );
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      setActiveChapterId(ch.id);
-                      setSearchAllChapters(false);
-                    }}
-                    className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <span>{ch.nameBn}</span>
-                    <span
-                      className={`font-mono text-xs tabular-nums ${
-                        isSelected ? 'opacity-85' : 'text-[var(--text-muted)]'
+          <section aria-label="অধ্যায়সমূহ" className="space-y-2">
+            <div className="flex items-center gap-2 lg:block">
+              {chapters.length > 3 && (
+                <button
+                  type="button"
+                  data-testid="mobile-chapter-picker-btn"
+                  onClick={() => setMobileChapterSheetOpen(true)}
+                  className="lg:hidden inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 py-2 text-xs font-bold text-[var(--accent-sage)] whitespace-nowrap cursor-pointer"
+                >
+                  <List className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>অধ্যায় ({toBnDigits(chapters.length)})</span>
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              )}
+
+              <div
+                className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:flex-wrap lg:gap-2 lg:overflow-visible lg:pb-0"
+                role="tablist"
+                aria-label="অধ্যায় ট্যাব"
+              >
+                {chapters.map((ch) => {
+                  const isSelected = !searchAllChapters && ch.id === activeChapter?.id;
+                  const chStats = computeChapterStats(
+                    ch.id,
+                    types,
+                    getUniqueCountForType,
+                    masteryMap
+                  );
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setActiveChapterId(ch.id);
+                        setSearchAllChapters(false);
+                      }}
+                      className={`inline-flex min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        isSelected
+                          ? 'border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      {chStats.totalUnique > 0
-                        ? `${toBnDigits(chStats.percent)}%`
-                        : `${toBnDigits(ch.typeCount)} টাইপ`}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span>{ch.nameBn}</span>
+                      <span
+                        className={`font-mono text-[11px] sm:text-xs tabular-nums ${
+                          isSelected ? 'opacity-85' : 'text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {chStats.totalUnique > 0
+                          ? `${toBnDigits(chStats.percent)}%`
+                          : `${toBnDigits(ch.typeCount)} টাইপ`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </section>
         )}
 
-        {/* Segmented Filters (Varsity + Priority) + Live Search */}
+        {/* Segmented Filters (Varsity + Priority) + Live Search — Compact collapsible bar on Mobile, always open on md+ */}
         <section
           aria-label="ফিল্টার ও সার্চ"
-          className="space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 sm:p-4"
+          className="space-y-2.5 sm:space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 sm:p-4"
         >
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            {/* Varsity Segmented Filter: JnU | JU | RU | GST | SUST | CU (ZERO Agri!) */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1">
+          {/* Mobile Compact Top Row: Search Input + Filter Toggle + Bookmark Icon */}
+          <div className="flex items-center gap-2 md:hidden">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="টাইপ, সূত্র, শর্টকাট খুঁজো..."
+                aria-label="টাইপ খুঁজো"
+                className="min-h-[42px] w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2 pl-9 pr-8 text-base text-[var(--text-primary)] placeholder:text-sm placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sage)] focus:bg-[var(--bg-card)] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSearchAllChapters(false);
+                  }}
+                  aria-label="সার্চ মুছে ফেলো"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              data-testid="mobile-filters-toggle"
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                mobileFiltersOpen || activeMobileFilterCount > 0
+                  ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>ফিল্টার</span>
+              {activeMobileFilterCount > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] px-1 font-mono text-[10px] font-bold text-[var(--btn-primary-text)] tabular-nums">
+                  {toBnDigits(activeMobileFilterCount)}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBookmarksOnly((v) => !v)}
+              aria-pressed={bookmarksOnly}
+              aria-label={`বুকমার্ক ফিল্টার (${toBnDigits(bookmarkedInScopeCount)})`}
+              className={`inline-flex min-h-[42px] min-w-[42px] shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors tabular-nums cursor-pointer ${
+                bookmarksOnly
+                  ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+              }`}
+            >
+              <Bookmark
+                className="h-4 w-4 shrink-0"
+                fill={bookmarksOnly ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
+              {bookmarkedInScopeCount > 0 && (
+                <span className="font-mono text-[11px]">{toBnDigits(bookmarkedInScopeCount)}</span>
+              )}
+            </button>
+          </div>
+
+          {/* Expandable Varsity & Priority Filters (always visible on md+, toggled on mobile) */}
+          <div
+            className={`${
+              mobileFiltersOpen ? 'flex' : 'hidden md:flex'
+            } flex-col gap-2.5 sm:gap-3 lg:flex-row lg:items-center lg:justify-between`}
+          >
+            {/* Varsity Segmented Filter: JnU | JU | RU | GST | SUST | CU (wraps cleanly on mobile so CU never clips) */}
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 md:flex-nowrap md:overflow-x-auto md:no-scrollbar">
               <button
                 type="button"
                 onClick={() => setVarsityFilter('all')}
                 aria-pressed={varsityFilter === 'all'}
-                className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[34px] rounded-md px-2.5 sm:px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   varsityFilter === 'all'
                     ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1055,12 +1163,12 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
 
             {/* Priority Segmented Filter + Revision Bookmark Toggle */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1">
+              <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 md:flex-nowrap md:overflow-x-auto md:no-scrollbar">
                 <button
                   type="button"
                   onClick={() => setPriorityFilter('all')}
                   aria-pressed={priorityFilter === 'all'}
-                  className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                  className={`min-h-[34px] rounded-md px-2.5 sm:px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                     priorityFilter === 'all'
                       ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1076,7 +1184,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                       type="button"
                       onClick={() => setPriorityFilter(tier)}
                       aria-pressed={active}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                      className={`min-h-[34px] rounded-md px-2.5 sm:px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                         active
                           ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1093,7 +1201,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                 onClick={() => setBookmarksOnly((v) => !v)}
                 aria-pressed={bookmarksOnly}
                 data-testid="filter-bookmarks-toggle"
-                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                className={`hidden md:inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                   bookmarksOnly
                     ? 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -1109,8 +1217,8 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             </div>
           </div>
 
-          {/* Live Search Input */}
-          <div className="relative">
+          {/* Desktop Live Search Input (hidden on mobile because it's already in the compact top row) */}
+          <div className="relative hidden md:block">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
@@ -1215,16 +1323,16 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             <div className="min-w-0 space-y-4">
               {/* Active Chapter Strip + Global Expand/Collapse Toggle */}
               {activeChapter && (
-                <section className="flex flex-col gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <section className="flex flex-col gap-2.5 sm:gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 sm:p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--text-secondary)]">
+                    <div className="flex flex-wrap items-center gap-x-2 text-[11.5px] sm:text-xs text-[var(--text-secondary)]">
                       <span className="font-semibold text-[var(--accent-sage)]">
                         {searchAllChapters ? 'সব অধ্যায়ের ফলাফল' : activeChapter.paperInfo}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{activeChapter.examHighlight}</span>
                     </div>
-                    <h1 className="mt-0.5 font-serif-bn text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+                    <h1 className="mt-0.5 font-serif-bn text-[17px] font-bold leading-snug text-[var(--text-primary)] sm:text-xl">
                       {searchAllChapters
                         ? `সার্চ ফলাফল (${toBnDigits(visibleTypes.length)}টি টাইপ)`
                         : `${activeChapter.nameBn} (${activeChapter.nameEn})`}
@@ -1354,10 +1462,105 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               practiceType !== null ||
               smartPracticeType !== null ||
               mockOpen ||
+              fullTypeExamOpen ||
               historyOpen ||
-              mistakesOpen
+              mistakesOpen ||
+              mobileChapterSheetOpen
             }
           />
+        )}
+
+        {/* Mobile Chapter Picker Bottom Sheet (1-tap jump across all chapters on phone) */}
+        {mobileChapterSheetOpen && hasChapters && (
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-[2px] lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-chapter-sheet-title"
+            data-testid="mobile-chapter-sheet"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMobileChapterSheetOpen(false);
+            }}
+          >
+            <div className="flex max-h-[82vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border-t border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-2xl">
+              <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
+                <div className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 pb-3 pt-1">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold text-[var(--accent-sage)]">
+                    {brandLabel} · মোট {toBnDigits(chapters.length)} অধ্যায়
+                  </div>
+                  <h2
+                    id="mobile-chapter-sheet-title"
+                    className="font-serif-bn text-base font-bold text-[var(--text-primary)]"
+                  >
+                    অধ্যায় বাছাই করো
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileChapterSheetOpen(false)}
+                  aria-label="অধ্যায় তালিকা বন্ধ করো"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-3 pb-safe space-y-1.5">
+                {chapters.map((ch) => {
+                  const isSelected = !searchAllChapters && ch.id === activeChapter?.id;
+                  const chStats = computeChapterStats(
+                    ch.id,
+                    types,
+                    getUniqueCountForType,
+                    masteryMap
+                  );
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveChapterId(ch.id);
+                        setSearchAllChapters(false);
+                        setMobileChapterSheetOpen(false);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--text-primary)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-medium text-[var(--text-secondary)]">
+                          {ch.paperInfo}
+                        </div>
+                        <div className="mt-0.5 text-[14.5px] font-bold leading-snug text-[var(--text-primary)]">
+                          {ch.nameBn}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-[var(--accent-sage)] tabular-nums">
+                          {chStats.totalUnique > 0
+                            ? `${toBnDigits(chStats.percent)}%`
+                            : `${toBnDigits(ch.typeCount)} টাইপ`}
+                        </span>
+                        {isSelected && (
+                          <CheckCircle2
+                            className="h-4 w-4 shrink-0 text-[var(--accent-sage)]"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         )}
       </main>
 

@@ -1,48 +1,4 @@
-import type { FullBankChapterData, FullBankChapterMeta, FullBankTypeSection } from '../../physics/fullBank/types';
-import { CHEMISTRY_TYPES } from '../data';
-import { getChemistryDeckForType } from '../generators';
-
-async function loadCuratedChemistryChapter(
-  chapterId: string,
-  paper: 1 | 2,
-  chapterNumber: number,
-  chapterNameBn: string
-): Promise<FullBankChapterData> {
-  const chapterTypes = CHEMISTRY_TYPES.filter((t) => t.chapterId === chapterId);
-  const sections: FullBankTypeSection[] = [];
-  let totalMcqCount = 0;
-
-  chapterTypes.forEach((t, idx) => {
-    const deck = getChemistryDeckForType(t.id);
-    if (deck.length === 0) return;
-    const typeNumber = idx + 1;
-    const questions = deck.map((q, qIdx) => ({
-      ...q,
-      signature: q.signature.startsWith('fullmd:')
-        ? q.signature
-        : `curated:chemistry:${chapterId}:t${typeNumber}:q${qIdx + 1}:${q.signature}`,
-    }));
-    totalMcqCount += questions.length;
-    sections.push({
-      typeNumber,
-      typeKey: `t${typeNumber}`,
-      mappedTypeId: t.id,
-      title: t.title,
-      questions,
-    });
-  });
-
-  return {
-    subject: 'chemistry',
-    paper,
-    chapterNumber,
-    chapterId,
-    chapterNameBn,
-    sourceKind: 'curated',
-    totalMcqCount,
-    types: sections,
-  };
-}
+import type { FullBankChapterMeta } from '../../physics/fullBank/types';
 
 export const CHEMISTRY_FULL_BANK_REGISTRY: readonly FullBankChapterMeta[] = [
   // ===================== রসায়ন ১ম পত্র (৫ অধ্যায় — ১০০% সম্পূর্ণ MD) =====================
@@ -107,18 +63,54 @@ export const CHEMISTRY_FULL_BANK_REGISTRY: readonly FullBankChapterMeta[] = [
       (await import('./c1_ch05_vocational')).FULL_BANK_C1_CH05_VOCATIONAL,
   },
 
-  // ===================== রসায়ন ২য় পত্র (অধ্যায় ১ — বাছাইকৃত প্র্যাকটিস ব্যাংক) =====================
+  // ===================== রসায়ন ২য় পত্র (৪ অধ্যায় — ১০০% সম্পূর্ণ MD: ১, ৩, ৪, ৫) =====================
   {
     subject: 'chemistry',
     paper: 2,
     chapterNumber: 1,
     chapterId: 'p2-ch01-environmental',
     chapterNameBn: 'পরিবেশ রসায়ন',
-    sourceKind: 'curated',
-    mcqCount: 214,
-    typeCount: 10,
-    loadChapter: () =>
-      loadCuratedChemistryChapter('p2-ch01-environmental', 2, 1, 'পরিবেশ রসায়ন'),
+    sourceKind: 'full-md',
+    mcqCount: 324,
+    typeCount: 19,
+    loadChapter: async () =>
+      (await import('./c2_ch01_environmental')).FULL_BANK_C2_CH01_ENVIRONMENTAL,
+  },
+  {
+    subject: 'chemistry',
+    paper: 2,
+    chapterNumber: 3,
+    chapterId: 'chem-p2-ch03-quantitative',
+    chapterNameBn: 'পরিমাণগত রসায়ন',
+    sourceKind: 'full-md',
+    mcqCount: 434,
+    typeCount: 13,
+    loadChapter: async () =>
+      (await import('./c2_ch03_quantitative')).FULL_BANK_C2_CH03_QUANTITATIVE,
+  },
+  {
+    subject: 'chemistry',
+    paper: 2,
+    chapterNumber: 4,
+    chapterId: 'chem-p2-ch04-electrochemistry',
+    chapterNameBn: 'তড়িৎ রসায়ন',
+    sourceKind: 'full-md',
+    mcqCount: 189,
+    typeCount: 13,
+    loadChapter: async () =>
+      (await import('./c2_ch04_electrochemistry')).FULL_BANK_C2_CH04_ELECTROCHEMISTRY,
+  },
+  {
+    subject: 'chemistry',
+    paper: 2,
+    chapterNumber: 5,
+    chapterId: 'chem-p2-ch05-economic',
+    chapterNameBn: 'অর্থনৈতিক রসায়ন',
+    sourceKind: 'full-md',
+    mcqCount: 79,
+    typeCount: 11,
+    loadChapter: async () =>
+      (await import('./c2_ch05_economic')).FULL_BANK_C2_CH05_ECONOMIC,
   },
 ];
 

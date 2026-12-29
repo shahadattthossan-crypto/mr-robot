@@ -218,16 +218,16 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center bg-black/65 p-0 sm:p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="smart-practice-title"
     >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
+      <div className="flex h-[100dvh] sm:h-auto sm:max-h-[92vh] w-full sm:max-w-2xl flex-col overflow-hidden rounded-none sm:rounded-xl border-0 sm:border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
+        <div className="flex items-start justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-[11.5px] sm:text-xs text-[var(--text-secondary)]">
               <span className="font-semibold text-[var(--accent-amber)]">
                 {STAGE_LABEL[stage]}
               </span>
@@ -242,7 +242,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
             </div>
             <h2
               id="smart-practice-title"
-              className="mt-0.5 truncate text-base font-bold text-[var(--text-primary)]"
+              className="mt-0.5 truncate text-[15px] sm:text-base font-bold text-[var(--text-primary)]"
             >
               <MathText text={typeItem.title} />
             </h2>
@@ -252,7 +252,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="স্মার্ট প্র্যাকটিস বন্ধ করো"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -304,7 +304,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
           </div>
         ) : currentQuestion ? (
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            <div className="flex-1 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5">
               {transitionNotice && (
                 <div className="mb-4 rounded-lg border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--accent-amber)]">
                   {transitionNotice}
@@ -448,16 +448,16 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
+            <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-3 pb-safe sm:px-5">
               <div className="hidden text-xs text-[var(--text-muted)] sm:block">
                 শর্টকাট: ১–৪ উত্তর · Enter পরবর্তী · Esc বন্ধ
               </div>
-              <div className="ml-auto">
+              <div className="ml-auto w-full sm:w-auto">
                 {selectedIdx !== null && (
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                    className="inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
                   >
                     <Sparkles className="h-4 w-4 hidden" aria-hidden="true" />
                     <span>

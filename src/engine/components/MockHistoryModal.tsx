@@ -289,25 +289,25 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center bg-black/65 p-0 sm:p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mock-history-title"
       data-testid="mock-history-modal"
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
+      <div className="flex h-[100dvh] sm:h-auto sm:max-h-[92vh] w-full sm:max-w-4xl flex-col overflow-hidden rounded-none sm:rounded-xl border-0 sm:border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
               <History className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 id="mock-history-title" className="truncate text-base font-bold text-[var(--text-primary)]">
+              <h2 id="mock-history-title" className="truncate text-[15px] sm:text-base font-bold text-[var(--text-primary)]">
                 পরীক্ষার হিস্ট্রি ও বুকমার্কড প্রশ্ন
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                প্রতিটি মক টেস্টের উত্তর, সময়, ব্যাখ্যা এবং সংরক্ষিত প্রশ্নসমূহ
+              <p className="truncate text-[11px] sm:text-xs text-[var(--text-secondary)]">
+                মক টেস্টের উত্তর, সময়, ব্যাখ্যা ও সংরক্ষিত প্রশ্ন
               </p>
             </div>
           </div>
@@ -316,15 +316,15 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="হিস্ট্রি বন্ধ করো"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* 2-Tab Bar: Exam History vs Bookmarked Questions */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-2.5">
-          <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] p-1" role="tablist">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5 sm:px-5">
+          <div className="inline-flex max-w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] p-1" role="tablist">
             <button
               type="button"
               role="tab"
@@ -396,7 +396,7 @@ export const MockHistoryModal: React.FC<MockHistoryModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+        <div className="flex-1 overflow-y-auto px-3.5 py-4 pb-safe sm:p-6">
           {/* TAB 1: EXAMS LIST OR DETAIL VIEW */}
           {activeTab === 'exams' && (
             <>

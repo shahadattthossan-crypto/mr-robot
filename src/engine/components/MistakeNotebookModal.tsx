@@ -213,22 +213,22 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center bg-black/65 p-0 sm:p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="study-mistakes-title"
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
+      <div className="flex h-[100dvh] sm:h-auto sm:max-h-[92vh] w-full sm:max-w-3xl flex-col overflow-hidden rounded-none sm:rounded-xl border-0 sm:border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <NotebookPen className="h-5 w-5 shrink-0 text-[var(--accent-terracotta)]" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 id="study-mistakes-title" className="text-base font-bold text-[var(--text-primary)]">
+              <h2 id="study-mistakes-title" className="truncate text-[15px] sm:text-base font-bold text-[var(--text-primary)]">
                 ভুলের খাতা ({toBnDigits(mistakes.length)}টি সংরক্ষিত)
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                ভুলগুলো স্বয়ংক্রিয়ভাবে জমা হয় · রি-প্র্যাকটিসে সঠিক করলে নিজে থেকেই মুছে যাবে
+              <p className="truncate text-[11px] sm:text-xs text-[var(--text-secondary)]">
+                রি-প্র্যাকটিসে সঠিক করলে নিজে থেকেই মুছে যাবে
               </p>
             </div>
           </div>
@@ -237,7 +237,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="ভুলের খাতা বন্ধ করো"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -245,7 +245,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
 
         {/* Built-in Re-Practice Mode */}
         {repracticeActive && currentRepractice ? (
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          <div className="flex-1 overflow-y-auto px-3.5 py-4 pb-safe sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] font-mono tabular-nums">
               <div className="flex items-center gap-2.5">
                 <span className="font-semibold text-[var(--accent-sage)]">
@@ -417,7 +417,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
           <>
             {/* Action Bar + Optional Chapter Filter */}
             {mistakes.length > 0 && (
-              <div className="space-y-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
+              <div className="space-y-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-3 sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
@@ -506,7 +506,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
             )}
 
             {/* List */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-3">
+            <div className="flex-1 overflow-y-auto px-3.5 py-4 pb-safe sm:p-5 space-y-3">
               {filteredMistakes.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[var(--border-strong)] p-8 text-center">
                   <div className="text-base font-bold text-[var(--text-primary)]">

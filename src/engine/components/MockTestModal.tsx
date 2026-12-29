@@ -846,28 +846,28 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center bg-black/65 p-0 sm:p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="study-mock-title"
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
+      <div className="relative flex h-[100dvh] sm:h-auto sm:max-h-[92vh] w-full sm:max-w-3xl flex-col overflow-hidden rounded-none sm:rounded-xl border-0 sm:border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
-            <h2 id="study-mock-title" className="text-base font-bold text-[var(--text-primary)]">
+            <h2 id="study-mock-title" className="truncate text-[15px] sm:text-base font-bold text-[var(--text-primary)]">
               {phase === 'setup'
                 ? `মক টেস্ট (${modeBadgeLabel})`
                 : phase === 'results' && savedExamRecord
                 ? `পরীক্ষা #${toBnDigits(savedExamRecord.examNumber)} · ফলাফল`
                 : `মক টেস্ট (${toBnDigits(items.length)} প্রশ্ন)`}
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              সঠিক +১ · ভুল −০.২৫ · স্কিপ ০ (নতুন প্রশ্ন অগ্রাধিকার · অটো-সেভ)
+            <p className="truncate text-[11px] sm:text-xs text-[var(--text-secondary)]">
+              সঠিক +১ · ভুল −০.২৫ · স্কিপ ০ · অটো-সেভ
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {phase === 'running' && (
               <div
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-bold tabular-nums ${
@@ -885,7 +885,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
               type="button"
               onClick={requestCloseModal}
               aria-label="মক টেস্ট বন্ধ করো"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -894,7 +894,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
 
         {/* Phase 1: Setup */}
         {phase === 'setup' && (
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          <div className="flex-1 overflow-y-auto px-3.5 py-4 pb-safe sm:p-6">
             <div className="space-y-5">
               {/* Step 1: Select 1, 2, or 3 Subjects */}
               <div>
@@ -1284,7 +1284,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
         {/* Phase 2: Running */}
         {phase === 'running' && currentItem && (
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            <div className="flex-1 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5">
               {/* Subject Section Switcher Tabs (shown when 2+ subjects selected) */}
               {isMultiSubjectRunning && (
                 <div
@@ -1438,7 +1438,9 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                       >
                         {OPTION_LETTERS_BN[idx] ?? toBnDigits(idx + 1)}
                       </span>
-                      <MathText text={opt} />
+                      <span className="min-w-0 flex-1">
+                        <MathText text={opt} />
+                      </span>
                     </button>
                   );
                 })}
@@ -1449,7 +1451,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setAnswers((prev) => ({ ...prev, [currentIdx]: null }))}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)] cursor-pointer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)] cursor-pointer"
                   >
                     <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>উত্তর মুছে স্কিপ করো</span>
@@ -1458,13 +1460,13 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5 pb-safe sm:px-5 sm:py-3">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   disabled={currentIdx === 0}
                   onClick={() => navigateToQuestion(Math.max(0, currentIdx - 1))}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>আগেরটি</span>
@@ -1473,7 +1475,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   type="button"
                   disabled={currentIdx + 1 >= items.length}
                   onClick={() => navigateToQuestion(Math.min(items.length - 1, currentIdx + 1))}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
                 >
                   <span>পরেরটি</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1490,7 +1492,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   setExitConfirmOpen(false);
                   setSubmitConfirmOpen(true);
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                className="inline-flex min-h-[42px] sm:min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
               >
                 <Flag className="h-4 w-4" aria-hidden="true" />
                 <span>সাবমিট করো</span>
@@ -1589,7 +1591,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
 
         {/* Phase 3: Results */}
         {phase === 'results' && (
-          <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
+          <div className="flex-1 overflow-y-auto px-3.5 py-4 pb-safe sm:px-6 sm:py-5 space-y-5">
             <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-5 text-center">
               <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
                 <span>

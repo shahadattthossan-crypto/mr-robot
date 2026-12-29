@@ -165,22 +165,30 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+    <main className="mx-auto max-w-6xl px-3.5 pb-16 pt-4 sm:px-6 sm:pt-8">
       {/* Hero Section */}
-      <section className="border-b border-[var(--border-hairline)] pb-6">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--text-secondary)]">
+      <section className="border-b border-[var(--border-hairline)] pb-4 sm:pb-6">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm text-[var(--text-secondary)]">
           <span className="font-semibold text-[var(--accent-sage)]">
             JnU · JU · RU · GST · SUST · CU ভার্সিটি &apos;A&apos; ইউনিট
           </span>
           <span aria-hidden="true">·</span>
-          <span>১০০% অফলাইন প্রস্তুতি</span>
+          <span>১০০% অফলাইন</span>
         </div>
 
-        <h1 className="mt-2 max-w-3xl font-serif-bn text-2xl font-bold leading-snug text-[var(--text-primary)] sm:text-3xl [text-wrap:balance]">
+        <h1 className="mt-1.5 sm:mt-2 max-w-3xl font-serif-bn text-[21px] sm:text-3xl font-bold leading-snug text-[var(--text-primary)] [text-wrap:balance]">
           বিষয় নির্বাচন করো — পদার্থবিজ্ঞান, রসায়ন ও উচ্চতর গণিত
         </h1>
 
-        <p className="mt-2 max-w-3xl text-[16px] leading-[1.75] text-[var(--text-secondary)]">
+        {/* Concise 2-line summary on mobile so Subject Cards appear right near the fold */}
+        <p className="mt-1.5 sm:hidden text-[14px] leading-relaxed text-[var(--text-secondary)] tabular-nums">
+          অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থ (
+          {toBnDigits(phyStats.readyChapters)}), রসায়ন ({toBnDigits(chemStats.readyChapters)}) ও
+          গণিত ({toBnDigits(mathStats.readyChapters)}) অধ্যায় ১০০% অফলাইন প্রস্তুত।
+        </p>
+
+        {/* Full detailed summary preserved on sm+ desktop */}
+        <p className="mt-2 hidden sm:block max-w-3xl text-[16px] leading-[1.75] text-[var(--text-secondary)]">
           অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থবিজ্ঞানের{' '}
           <strong>১ম পত্রের সব ১০টি অধ্যায় + ২য় পত্রের ৯টি অধ্যায় ({toBnDigits(phyStats.readyChapters)} অধ্যায়)</strong> ({toBnDigits(phyStats.uniqueQuestions)}টি প্রশ্ন +{' '}
           {toBnDigits(phyStats.smartTypes)}টি স্মার্ট), রসায়নের{' '}
@@ -193,30 +201,30 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
 
       {/* Flexible 1 / 2 / 3-Subject Varsity Mock Test Banner */}
       <section
-        className="mt-6 rounded-xl border border-[var(--accent-sage-border)] bg-[var(--bg-card)] p-4 sm:p-5"
+        className="mt-4 sm:mt-6 rounded-xl border border-[var(--accent-sage-border)] bg-[var(--bg-card)] p-3.5 sm:p-5"
         aria-label="সমন্বিত ভার্সিটি মক টেস্ট"
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3.5 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
               <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-serif-bn text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-serif-bn text-[16.5px] sm:text-lg font-bold text-[var(--text-primary)]">
                 সমন্বিত &apos;A&apos; ইউনিট মক টেস্ট
               </h2>
-              <p className="mt-0.5 text-sm leading-relaxed text-[var(--text-secondary)] tabular-nums">
-                ১, ২ বা ৩ বিষয় নিজের মতো বাছাই করে পরীক্ষা দাও · মোট {toBnDigits(totalUniqueQuestions)}টি ভেরিফায়েড প্রশ্ন ব্যাংক · +১ / −০.২৫ নেগেটিভ মার্কিং
+              <p className="mt-0.5 text-[13px] sm:text-sm leading-relaxed text-[var(--text-secondary)] tabular-nums">
+                ১, ২ বা ৩ বিষয় বাছাই করে পরীক্ষা দাও · মোট {toBnDigits(totalUniqueQuestions)}টি প্রশ্ন · +১ / −০.২৫
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center shrink-0">
             <button
               type="button"
               onClick={onOpenHistory}
               data-testid="hub-mock-history-btn"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap tabular-nums cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-4 py-2.5 text-[13.5px] sm:text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap tabular-nums cursor-pointer"
             >
               <History className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" aria-hidden="true" />
               <span>হিস্ট্রি ({toBnDigits(historyCount)})</span>
@@ -226,7 +234,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
               type="button"
               onClick={onOpenCombinedMock}
               data-testid="hub-combined-mock-btn"
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-3 sm:px-5 py-2.5 text-[13.5px] sm:text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] whitespace-nowrap cursor-pointer"
             >
               <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>মক টেস্ট শুরু করো</span>
@@ -236,17 +244,17 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
       </section>
 
       {/* 3 Primary Subject Cards: Physics, Chemistry, Math */}
-      <section className="mt-6" aria-label="বিষয় তালিকা">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+      <section className="mt-5 sm:mt-6" aria-label="বিষয় তালিকা">
+        <div className="mb-2.5 sm:mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm font-semibold text-[var(--text-secondary)]">
             মূল বিষয়সমূহ (৩টি বিষয়)
           </h2>
-          <span className="text-xs text-[var(--text-muted)]">
+          <span className="hidden sm:inline text-xs text-[var(--text-muted)]">
             যেকোনো বিষয়ে ক্লিক করে সরাসরি স্টাডি ওয়ার্কস্পেসে যাও
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-3">
           {SUBJECT_DIRECTORY.map((subj) => {
             const stats = SUBJECT_SUMMARY_STATS[subj.id];
             const readyCount = stats.readyChapters;
@@ -256,7 +264,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
             return (
               <article
                 key={subj.id}
-                className={`flex flex-col justify-between rounded-xl border p-5 transition-colors duration-150 ${
+                className={`flex flex-col justify-between rounded-xl border p-4 sm:p-5 transition-colors duration-150 ${
                   hasReady
                     ? 'border-[var(--accent-sage-border)] bg-[var(--bg-card)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-card)]'
@@ -345,7 +353,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap"
             role="tablist"
             aria-label="অধ্যায় তালিকার বিষয় বাছাই"
           >
@@ -358,7 +366,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setPreviewSubject(subj.id)}
-                  className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                  className={`min-h-[40px] rounded-lg px-3 sm:px-3.5 py-1.5 text-[13px] sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                     active
                       ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                       : 'border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -513,22 +521,22 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center shrink-0">
             <button
               type="button"
               data-testid="hub-full-backup-export"
               onClick={handleExportFullBackup}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-sage)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-sage)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>সম্পূর্ণ ব্যাকআপ এক্সপোর্ট</span>
+              <span>ব্যাকআপ এক্সপোর্ট</span>
             </button>
 
             <button
               type="button"
               data-testid="hub-full-backup-import"
               onClick={() => fullBackupInputRef.current?.click()}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>ব্যাকআপ রিস্টোর</span>

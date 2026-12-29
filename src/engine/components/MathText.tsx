@@ -20,7 +20,7 @@ type Segment =
 
 const TOKEN_REGEX = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$|\*\*[^*]+\*\*)/g;
 
-const MIN_AUTO_FIT_SCALE = 0.78;
+const MIN_AUTO_FIT_SCALE = 0.72;
 
 function parseSegments(input: string): Segment[] {
   const result: Segment[] = [];
