@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Atom,
   Bookmark,
@@ -91,15 +91,16 @@ import { TypeSidebarToc } from './TypeSidebarToc';
 import { MobileTocDrawer } from './MobileTocDrawer';
 import { PracticeModal } from './PracticeModal';
 import { SmartPracticeModal } from './SmartPracticeModal';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
 
-const MockTestModal = lazy(() =>
+const MockTestModal = lazyWithRetry(() =>
   import('./MockTestModal').then((m) => ({ default: m.MockTestModal }))
 );
-const MockHistoryModal = lazy(() =>
+const MockHistoryModal = lazyWithRetry(() =>
   import('./MockHistoryModal').then((m) => ({ default: m.MockHistoryModal }))
 );
-const FullTypeExamModal = lazy(() =>
+const FullTypeExamModal = lazyWithRetry(() =>
   import('./FullTypeExamModal').then((m) => ({ default: m.FullTypeExamModal }))
 );
 

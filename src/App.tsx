@@ -1,9 +1,10 @@
-import React, { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { Atom, FlaskConical, Loader2, Moon, Sigma, Sun } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { SubjectHub } from './components/SubjectHub';
 import type { StudySubjectId, StudyTheme } from './engine/types';
+import { lazyWithRetry, ModuleErrorBoundary } from './engine/utils/lazyWithRetry';
 import {
   loadMockHistory,
   MOCK_STORE_UPDATED_EVENT,
@@ -17,13 +18,13 @@ import {
 
 type AppView = 'home' | StudySubjectId;
 
-const PhysicsModule = lazy(() => import('./physics/PhysicsModule'));
-const ChemistryModule = lazy(() => import('./chemistry/ChemistryModule'));
-const MathModule = lazy(() => import('./math/MathModule'));
-const MockTestModal = lazy(() =>
+const PhysicsModule = lazyWithRetry(() => import('./physics/PhysicsModule'));
+const ChemistryModule = lazyWithRetry(() => import('./chemistry/ChemistryModule'));
+const MathModule = lazyWithRetry(() => import('./math/MathModule'));
+const MockTestModal = lazyWithRetry(() =>
   import('./engine/components/MockTestModal').then((m) => ({ default: m.MockTestModal }))
 );
-const MockHistoryModal = lazy(() =>
+const MockHistoryModal = lazyWithRetry(() =>
   import('./engine/components/MockHistoryModal').then((m) => ({ default: m.MockHistoryModal }))
 );
 
@@ -117,18 +118,20 @@ export default function App() {
   if (activeView === 'physics') {
     return (
       <>
-        <Suspense fallback={<ModuleLoadingFallback />}>
-          <PhysicsModule
-            initialChapterId={pendingChapterId}
-            initialFocusTypeId={pendingFocusTypeId}
-            theme={theme}
-            onToggleTheme={handleToggleTheme}
-            onSetTheme={setTheme}
-            onSwitchSubject={handleSwitchSubject}
-            onNavigateToSubjectType={handleNavigateToSubjectType}
-            onOpenHub={handleOpenHub}
-          />
-        </Suspense>
+        <ModuleErrorBoundary resetKey="physics" onGoHome={handleOpenHub}>
+          <Suspense fallback={<ModuleLoadingFallback />}>
+            <PhysicsModule
+              initialChapterId={pendingChapterId}
+              initialFocusTypeId={pendingFocusTypeId}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              onSetTheme={setTheme}
+              onSwitchSubject={handleSwitchSubject}
+              onNavigateToSubjectType={handleNavigateToSubjectType}
+              onOpenHub={handleOpenHub}
+            />
+          </Suspense>
+        </ModuleErrorBoundary>
         <OfflineIndicator />
       </>
     );
@@ -137,18 +140,20 @@ export default function App() {
   if (activeView === 'chemistry') {
     return (
       <>
-        <Suspense fallback={<ModuleLoadingFallback />}>
-          <ChemistryModule
-            initialChapterId={pendingChapterId}
-            initialFocusTypeId={pendingFocusTypeId}
-            theme={theme}
-            onToggleTheme={handleToggleTheme}
-            onSetTheme={setTheme}
-            onSwitchSubject={handleSwitchSubject}
-            onNavigateToSubjectType={handleNavigateToSubjectType}
-            onOpenHub={handleOpenHub}
-          />
-        </Suspense>
+        <ModuleErrorBoundary resetKey="chemistry" onGoHome={handleOpenHub}>
+          <Suspense fallback={<ModuleLoadingFallback />}>
+            <ChemistryModule
+              initialChapterId={pendingChapterId}
+              initialFocusTypeId={pendingFocusTypeId}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              onSetTheme={setTheme}
+              onSwitchSubject={handleSwitchSubject}
+              onNavigateToSubjectType={handleNavigateToSubjectType}
+              onOpenHub={handleOpenHub}
+            />
+          </Suspense>
+        </ModuleErrorBoundary>
         <OfflineIndicator />
       </>
     );
@@ -157,18 +162,20 @@ export default function App() {
   if (activeView === 'math') {
     return (
       <>
-        <Suspense fallback={<ModuleLoadingFallback />}>
-          <MathModule
-            initialChapterId={pendingChapterId}
-            initialFocusTypeId={pendingFocusTypeId}
-            theme={theme}
-            onToggleTheme={handleToggleTheme}
-            onSetTheme={setTheme}
-            onSwitchSubject={handleSwitchSubject}
-            onNavigateToSubjectType={handleNavigateToSubjectType}
-            onOpenHub={handleOpenHub}
-          />
-        </Suspense>
+        <ModuleErrorBoundary resetKey="math" onGoHome={handleOpenHub}>
+          <Suspense fallback={<ModuleLoadingFallback />}>
+            <MathModule
+              initialChapterId={pendingChapterId}
+              initialFocusTypeId={pendingFocusTypeId}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              onSetTheme={setTheme}
+              onSwitchSubject={handleSwitchSubject}
+              onNavigateToSubjectType={handleNavigateToSubjectType}
+              onOpenHub={handleOpenHub}
+            />
+          </Suspense>
+        </ModuleErrorBoundary>
         <OfflineIndicator />
       </>
     );
