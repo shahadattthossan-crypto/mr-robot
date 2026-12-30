@@ -176,12 +176,12 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
           <span>১০০% অফলাইন</span>
         </div>
 
-        <h1 className="mt-1.5 sm:mt-2 max-w-3xl font-serif-bn text-[21px] sm:text-3xl font-bold leading-snug text-[var(--text-primary)] [text-wrap:balance]">
+        <h1 className="mt-1.5 sm:mt-2 max-w-3xl font-serif-bn text-[23px] sm:text-3xl font-bold leading-snug text-[var(--text-primary)] [text-wrap:balance]">
           বিষয় নির্বাচন করো — পদার্থবিজ্ঞান, রসায়ন ও উচ্চতর গণিত
         </h1>
 
         {/* Concise 2-line summary on mobile so Subject Cards appear right near the fold */}
-        <p className="mt-1.5 sm:hidden text-[14px] leading-relaxed text-[var(--text-secondary)] tabular-nums">
+        <p className="mt-2 sm:hidden text-[15.5px] leading-relaxed text-[var(--text-secondary)] tabular-nums">
           অল্প দেখে দ্রুত সলভ → না বুঝলে <strong>বিস্তারিত জানুন</strong>। পদার্থ (
           {toBnDigits(phyStats.readyChapters)}), রসায়ন ({toBnDigits(chemStats.readyChapters)}) ও
           গণিত ({toBnDigits(mathStats.readyChapters)}) অধ্যায় ১০০% অফলাইন প্রস্তুত।
@@ -210,21 +210,21 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
               <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-serif-bn text-[16.5px] sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-serif-bn text-[18px] sm:text-lg font-bold text-[var(--text-primary)]">
                 সমন্বিত &apos;A&apos; ইউনিট মক টেস্ট
               </h2>
-              <p className="mt-0.5 text-[13px] sm:text-sm leading-relaxed text-[var(--text-secondary)] tabular-nums">
+              <p className="mt-0.5 text-[14.5px] sm:text-sm leading-relaxed text-[var(--text-secondary)] tabular-nums">
                 ১, ২ বা ৩ বিষয় বাছাই করে পরীক্ষা দাও · মোট {toBnDigits(totalUniqueQuestions)}টি প্রশ্ন · +১ / −০.২৫
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center shrink-0">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center shrink-0">
             <button
               type="button"
               onClick={onOpenHistory}
               data-testid="hub-mock-history-btn"
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-4 py-2.5 text-[13.5px] sm:text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap tabular-nums cursor-pointer"
+              className="inline-flex min-h-[46px] sm:min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-4 py-2.5 text-[14.5px] sm:text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap tabular-nums cursor-pointer"
             >
               <History className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" aria-hidden="true" />
               <span>হিস্ট্রি ({toBnDigits(historyCount)})</span>
@@ -234,7 +234,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
               type="button"
               onClick={onOpenCombinedMock}
               data-testid="hub-combined-mock-btn"
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-3 sm:px-5 py-2.5 text-[13.5px] sm:text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[46px] sm:min-h-[44px] shrink-0 items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-3 sm:px-5 py-2.5 text-[14.5px] sm:text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] whitespace-nowrap cursor-pointer"
             >
               <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>মক টেস্ট শুরু করো</span>
@@ -254,7 +254,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-3">
+        <div data-mobile-stack="true" className="grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-3">
           {SUBJECT_DIRECTORY.map((subj) => {
             const stats = SUBJECT_SUMMARY_STATS[subj.id];
             const readyCount = stats.readyChapters;
@@ -300,31 +300,31 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
 
                   <div className="mt-4">
                     <div className="flex items-baseline gap-2">
-                      <h3 className="font-serif-bn text-xl font-bold text-[var(--text-primary)]">
+                      <h3 className="font-serif-bn text-[22px] sm:text-xl font-bold text-[var(--text-primary)]">
                         {subj.nameBn}
                       </h3>
-                      <span className="text-xs font-medium text-[var(--text-muted)]">
+                      <span className="text-[13px] sm:text-xs font-medium text-[var(--text-muted)]">
                         {subj.nameEn}
                       </span>
                     </div>
 
-                    <p className="mt-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                    <p className="mt-1 text-[13.5px] sm:text-xs font-medium text-[var(--text-secondary)] tabular-nums">
                       {hasReady
                         ? `${toBnDigits(readyCount)}/${toBnDigits(totalCount)} অধ্যায় রেডি · ${toBnDigits(stats.uniqueQuestions)} প্রশ্ন + ${toBnDigits(stats.smartTypes)} স্মার্ট প্র্যাকটিস`
                         : 'JnU · JU · RU · GST · SUST · CU · ৩-ধাপ স্মার্ট প্র্যাকটিস রেডি'}
                     </p>
 
-                    <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[var(--text-secondary)]">
+                    <p className="mt-2.5 text-[15px] sm:text-[14.5px] leading-[1.7] text-[var(--text-secondary)] line-clamp-3 sm:line-clamp-none">
                       {subj.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
+                <div className="mt-4 sm:mt-5 border-t border-[var(--border-hairline)] pt-3.5 sm:pt-4">
                   <button
                     type="button"
                     onClick={() => onOpenSubject(subj.id)}
-                    className={`inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                    className={`inline-flex min-h-[46px] sm:min-h-[42px] w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-[15.5px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                       hasReady
                         ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
                         : 'border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
@@ -379,7 +379,7 @@ export const SubjectHub: React.FC<SubjectHubProps> = ({
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div data-mobile-stack="true" className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Paper 1 */}
           <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:p-5">
             <div className="flex items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">

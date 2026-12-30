@@ -76,29 +76,42 @@
   html {
     font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
     font-size: 16px;
+    width: 100%;
+    max-width: 100vw;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    overflow-x: hidden;
     overflow-x: clip;
     scroll-behavior: smooth;
   }
 
   body {
+    width: 100%;
+    max-width: 100vw;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-size: 15.5px;
-    line-height: 1.68;
+    font-size: 1.03125rem;
+    line-height: 1.72;
     letter-spacing: 0.005em;
     margin: 0;
     min-height: 100vh;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
     overflow-x: clip;
   }
 
   @media (min-width: 640px) {
     body {
-      font-size: 17px;
+      font-size: 1.0625rem;
       line-height: 1.78;
     }
   }
@@ -247,12 +260,49 @@
 
 @media (max-width: 639px) {
   .study-math-display .katex {
-    font-size: 0.96em;
+    font-size: 1.04em;
   }
 
   .study-inline-math .katex {
-    font-size: 0.98em;
+    font-size: 1.02em;
   }
+}
+
+/*
+  If a smartphone browser has "Desktop site" enabled (~980px layout viewport on a ~390px phone),
+  keep study grids single-column and hide desktop-only sidebars so reading stays effortless.
+*/
+html[data-mobile-desktop-site='true'] [data-mobile-stack='true'] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html[data-mobile-desktop-site='true'] [data-desktop-only-sidebar='true'] {
+  display: none !important;
+}
+
+html[data-mobile-desktop-site='true'] [data-study-workspace='true'] main {
+  max-width: 100% !important;
+}
+
+html[data-mobile-desktop-site='true'] [role='dialog'] {
+  padding: 0 !important;
+}
+
+html[data-mobile-desktop-site='true'] [role='dialog'] > div {
+  max-width: 100% !important;
+  max-height: 100dvh !important;
+  height: 100dvh !important;
+  border-radius: 0 !important;
+  border-width: 0 !important;
+}
+
+html[data-mobile-desktop-site='true'] .mobile-ds-hide {
+  display: none !important;
+}
+
+html[data-mobile-desktop-site='true'] .mobile-ds-show {
+  display: inline !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

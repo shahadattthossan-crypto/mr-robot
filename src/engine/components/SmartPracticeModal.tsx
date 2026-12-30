@@ -227,12 +227,12 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-[11.5px] sm:text-xs text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-[0.8125rem] sm:text-xs text-[var(--text-secondary)]">
               <span className="font-semibold text-[var(--accent-amber)]">
                 {STAGE_LABEL[stage]}
               </span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
+              <span className="inline-flex items-center rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[0.75rem] sm:text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
                 টাইপ {toBnDigits(displayNumber ?? typeItem.id)}
               </span>
               <span aria-hidden="true">·</span>
@@ -242,7 +242,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
             </div>
             <h2
               id="smart-practice-title"
-              className="mt-0.5 truncate text-[15px] sm:text-base font-bold text-[var(--text-primary)]"
+              className="mt-0.5 truncate text-base font-bold text-[var(--text-primary)]"
             >
               <MathText text={typeItem.title} />
             </h2>
@@ -352,7 +352,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
                 />
               </div>
 
-              <div className="mt-4 text-[17px] font-semibold leading-relaxed text-[var(--text-primary)]">
+              <div className="mt-4 text-[1.125rem] sm:text-[17px] font-semibold leading-[1.68] sm:leading-relaxed text-[var(--text-primary)]">
                 <MathText text={currentQuestion.prompt} />
               </div>
 
@@ -383,12 +383,12 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
                       type="button"
                       disabled={isAnswered}
                       onClick={() => handleSelectOption(idx)}
-                      className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-[15.5px] transition-colors ${
+                      className={`flex min-h-[52px] sm:min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 sm:px-4 py-3 text-left text-[1rem] sm:text-[15.5px] leading-[1.55] transition-colors ${
                         isAnswered ? 'cursor-default' : 'cursor-pointer'
                       } ${btnStyle}`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 font-mono text-xs font-bold">
+                        <span className="inline-flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded border border-current/25 font-mono text-[0.8125rem] sm:text-xs font-bold">
                           {OPTION_LETTERS_BN[idx] ?? toBnDigits(idx + 1)}
                         </span>
                         <span className="min-w-0 font-medium">
@@ -413,7 +413,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
               </div>
 
               {selectedIdx !== null && (
-                <div className="mt-4 space-y-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-sm">
+                <div className="mt-4 space-y-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-[0.9375rem] leading-[1.7] sm:text-sm sm:leading-normal">
                   <div className="font-bold">
                     {selectedIdx === currentQuestion.correctIndex ? (
                       <span className="text-[var(--accent-sage)]">
@@ -457,7 +457,7 @@ export const SmartPracticeModal: React.FC<SmartPracticeModalProps> = ({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                    className="inline-flex min-h-[46px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-[0.9375rem] sm:text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
                   >
                     <Sparkles className="h-4 w-4 hidden" aria-hidden="true" />
                     <span>

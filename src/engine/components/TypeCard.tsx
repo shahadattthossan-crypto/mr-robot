@@ -249,20 +249,20 @@ export const TypeCard: React.FC<TypeCardProps> = ({
         />
       </div>
 
-      <div className="p-3.5 sm:p-6">
+      <div className="p-4 sm:p-6">
         {/* 1. Quiet Metadata Eyebrow Row (low visual weight so formulas stay the hero) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[0.78125rem] sm:text-[0.71875rem]">
           <div className="flex flex-wrap items-center gap-1.5 text-[var(--text-muted)]">
             <span
               data-testid={`type-badge-${item.id}`}
-              className="inline-flex items-center rounded-md border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2 py-0.5 font-mono text-[11px] font-bold tracking-tight text-[var(--accent-sage)] tabular-nums"
+              className="inline-flex items-center rounded-md border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2 py-0.5 font-mono text-[0.75rem] sm:text-[0.6875rem] font-bold tracking-tight text-[var(--accent-sage)] tabular-nums"
             >
               টাইপ {toBnDigits(displayNumber ?? item.id)}
             </span>
 
             <span
               data-testid={`tier-badge-${item.id}`}
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] ${TIER_BADGE_STYLES[item.tier]}`}
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[0.75rem] sm:text-[0.6875rem] ${TIER_BADGE_STYLES[item.tier]}`}
             >
               {item.tier === 'high' && (
                 <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -277,7 +277,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
             </span>
 
             {item.varsityTags.length > 0 && (
-              <span className="ml-0.5 font-mono text-[11px] font-medium text-[var(--text-secondary)]">
+              <span className="ml-0.5 font-mono text-[0.6875rem] font-medium text-[var(--text-secondary)]">
                 {item.varsityTags.join(' · ')}
               </span>
             )}
@@ -285,14 +285,14 @@ export const TypeCard: React.FC<TypeCardProps> = ({
             {item.examTags.length > 0 && (
               <>
                 <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
-                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                <span className="font-mono text-[0.6875rem] text-[var(--text-muted)]">
                   {item.examTags.slice(0, 3).join(', ')}
                 </span>
               </>
             )}
           </div>
 
-          <div className="shrink-0 flex items-center gap-2 font-mono text-[11.5px] font-semibold tabular-nums">
+          <div className="shrink-0 flex items-center gap-2 font-mono text-[0.71875rem] font-semibold tabular-nums">
             {isComplete ? (
               <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2 py-0.5 text-[var(--accent-sage)]">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -344,13 +344,13 @@ export const TypeCard: React.FC<TypeCardProps> = ({
         </div>
 
         {/* 2. Topic Title */}
-        <h2 className="mt-2 font-serif-bn text-[17.5px] font-bold leading-snug text-[var(--text-primary)] sm:text-[19.5px]">
+        <h2 className="mt-2.5 sm:mt-2 font-serif-bn text-[1.21875rem] font-bold leading-snug text-[var(--text-primary)]">
           <MathText text={item.title} />
         </h2>
 
         {/* 3. Open-Canvas Hero Formula & Rule Showcase Grid (Adaptive span, zero clipping) */}
         {item.solvingCards.length > 0 && (
-          <div className={`mt-3.5 sm:mt-5 grid gap-3 sm:gap-4 ${gridClass}`}>
+          <div data-mobile-stack="true" className={`mt-4 sm:mt-5 grid gap-3 sm:gap-4 ${gridClass}`}>
             {item.solvingCards.map((card, idx) => {
               const spanClass = itemSpanClasses[idx] ?? '';
               const ruleClauses = card.rule ? splitRuleClauses(card.rule) : [];
@@ -358,28 +358,28 @@ export const TypeCard: React.FC<TypeCardProps> = ({
               return (
                 <div
                   key={card.id}
-                  className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 dark:bg-[var(--bg-subtle)]/85 px-3 py-3 sm:px-5 sm:py-4 transition-colors hover:border-[var(--accent-indigo-border)] ${spanClass}`}
+                  className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 dark:bg-[var(--bg-subtle)]/85 px-3.5 py-3.5 sm:px-5 sm:py-4 transition-colors hover:border-[var(--accent-indigo-border)] ${spanClass}`}
                 >
                   {/* Subtle Eyebrow Label (untruncated, whisper-weight) */}
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md border border-[var(--accent-indigo-border)] bg-[var(--accent-indigo-soft)] px-1.5 font-mono text-[10.5px] font-bold text-[var(--accent-indigo)] tabular-nums">
+                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md border border-[var(--accent-indigo-border)] bg-[var(--accent-indigo-soft)] px-1.5 font-mono text-[0.6875rem] sm:text-[0.65625rem] font-bold text-[var(--accent-indigo)] tabular-nums">
                       {toBnDigits(idx + 1)}
                     </span>
-                    <span className="min-w-0 text-xs font-semibold leading-snug text-[var(--text-secondary)]">
+                    <span className="min-w-0 text-[0.84375rem] sm:text-xs font-semibold leading-snug text-[var(--text-secondary)]">
                       <MathText text={card.label} />
                     </span>
                   </div>
 
                   {/* HERO FORMULA / RULE STAGE */}
-                  <div className="my-2.5 sm:my-3.5 flex min-w-0 flex-1 items-center justify-center text-[var(--text-primary)]">
+                  <div className="my-3 sm:my-3.5 flex min-w-0 flex-1 items-center justify-center text-[var(--text-primary)]">
                     {card.latex ? (
                       <MathDisplayBlock
                         latex={card.latex}
-                        className="text-[15.5px] sm:text-[17.5px] text-[var(--text-primary)]"
+                        className="text-[1.0625rem] sm:text-[1.09375rem] text-[var(--text-primary)]"
                       />
                     ) : card.rule ? (
                       ruleClauses.length > 1 ? (
-                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 py-0.5 text-center text-[14.5px] sm:text-[16px] font-bold leading-relaxed tracking-tight text-[var(--text-primary)]">
+                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 py-0.5 text-center text-[1rem] font-bold leading-relaxed tracking-tight text-[var(--text-primary)]">
                           {ruleClauses.map((seg, sIdx) => (
                             <React.Fragment key={sIdx}>
                               <span className="max-w-full">
@@ -397,7 +397,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <div className="py-0.5 text-center text-[15px] sm:text-[16.5px] font-bold leading-relaxed tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+                        <div className="py-0.5 text-center text-[1rem] sm:text-[1.03125rem] font-bold leading-relaxed tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
                           <MathText text={card.rule} />
                         </div>
                       )
@@ -406,7 +406,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
 
                   {/* Quiet Footer Caption */}
                   {card.note && (
-                    <p className="border-t border-[var(--border-hairline)]/80 pt-2 text-[11.5px] sm:text-xs leading-relaxed text-[var(--text-muted)]">
+                    <p className="border-t border-[var(--border-hairline)]/80 pt-2 text-[0.8125rem] sm:text-xs leading-relaxed text-[var(--text-muted)]">
                       <MathText text={card.note} />
                     </p>
                   )}
@@ -417,26 +417,26 @@ export const TypeCard: React.FC<TypeCardProps> = ({
         )}
 
         {/* 4. Hero 10-Second Solve Shortcut Banner */}
-        <div className="mt-3.5 sm:mt-4 rounded-xl border border-[var(--accent-amber-border)] border-l-4 border-l-[var(--accent-amber)] bg-[var(--accent-amber-soft)] px-3.5 py-3 sm:px-5 sm:py-3.5 text-[var(--text-primary)]">
+        <div className="mt-4 rounded-xl border border-[var(--accent-amber-border)] border-l-4 border-l-[var(--accent-amber)] bg-[var(--accent-amber-soft)] px-3.5 py-3.5 sm:px-5 sm:py-3.5 text-[var(--text-primary)]">
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-2.5">
-            <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-[var(--accent-amber-border)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-amber)]">
+            <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-[var(--accent-amber-border)] bg-[var(--bg-card)] px-2 py-0.5 text-[0.75rem] sm:text-[0.6875rem] font-bold text-[var(--accent-amber)]">
               <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{isChem ? '১০-সেকেন্ড শর্টকাট' : '১০-সেকেন্ড ক্যালকুলেটর-ছাড়া শর্টকাট'}</span>
             </span>
-            <div className="min-w-0 text-[14.5px] sm:text-[16px] font-semibold leading-relaxed text-[var(--text-primary)]">
+            <div className="min-w-0 text-[0.96875rem] sm:text-[1rem] font-semibold leading-relaxed text-[var(--text-primary)]">
               <MathText text={item.speedShortcut} />
             </div>
           </div>
         </div>
 
         {/* 5. Primary & Secondary Actions (Thumb-friendly 2-col grid on mobile, inline row on sm+) */}
-        <div className="mt-3.5 sm:mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+        <div className="mt-4 sm:mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
           <button
             type="button"
             disabled={uniqueTotal === 0}
             onClick={() => onStartPractice(item)}
             title={uniqueTotal === 0 ? 'প্রশ্ন জেনারেটর যুক্ত হলে চালু হবে' : undefined}
-            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-3 sm:px-4 py-2 text-[13.5px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[46px] sm:min-h-[40px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-3 sm:px-4 py-2 text-[14.5px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 ${
               !hasSmart ? 'col-span-1' : ''
             } ${
               uniqueTotal === 0
@@ -461,7 +461,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
             <button
               type="button"
               onClick={() => onStartSmartPractice(item)}
-              className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[46px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3 sm:px-3.5 py-2 text-[14px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 isSmartCovered
                   ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)] hover:bg-[var(--bg-hover)]'
                   : 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)] hover:bg-[var(--bg-hover)]'
@@ -486,7 +486,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
             type="button"
             onClick={onToggleExpand}
             aria-expanded={isExpanded}
-            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-[13.5px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer sm:ml-auto ${
+            className={`inline-flex min-h-[46px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-[14.5px] sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer sm:ml-auto ${
               hasSmart ? 'col-span-2 sm:col-span-1' : 'col-span-1'
             } ${
               isExpanded
@@ -508,22 +508,22 @@ export const TypeCard: React.FC<TypeCardProps> = ({
 
       {/* Collapsible বিস্তারিত জানুন Drawer (Color-coded sections for effortless scanning) */}
       {isExpanded && (
-        <div className="space-y-3.5 sm:space-y-4 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5 sm:p-6">
+        <div className="space-y-4 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 sm:p-6">
           {/* 0. কনফিউশন-মুক্ত কুইক সামারি (Point-by-point must-know summary at top of drawer) */}
           {item.mustKnowSummary && item.mustKnowSummary.length > 0 && (
             <section
               data-testid={`must-know-summary-${item.id}`}
               className="rounded-xl border border-[var(--accent-indigo-border)] border-l-[3.5px] border-l-[var(--accent-indigo)] bg-[var(--bg-card)] p-4"
             >
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--accent-indigo)]">
+              <h3 className="flex items-center gap-1.5 text-[15px] sm:text-sm font-bold text-[var(--accent-indigo)]">
                 <ListChecks className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>কনফিউশন-মুক্ত কুইক সামারি (যা না পড়লেই নয়)</span>
               </h3>
-              <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[var(--text-primary)]">
+              <ul className="mt-2.5 space-y-2.5 sm:space-y-2 text-[15.5px] sm:text-sm leading-[1.72] sm:leading-relaxed text-[var(--text-primary)]">
                 {item.mustKnowSummary.map((point, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-indigo)]"
+                      className="mt-2.5 sm:mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-indigo)]"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
@@ -538,11 +538,11 @@ export const TypeCard: React.FC<TypeCardProps> = ({
           {/* 1. শর্টকাট ও টেকনিকের বিস্তারিত (Amber highlight card) */}
           {item.shortcutBreakdown.length > 0 && (
             <section className="rounded-xl border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)]/60 p-4">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--accent-amber)]">
+              <h3 className="flex items-center gap-1.5 text-[15px] sm:text-sm font-bold text-[var(--accent-amber)]">
                 <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>শর্টকাট ও টেকনিকের বিস্তারিত</span>
               </h3>
-              <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[var(--text-primary)]">
+              <ul className="mt-2.5 space-y-2.5 sm:space-y-2 text-[15.5px] sm:text-sm leading-[1.72] sm:leading-relaxed text-[var(--text-primary)]">
                 {item.shortcutBreakdown.map((step, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-[var(--accent-amber-border)] bg-[var(--bg-card)] font-mono text-[11px] font-bold text-[var(--accent-amber)] tabular-nums">
@@ -560,11 +560,11 @@ export const TypeCard: React.FC<TypeCardProps> = ({
           {/* 2. কখন/শর্ত ও একক (Sage highlight card) */}
           {item.whenAndUnits.length > 0 && (
             <section className="rounded-xl border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)]/55 p-4">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--accent-sage)]">
+              <h3 className="flex items-center gap-1.5 text-[15px] sm:text-sm font-bold text-[var(--accent-sage)]">
                 <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{isChem ? 'কখন/শর্ত, বিকারক ও ব্যতিক্রম' : 'কখন/শর্ত ও একক'}</span>
               </h3>
-              <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[var(--text-primary)]">
+              <ul className="mt-2.5 space-y-2.5 sm:space-y-2 text-[15.5px] sm:text-sm leading-[1.72] sm:leading-relaxed text-[var(--text-primary)]">
                 {item.whenAndUnits.map((line, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[var(--accent-sage)]" aria-hidden="true">
@@ -582,11 +582,11 @@ export const TypeCard: React.FC<TypeCardProps> = ({
           {/* 3. ব্যাকগ্রাউন্ড কনসেপ্ট (Indigo highlight card) */}
           {item.backgroundConcept && (
             <section className="rounded-xl border border-[var(--accent-indigo-border)] bg-[var(--accent-indigo-soft)]/55 p-4">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--accent-indigo)]">
+              <h3 className="flex items-center gap-1.5 text-[15px] sm:text-sm font-bold text-[var(--accent-indigo)]">
                 <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>ব্যাকগ্রাউন্ড কনসেপ্ট</span>
               </h3>
-              <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]">
+              <p className="mt-1.5 whitespace-pre-line text-[15.5px] sm:text-sm leading-[1.72] sm:leading-relaxed text-[var(--text-primary)]">
                 <MathText text={item.backgroundConcept} />
               </p>
             </section>
@@ -596,18 +596,18 @@ export const TypeCard: React.FC<TypeCardProps> = ({
           {item.referenceTable && item.referenceTable.rows.length > 0 && (
             <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 sm:p-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[var(--accent-indigo)]">
+                <h3 className="text-[15px] sm:text-sm font-bold text-[var(--accent-indigo)]">
                   <MathText text={item.referenceTable.title} />
                 </h3>
                 {item.referenceTable.headers.length >= 4 && (
-                  <span className="sm:hidden shrink-0 text-[10.5px] font-medium text-[var(--text-muted)]">
+                  <span className="sm:hidden shrink-0 text-[11.5px] font-medium text-[var(--text-muted)]">
                     ডানে স্ক্রল →
                   </span>
                 )}
               </div>
               <div className="mt-2.5 overflow-x-auto rounded-lg border border-[var(--border-hairline)]">
                 <table
-                  className={`w-full border-collapse text-left text-xs sm:text-sm ${
+                  className={`w-full border-collapse text-left text-[14px] sm:text-sm ${
                     item.referenceTable.headers.length >= 4 ? 'min-w-[420px]' : 'min-w-0'
                   }`}
                 >
@@ -648,7 +648,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
           {/* 4. আসল ভার্সিটি সমাধান */}
           {item.solvedExamples.length > 0 && (
             <section className="pt-1">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--accent-indigo)]">
+              <h3 className="flex items-center gap-1.5 text-[15px] sm:text-sm font-bold text-[var(--accent-indigo)]">
                 <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>আসল ভার্সিটি সমাধান</span>
               </h3>
@@ -658,13 +658,13 @@ export const TypeCard: React.FC<TypeCardProps> = ({
                     key={exIdx}
                     className="rounded-xl border border-[var(--border-hairline)] border-l-[3.5px] border-l-[var(--accent-indigo)] bg-[var(--bg-card)] p-4"
                   >
-                    <div className="inline-flex items-center rounded border border-[var(--accent-indigo-border)] bg-[var(--accent-indigo-soft)] px-2 py-0.5 font-mono text-[11.5px] font-bold text-[var(--accent-indigo)]">
+                    <div className="inline-flex items-center rounded border border-[var(--accent-indigo-border)] bg-[var(--accent-indigo-soft)] px-2 py-0.5 font-mono text-[12px] sm:text-[11.5px] font-bold text-[var(--accent-indigo)]">
                       {ex.source}
                     </div>
-                    <p className="mt-1.5 text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
+                    <p className="mt-2 sm:mt-1.5 text-[15.5px] sm:text-sm font-semibold leading-[1.7] sm:leading-relaxed text-[var(--text-primary)]">
                       <MathText text={ex.problem} />
                     </p>
-                    <ol className="mt-2.5 space-y-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-sm text-[var(--text-secondary)]">
+                    <ol className="mt-2.5 space-y-2 sm:space-y-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-[15px] sm:text-sm text-[var(--text-secondary)]">
                       {ex.steps.map((s, sIdx) => (
                         <li key={sIdx} className="flex flex-wrap items-baseline gap-1.5">
                           <span className="font-bold text-[var(--accent-sage)]">
@@ -674,7 +674,7 @@ export const TypeCard: React.FC<TypeCardProps> = ({
                         </li>
                       ))}
                     </ol>
-                    <div className="mt-2.5 rounded-md border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 py-1.5 text-sm font-bold text-[var(--accent-sage)]">
+                    <div className="mt-2.5 rounded-md border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 py-2 sm:py-1.5 text-[15px] sm:text-sm font-bold text-[var(--accent-sage)]">
                       উত্তর: <MathText text={ex.answer} />
                     </div>
                   </div>
@@ -685,12 +685,12 @@ export const TypeCard: React.FC<TypeCardProps> = ({
 
           {/* 5. ভার্সিটি ফাঁদ (Terracotta highlight callout) */}
           {item.varsityTrap && (
-            <section className="rounded-xl border border-[var(--accent-terracotta-border)] border-l-[3.5px] border-l-[var(--accent-terracotta)] bg-[var(--accent-terracotta-soft)] p-4 text-sm text-[var(--text-primary)]">
+            <section className="rounded-xl border border-[var(--accent-terracotta-border)] border-l-[3.5px] border-l-[var(--accent-terracotta)] bg-[var(--accent-terracotta-soft)] p-4 text-[15.5px] sm:text-sm text-[var(--text-primary)]">
               <h3 className="flex items-center gap-1.5 font-bold text-[var(--accent-terracotta)]">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>ভার্সিটি ফাঁদ — সতর্ক থাকো</span>
               </h3>
-              <p className="mt-1.5 whitespace-pre-line font-medium leading-relaxed text-[var(--text-primary)]">
+              <p className="mt-1.5 whitespace-pre-line font-medium leading-[1.72] sm:leading-relaxed text-[var(--text-primary)]">
                 <MathText text={item.varsityTrap} />
               </p>
             </section>
@@ -698,12 +698,12 @@ export const TypeCard: React.FC<TypeCardProps> = ({
 
           {/* 6. Optional লিখিত টিপস */}
           {item.writtenTip && (
-            <section className="rounded-xl border border-[var(--accent-sage-border)] border-l-[3.5px] border-l-[var(--accent-sage)] bg-[var(--accent-sage-soft)] p-4 text-sm text-[var(--text-primary)]">
+            <section className="rounded-xl border border-[var(--accent-sage-border)] border-l-[3.5px] border-l-[var(--accent-sage)] bg-[var(--accent-sage-soft)] p-4 text-[15.5px] sm:text-sm text-[var(--text-primary)]">
               <h3 className="flex items-center gap-1.5 font-bold text-[var(--accent-sage)]">
                 <FileEdit className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>লিখিত টিপস (JnU · CU · SUST)</span>
               </h3>
-              <p className="mt-1.5 leading-relaxed text-[var(--text-primary)]">
+              <p className="mt-1.5 leading-[1.72] sm:leading-relaxed text-[var(--text-primary)]">
                 <MathText text={item.writtenTip} />
               </p>
             </section>

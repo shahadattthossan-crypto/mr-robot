@@ -359,14 +359,14 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-[11.5px] sm:text-xs text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-[0.8125rem] sm:text-xs text-[var(--text-secondary)]">
               <span className="font-semibold text-[var(--accent-sage)]">
                 {deckState.round > 1
                   ? `ভুলের রিভিশন (রাউন্ড ${toBnDigits(deckState.round)})`
                   : 'ইউনিক প্র্যাকটিস (রাউন্ড ১)'}
               </span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
+              <span className="inline-flex items-center rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-1.5 py-0.5 font-mono text-[0.75rem] sm:text-[11px] font-bold text-[var(--accent-sage)] tabular-nums">
                 টাইপ {toBnDigits(displayNumber ?? typeItem.id)}
               </span>
               <span aria-hidden="true">·</span>
@@ -376,7 +376,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
             </div>
             <h2
               id="study-practice-title"
-              className="mt-0.5 truncate text-[15px] sm:text-base font-bold text-[var(--text-primary)]"
+              className="mt-0.5 truncate text-base font-bold text-[var(--text-primary)]"
             >
               <MathText text={typeItem.title} />
             </h2>
@@ -463,7 +463,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
             {/* Question Progress + 37.5s Drift-Free Timer */}
             <div className="flex-1 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] font-mono tabular-nums">
+                <div className="flex items-center gap-2 text-[0.8125rem] sm:text-xs font-medium text-[var(--text-secondary)] font-mono tabular-nums">
                   <span>
                     প্রশ্ন {toBnDigits(deckState.currentIndex + 1)}/{toBnDigits(deckState.deck.length)}
                   </span>
@@ -535,7 +535,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
 
               {/* Formula / Rule Label + Past-Year University Source Tag + Bookmark */}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-semibold text-[var(--accent-sage)]">
+                <div className="text-[0.8125rem] sm:text-xs font-semibold text-[var(--accent-sage)]">
                   {isChem ? 'টপিক' : 'সূত্র'} #{toBnDigits(currentQuestion.formulaIndex + 1)} ·{' '}
                   <MathText text={currentQuestion.formulaLabel} />
                 </div>
@@ -578,7 +578,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
               </div>
 
               {/* Prompt */}
-              <div className="mt-1.5 text-[17px] font-semibold leading-relaxed text-[var(--text-primary)]">
+              <div className="mt-2 text-[1.125rem] sm:text-[17px] font-semibold leading-[1.68] sm:leading-relaxed text-[var(--text-primary)]">
                 <MathText text={parsedQuestion?.cleanPrompt ?? currentQuestion.prompt} />
               </div>
 
@@ -610,12 +610,12 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
                       type="button"
                       disabled={isAnswered}
                       onClick={() => handleSelectOption(idx)}
-                      className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-[15.5px] transition-colors duration-150 ${
+                      className={`flex min-h-[52px] sm:min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 sm:px-4 py-3 text-left text-[1rem] sm:text-[15.5px] leading-[1.55] transition-colors duration-150 ${
                         isAnswered ? 'cursor-default' : 'cursor-pointer'
                       } ${btnStyle}`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 font-mono text-xs font-bold">
+                        <span className="inline-flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded border border-current/25 font-mono text-[0.8125rem] sm:text-xs font-bold">
                           {OPTION_LETTERS_BN[idx] ?? toBnDigits(idx + 1)}
                         </span>
                         <span className="min-w-0 font-medium">
@@ -642,7 +642,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
 
               {/* Post-Answer 3-Part Crisp Explanation + Undo (Z) */}
               {selectedIdx !== null && (
-                <div className="mt-4 space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-sm">
+                <div className="mt-4 space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-[0.9375rem] leading-[1.7] sm:text-sm sm:leading-normal">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 font-bold">
                       {selectedIdx === currentQuestion.correctIndex ? (
@@ -711,7 +711,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
                   <button
                     type="button"
                     onClick={handleSkipLater}
-                    className="inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
+                    className="inline-flex min-h-[46px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-[0.9375rem] sm:text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
                   >
                     <SkipForward className="h-4 w-4" aria-hidden="true" />
                     <span>পরে করো</span>
@@ -720,7 +720,7 @@ export const PracticeModal: React.FC<PracticeModalProps> = ({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
+                    className="inline-flex min-h-[46px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[var(--btn-primary-bg)] px-5 py-2 text-[0.9375rem] sm:text-sm font-semibold text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] cursor-pointer"
                   >
                     <span>
                       {deckState.currentIndex + 1 < deckState.deck.length

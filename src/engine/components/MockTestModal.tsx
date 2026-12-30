@@ -855,14 +855,14 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-hairline)] px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
-            <h2 id="study-mock-title" className="truncate text-[15px] sm:text-base font-bold text-[var(--text-primary)]">
+            <h2 id="study-mock-title" className="truncate text-[0.96875rem] sm:text-base font-bold text-[var(--text-primary)]">
               {phase === 'setup'
                 ? `মক টেস্ট (${modeBadgeLabel})`
                 : phase === 'results' && savedExamRecord
                 ? `পরীক্ষা #${toBnDigits(savedExamRecord.examNumber)} · ফলাফল`
                 : `মক টেস্ট (${toBnDigits(items.length)} প্রশ্ন)`}
             </h2>
-            <p className="truncate text-[11px] sm:text-xs text-[var(--text-secondary)]">
+            <p className="truncate text-[0.78125rem] sm:text-xs text-[var(--text-secondary)]">
               সঠিক +১ · ভুল −০.২৫ · স্কিপ ০ · অটো-সেভ
             </p>
           </div>
@@ -907,7 +907,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   </span>
                 </div>
 
-                <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div data-mobile-stack="true" className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   {ORDERED_SUBJECTS.map((subj) => {
                     const checked = selectedSubjects.includes(subj);
                     const stats = SUBJECT_SUMMARY_STATS[subj];
@@ -969,7 +969,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   <h3 className="text-sm font-bold text-[var(--text-primary)]">
                     অধ্যায় ও টাইপ পরিসর ({SUBJECT_LABELS_BN[currentSubject!]})
                   </h3>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div data-mobile-stack="true" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -1167,6 +1167,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                   ২. প্রশ্ন সংখ্যা ও সময় বাছাই করো
                 </h3>
                 <div
+                  data-mobile-stack="true"
                   className={`mt-2.5 grid grid-cols-1 gap-2.5 ${
                     presets.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
                   }`}
@@ -1408,7 +1409,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 </div>
               </div>
 
-              <div className="mt-2.5 text-[17px] font-semibold leading-relaxed text-[var(--text-primary)]">
+              <div className="mt-2.5 text-[1.09375rem] sm:text-[17px] font-semibold leading-[1.68] sm:leading-relaxed text-[var(--text-primary)]">
                 <span className="mr-1.5 font-mono text-[var(--accent-sage)]">
                   {toBnDigits(currentIdx + 1)}.
                 </span>
@@ -1423,14 +1424,14 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setAnswers((prev) => ({ ...prev, [currentIdx]: idx }))}
-                      className={`flex min-h-[48px] w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-[15.5px] transition-colors cursor-pointer ${
+                      className={`flex min-h-[52px] sm:min-h-[48px] w-full items-center gap-3 rounded-lg border px-3.5 sm:px-4 py-3 text-left text-[1rem] sm:text-[15.5px] leading-[1.55] transition-colors cursor-pointer ${
                         isPicked
                           ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--text-primary)]'
                           : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                       }`}
                     >
                       <span
-                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border font-mono text-xs font-bold ${
+                        className={`inline-flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded border font-mono text-[0.8125rem] sm:text-xs font-bold ${
                           isPicked
                             ? 'border-[var(--accent-sage)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                             : 'border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
@@ -1634,7 +1635,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
                   বিষয়ভিত্তিক ফলাফল
                 </h3>
-                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div data-mobile-stack="true" className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   {results.subjectBreakdown.map((sb) => (
                     <div
                       key={sb.subject}
@@ -1844,11 +1845,11 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                           </div>
                         </div>
 
-                        <p className="font-semibold leading-relaxed text-[var(--text-primary)]">
+                        <p className="text-[1rem] sm:text-sm font-semibold leading-[1.65] sm:leading-relaxed text-[var(--text-primary)]">
                           <MathText text={parsed.cleanPrompt} />
                         </p>
 
-                        <div className="grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
+                        <div data-mobile-stack="true" className="grid grid-cols-1 gap-1.5 text-[0.875rem] sm:text-xs sm:grid-cols-2">
                           <div className="rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2.5 py-1.5 text-[var(--text-primary)]">
                             <span className="font-semibold text-[var(--accent-sage)]">সঠিক: </span>
                             <MathText text={item.question.options[item.question.correctIndex]} />
@@ -1864,7 +1865,7 @@ export const MockTestModal: React.FC<MockTestModalProps> = ({
                         </div>
 
                         {/* Explanation Box */}
-                        <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 text-xs leading-relaxed text-[var(--text-secondary)] space-y-1">
+                        <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 text-[0.875rem] leading-[1.68] sm:text-xs sm:leading-relaxed text-[var(--text-secondary)] space-y-1">
                           <div>
                             <strong className="text-[var(--text-primary)]">সূত্র: </strong>
                             <MathText text={item.question.explanation.formulaUsed} />

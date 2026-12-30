@@ -524,7 +524,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
             <div className="min-w-0">
               <h2
                 id="full-type-exam-title"
-                className="truncate text-[14.5px] sm:text-base font-bold text-[var(--text-primary)]"
+                className="truncate text-[0.96875rem] sm:text-base font-bold text-[var(--text-primary)]"
               >
                 {phase === 'setup'
                   ? `${subjectNameBn} — টাইপ ও ভার্সিটি পরীক্ষা`
@@ -532,7 +532,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                   ? `${loadedChapter?.chapterNameBn ?? ''} · ${toBnDigits(currentIdx + 1)}/${toBnDigits(items.length)}`
                   : `ফলাফল ও ব্যাখ্যা — ${loadedChapter?.chapterNameBn ?? ''}`}
               </h2>
-              <p className="truncate text-[11px] sm:text-xs text-[var(--text-secondary)]">
+              <p className="truncate text-[0.78125rem] sm:text-xs text-[var(--text-secondary)]">
                 {phase === 'setup'
                   ? 'পত্র → অধ্যায় → টাইপ বা ভার্সিটি বাছাই · কাউন্টডাউন ছাড়া Stopwatch'
                   : phase === 'running'
@@ -604,10 +604,10 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="text-[13px] sm:text-sm font-bold text-[var(--text-primary)] truncate">
+                          <div className="text-[0.9375rem] sm:text-sm font-bold text-[var(--text-primary)] truncate">
                             {paper === 1 ? '১ম পত্র' : '২য় পত্র'}
                           </div>
-                          <div className="text-[11px] text-[var(--text-secondary)] tabular-nums">
+                          <div className="text-[0.75rem] sm:text-[11px] text-[var(--text-secondary)] tabular-nums">
                             {toBnDigits(count)} অধ্যায় · MD: {toBnDigits(mdCount)}
                           </div>
                         </div>
@@ -628,7 +628,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                 <span className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
                   ২. অধ্যায় নির্বাচন
                 </span>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div data-mobile-stack="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {paperChapters.map((ch) => {
                     const active = ch.chapterId === selectedChapterId;
                     const isFullMd = ch.sourceKind === 'full-md';
@@ -646,10 +646,10 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold">
+                          <div className="truncate text-[0.9375rem] sm:text-sm font-semibold">
                             অধ্যায় {toBnDigits(ch.chapterNumber)}: {ch.chapterNameBn}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
+                          <div className="mt-0.5 text-[0.75rem] sm:text-[11px] text-[var(--text-secondary)] tabular-nums">
                             {toBnDigits(ch.typeCount)} টাইপ · মোট {toBnDigits(ch.mcqCount)}টি MCQ
                           </div>
                         </div>
@@ -784,7 +784,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                   )}
 
                   {loadedChapter && !loadingChapter && (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div data-mobile-stack="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {loadedChapter.types.map((sec) => {
                         const picked = selectedTypeKeys.includes(sec.typeKey);
                         return (
@@ -810,7 +810,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                                 {picked && <Check className="h-3 w-3" aria-hidden="true" />}
                               </span>
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[var(--text-primary)] leading-snug">
+                                <div className="text-[0.875rem] sm:text-xs font-bold text-[var(--text-primary)] leading-snug">
                                   {sec.typeNumber > 0
                                     ? `টাইপ ${toBnDigits(sec.typeNumber)}: ${sec.title}`
                                     : sec.title}
@@ -862,7 +862,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
 
                   {loadedChapter && !loadingChapter && (
                     <>
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      <div data-mobile-stack="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         {VARSITY_TAGS.map((tag) => {
                           const count = varsityCounts[tag];
                           const picked = selectedVarsities.includes(tag);
@@ -893,7 +893,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                                 >
                                   {picked && <Check className="h-3 w-3" aria-hidden="true" />}
                                 </span>
-                                <span className="truncate text-xs font-bold text-[var(--text-primary)]">
+                                <span className="truncate text-[0.875rem] sm:text-xs font-bold text-[var(--text-primary)]">
                                   {VARSITY_LABELS_BN[tag]}
                                 </span>
                               </div>
@@ -985,7 +985,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                       type="button"
                       onClick={() => navigateToQuestion(idx)}
                       aria-label={`প্রশ্ন ${toBnDigits(idx + 1)}`}
-                      className={`h-7 min-w-[30px] rounded-md border px-1.5 font-mono text-[11px] font-bold transition-colors tabular-nums cursor-pointer ${
+                      className={`h-8 min-w-[34px] sm:h-7 sm:min-w-[30px] rounded-md border px-1.5 font-mono text-xs sm:text-[11px] font-bold transition-colors tabular-nums cursor-pointer ${
                         isCurrent
                           ? 'border-[var(--accent-sage)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                           : isAnswered
@@ -1037,7 +1037,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                 </button>
               </div>
 
-              <div className="mb-4 text-[15.5px] sm:text-[16.5px] font-semibold leading-relaxed text-[var(--text-primary)]">
+              <div className="mb-4 text-[1.09375rem] sm:text-[16.5px] font-semibold leading-[1.68] sm:leading-relaxed text-[var(--text-primary)]">
                 <MathText text={currentParsed.cleanPrompt} />
               </div>
 
@@ -1049,14 +1049,14 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setAnswers((prev) => ({ ...prev, [currentIdx]: idx }))}
-                      className={`flex min-h-[48px] w-full items-center gap-3 rounded-lg border px-3.5 sm:px-4 py-3 text-left text-[15px] transition-colors cursor-pointer ${
+                      className={`flex min-h-[52px] sm:min-h-[48px] w-full items-center gap-3 rounded-lg border px-3.5 sm:px-4 py-3 text-left text-[1rem] sm:text-[15px] leading-[1.55] transition-colors cursor-pointer ${
                         isPicked
                           ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--text-primary)]'
                           : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                       }`}
                     >
                       <span
-                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border font-mono text-xs font-bold ${
+                        className={`inline-flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded border font-mono text-[0.8125rem] sm:text-xs font-bold ${
                           isPicked
                             ? 'border-[var(--accent-sage)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                             : 'border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
@@ -1390,11 +1390,11 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                         </div>
                       </div>
 
-                      <p className="font-semibold leading-relaxed text-[var(--text-primary)]">
+                      <p className="text-[1rem] sm:text-sm font-semibold leading-[1.65] sm:leading-relaxed text-[var(--text-primary)]">
                         <MathText text={parsed.cleanPrompt} />
                       </p>
 
-                      <div className="grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
+                      <div data-mobile-stack="true" className="grid grid-cols-1 gap-1.5 text-[0.875rem] sm:text-xs sm:grid-cols-2">
                         <div className="rounded border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-2.5 py-1.5 text-[var(--text-primary)]">
                           <span className="font-semibold text-[var(--accent-sage)]">সঠিক: </span>
                           <MathText text={item.question.options[item.question.correctIndex]} />
@@ -1410,7 +1410,7 @@ export const FullTypeExamModal: React.FC<FullTypeExamModalProps> = ({
                       </div>
 
                       {/* Full MD Explanation */}
-                      <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 text-xs leading-relaxed text-[var(--text-secondary)] space-y-1">
+                      <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 text-[0.875rem] leading-[1.68] sm:text-xs sm:leading-relaxed text-[var(--text-secondary)] space-y-1">
                         <div>
                           <strong className="text-[var(--text-primary)]">ব্যাখ্যা: </strong>
                           <MathText text={item.question.explanation.whyThisValue} />

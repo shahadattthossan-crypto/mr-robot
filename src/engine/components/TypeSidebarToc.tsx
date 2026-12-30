@@ -51,6 +51,7 @@ export const TypeSidebarToc: React.FC<TypeSidebarTocProps> = ({
     <aside
       aria-label="অধ্যায়ের সূচিপত্র"
       data-testid="chapter-sidebar-toc"
+      data-desktop-only-sidebar="true"
       className="hidden lg:flex lg:flex-col sticky top-[4.5rem] self-start max-h-[calc(100vh-5.5rem)] overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)]"
     >
       {/* Sidebar Header */}

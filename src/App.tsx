@@ -199,8 +199,8 @@ export default function App() {
               className="inline-flex h-8 sm:h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Atom className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="sm:hidden">পদার্থ</span>
-              <span className="hidden sm:inline">পদার্থবিজ্ঞান</span>
+              <span className="sm:hidden mobile-ds-show">পদার্থ</span>
+              <span className="hidden sm:inline mobile-ds-hide">পদার্থবিজ্ঞান</span>
             </button>
             <button
               type="button"
@@ -216,8 +216,8 @@ export default function App() {
               className="inline-flex h-8 sm:h-7 items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="sm:hidden">গণিত</span>
-              <span className="hidden sm:inline">উচ্চতর গণিত</span>
+              <span className="sm:hidden mobile-ds-show">গণিত</span>
+              <span className="hidden sm:inline mobile-ds-hide">উচ্চতর গণিত</span>
             </button>
           </nav>
 
@@ -232,12 +232,12 @@ export default function App() {
               {theme === 'dark' ? (
                 <>
                   <Sun className="h-4 w-4 text-[var(--accent-amber)] shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">লাইট</span>
+                  <span className="hidden sm:inline mobile-ds-hide">লাইট</span>
                 </>
               ) : (
                 <>
                   <Moon className="h-4 w-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">ডার্ক</span>
+                  <span className="hidden sm:inline mobile-ds-hide">ডার্ক</span>
                 </>
               )}
             </button>

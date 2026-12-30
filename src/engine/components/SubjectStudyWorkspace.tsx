@@ -754,8 +754,8 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                 }`}
               >
                 <Atom className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="sm:hidden">পদার্থ</span>
-                <span className="hidden sm:inline">পদার্থবিজ্ঞান</span>
+                <span className="sm:hidden mobile-ds-show">পদার্থ</span>
+                <span className="hidden sm:inline mobile-ds-hide">পদার্থবিজ্ঞান</span>
               </button>
               <button
                 type="button"
@@ -781,8 +781,8 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                 }`}
               >
                 <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="sm:hidden">গণিত</span>
-                <span className="hidden sm:inline">উচ্চতর গণিত</span>
+                <span className="sm:hidden mobile-ds-show">গণিত</span>
+                <span className="hidden sm:inline mobile-ds-hide">উচ্চতর গণিত</span>
               </button>
             </nav>
           </div>
@@ -820,12 +820,12 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               {soundEnabled ? (
                 <>
                   <Volume2 className="h-4 w-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
-                  <span className="hidden md:inline">সাউন্ড</span>
+                  <span className="hidden md:inline mobile-ds-hide">সাউন্ড</span>
                 </>
               ) : (
                 <>
                   <VolumeX className="h-4 w-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
-                  <span className="hidden md:inline">মিউট</span>
+                  <span className="hidden md:inline mobile-ds-hide">মিউট</span>
                 </>
               )}
             </button>
@@ -839,12 +839,12 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               {theme === 'dark' ? (
                 <>
                   <Sun className="h-4 w-4 text-[var(--accent-amber)] shrink-0" aria-hidden="true" />
-                  <span className="hidden md:inline">লাইট</span>
+                  <span className="hidden md:inline mobile-ds-hide">লাইট</span>
                 </>
               ) : (
                 <>
                   <Moon className="h-4 w-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
-                  <span className="hidden md:inline">ডার্ক</span>
+                  <span className="hidden md:inline mobile-ds-hide">ডার্ক</span>
                 </>
               )}
             </button>
@@ -854,7 +854,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
 
       <main className="mx-auto max-w-[1440px] px-3 pb-24 pt-3.5 sm:px-6 sm:pt-6 lg:px-8 lg:pb-16 space-y-3.5 sm:space-y-5">
         {/* Compact Mastery Readout on Tablet & Mobile */}
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-2 text-[11.5px] sm:text-xs font-mono tabular-nums lg:hidden">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-2.5 text-[13px] sm:text-xs font-mono tabular-nums lg:hidden">
           <span className="text-[var(--text-secondary)]">
             কমপ্লিট:{' '}
             <strong className="text-[var(--text-primary)]">
@@ -880,7 +880,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             disabled={!hasChapters || !hasPlayableQuestions}
             title={!hasChapters || !hasPlayableQuestions ? 'অধ্যায় যুক্ত করলে চালু হবে' : undefined}
             onClick={handleRandomPractice}
-            className={`inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-3.5 py-2 text-[14px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
               !hasChapters || !hasPlayableQuestions
                 ? 'cursor-not-allowed bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                 : 'cursor-pointer bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
@@ -896,7 +896,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             disabled={!hasChapters || !hasPlayableQuestions}
             title={!hasChapters || !hasPlayableQuestions ? 'অধ্যায় যুক্ত করলে চালু হবে' : undefined}
             onClick={() => setMockOpen(true)}
-            className={`inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-[14px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
               !hasChapters || !hasPlayableQuestions
                 ? 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                 : 'cursor-pointer border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage)] hover:bg-[var(--bg-hover)]'
@@ -912,7 +912,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               type="button"
               data-testid="workspace-full-type-exam-btn"
               onClick={() => setFullTypeExamOpen(true)}
-              className="inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-[var(--accent-amber)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-2.5 sm:px-3.5 py-2 text-[13.5px] sm:text-sm font-semibold text-[var(--accent-amber)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>টাইপ ও ভার্সিটি টেস্ট</span>
@@ -926,7 +926,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               setHistoryInitialExamId(null);
               setHistoryOpen(true);
             }}
-            className="inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+            className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 sm:px-3.5 py-2 text-[14px] sm:text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
           >
             <History className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" aria-hidden="true" />
             <span>হিস্ট্রি ({toBnDigits(historyCount)})</span>
@@ -935,7 +935,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
           <button
             type="button"
             onClick={() => setMistakesOpen(true)}
-            className={`inline-flex min-h-[42px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-[14px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               mistakes.length > 0
                 ? 'border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)] hover:bg-[var(--bg-hover)]'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -955,7 +955,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex min-h-[42px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta-border)] hover:text-[var(--accent-terracotta)] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-[13.5px] sm:text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta-border)] hover:text-[var(--accent-terracotta)] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>রিসেট</span>
@@ -990,9 +990,9 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                   type="button"
                   data-testid="mobile-chapter-picker-btn"
                   onClick={() => setMobileChapterSheetOpen(true)}
-                  className="lg:hidden inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 py-2 text-xs font-bold text-[var(--accent-sage)] whitespace-nowrap cursor-pointer"
+                  className="lg:hidden inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 py-2 text-[0.84375rem] font-bold text-[var(--accent-sage)] whitespace-nowrap cursor-pointer"
                 >
-                  <List className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <List className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>অধ্যায় ({toBnDigits(chapters.length)})</span>
                   <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </button>
@@ -1021,7 +1021,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                         setActiveChapterId(ch.id);
                         setSearchAllChapters(false);
                       }}
-                      className={`inline-flex min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border px-3 sm:px-3.5 py-2 text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border px-3.5 py-2 text-[14.5px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         isSelected
                           ? 'border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                           : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -1061,9 +1061,9 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="টাইপ, সূত্র, শর্টকাট খুঁজো..."
+                placeholder="টাইপ বা সূত্র খুঁজো..."
                 aria-label="টাইপ খুঁজো"
-                className="min-h-[42px] w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2 pl-9 pr-8 text-base text-[var(--text-primary)] placeholder:text-sm placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sage)] focus:bg-[var(--bg-card)] focus:outline-none"
+                className="min-h-[44px] w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-2 pl-9 pr-8 text-base text-[var(--text-primary)] placeholder:text-[14.5px] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sage)] focus:bg-[var(--bg-card)] focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -1297,6 +1297,7 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
           </section>
         ) : (
           <div
+            data-mobile-stack="true"
             className={
               !searchAllChapters && activeChapter && chapterTypes.length > 0
                 ? 'lg:grid lg:grid-cols-[244px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-7'
@@ -1324,22 +1325,22 @@ export const SubjectStudyWorkspace: React.FC<SubjectStudyWorkspaceProps> = ({
             <div className="min-w-0 space-y-4">
               {/* Active Chapter Strip + Global Expand/Collapse Toggle */}
               {activeChapter && (
-                <section className="flex flex-col gap-2.5 sm:gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 sm:p-4 sm:flex-row sm:items-center sm:justify-between">
+                <section className="flex flex-col gap-2.5 sm:gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2 text-[11.5px] sm:text-xs text-[var(--text-secondary)]">
+                    <div className="flex flex-wrap items-center gap-x-2 text-[13px] sm:text-xs text-[var(--text-secondary)]">
                       <span className="font-semibold text-[var(--accent-sage)]">
                         {searchAllChapters ? 'সব অধ্যায়ের ফলাফল' : activeChapter.paperInfo}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{activeChapter.examHighlight}</span>
                     </div>
-                    <h1 className="mt-0.5 font-serif-bn text-[17px] font-bold leading-snug text-[var(--text-primary)] sm:text-xl">
+                    <h1 className="mt-1 sm:mt-0.5 font-serif-bn text-[20px] font-bold leading-snug text-[var(--text-primary)] sm:text-xl">
                       {searchAllChapters
                         ? `সার্চ ফলাফল (${toBnDigits(visibleTypes.length)}টি টাইপ)`
                         : `${activeChapter.nameBn} (${activeChapter.nameEn})`}
                     </h1>
                     {!searchAllChapters && (
-                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                      <p className="mt-1 sm:mt-0.5 text-[14.5px] sm:text-xs leading-relaxed text-[var(--text-secondary)]">
                         {activeChapter.shortDesc}
                       </p>
                     )}
